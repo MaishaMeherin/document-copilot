@@ -8,18 +8,31 @@ Finish each phase's **Done when** check before starting the next.
 
 **In progress: the [Grounding part of Phase 7](#grounding).** The user decided on 2026-12-24 to stay on Groq's free plan and build in waiting. Waiting and several searches per question are done, and work with Groq.
 
-**Next: the grounding check.** The user approved the approach on 2026-12-24. Follow the [grounding plan](plans/grounding.md): settle its open questions with the user, then start with step 1. It needs no Groq calls.
+**Next: connect the grounding check to the agent.** This is [step 2 of the grounding plan](plans/grounding.md#step-2-connect-it-to-the-agent), which lists the seven parts in order, with what was already found out about each. It needs no Groq calls.
+
+1. Run the four checks under [To resume](#to-resume).
+2. Read step 2 of the plan. To see how the check works, read its [README](../backend/app/grounding/README.md).
+3. Settle one question with the user first: [how to make room for a correction](plans/grounding.md#room-for-a-correction). By our estimate, it can need about 8,750 tokens, and Groq takes at most 8,000. The plan has a suggestion.
+4. Build step 2, then report and wait. Step 3, which asks Groq live questions, needs the user's permission.
+
+Where the grounding work stands:
+
+- **Step 1, the check itself, is done** (2026-12-24): `find_problems` in `backend/app/grounding/validator.py`. On the saved Amazon answer, the 30 cited figures pass and the 15 unmarked margins are reported.
+- **Nothing runs it yet**, so the agent's answers are still unchecked.
+- **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
+
+What to know about the agent and the search:
 
 - **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-case).
 - **Quotes are not exact.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So quotes are not compared, and analysts will see the passage itself.
 - **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool's description now warns about (not tested live). The other was empty.
-- **The Amazon answer does not say that it calculated the margins**, although the instructions ask for it. The grounding check must therefore report them, until they are marked.
+- **The Amazon answer does not say that it calculated the margins**, although the instructions ask for it. The grounding check reports them, until they are marked.
 - **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 8 of Groq's 100 requests a day. It is not connected to the chat.
 - **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and has only been tried on one of the brief's questions.
 - **One request must stay under 8,000 tokens**, however long the agent waits. With each tool call the model lists the passages to `keep`, and the others are removed when room is needed (`backend/app/assistant/context.py`). The model does not always keep the right ones: in the Amazon question it let go of the 2021 and 2022 net sales, and was only saved by a later passage that covers three years.
 - **Tokens, measured live:** about 3,600 to 5,100 for a question answered with one search, 6,300 to 9,000 for one with four requests, and 28,914 for the Amazon question with seven. Cached tokens seem to be given back shortly after each request, but only some requests had any.
 - **Weak spots seen live, for the Grounding part:** asked for iPhone unit sales, the agent searched only the business section and then said the filing "does not disclose" them. That is true, but it had not checked enough to say so. The instructions now ask it to search once more first, which is not tested live. Its answers about NVIDIA also leave out when the fiscal year ended, although the instructions ask for it.
-- **The last two requests are for the answer:** `choose_settings` forces it, because the model otherwise used its last request for another search and gave no answer. The second is a spare, in case Groq rejects the first. The instructions name the `final_result` tool, because the model otherwise often called one named `json`, which Groq rejects.
+- **The last two requests are for the answer** (three, once step 2 is built)**:** `choose_settings` forces it, because the model otherwise used its last request for another search and gave no answer. The second is a spare, in case Groq rejects the first. The instructions name the `final_result` tool, because the model otherwise often called one named `json`, which Groq rejects.
 - **Waiting:** when Groq's limit per minute is reached, the agent waits as long as Groq asks, up to a minute at a time, and logs `waiting_for_groq` (`backend/app/assistant/groq_limits.py`). The daily limit gives a message instead. Phase 8 should show the waiting in the chat.
 - **The search:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
 - **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning. For the brief's questions, one search finds 46 of the 106 pieces of evidence, so the agent makes several searches for those.
@@ -33,10 +46,12 @@ The chat does not call the agent yet. The [ingestion plan](plans/ingestion.md) e
 - **Sign-in:** public sign-up is off, and one confirmed user exists for testing.
 - **The frontend** type check, lint and build pass. Lint gives three harmless warnings about shadcn's own files.
 
-To resume, check the starting point from `backend/`:
+### To resume
+
+Check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 221 tests should pass
+2. `uv run pytest -m "not integration"`: 280 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -330,9 +345,11 @@ No tuning is needed, because the target is met.
   - Built on 2026-12-24: at most 6 tool calls and 8 requests, waiting for Groq, one search per filing, and removing passages that are no longer needed. The tests pass, and each deliberate mistake made at least one fail.
   - Tried with Groq on 2026-12-24: the brief's Amazon question got a cited answer, and every figure was checked against the filings.
 - [ ] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure ([plan](plans/grounding.md))
+  - The check is built and tested (`backend/app/grounding/validator.py`). Still to do: run it on every answer, with one correction and then an `AssistantError` (step 2).
 - [ ] Check that every figure appears in the cited passage or is marked as calculated (a valid citation can still sit beside a wrong number)
   - Decided by the user on 2026-12-24: quotes are not compared. Analysts see the passage's own text instead.
-- [ ] Unit tests for citation extraction and grounding
+  - Built and tested with the item above. Still to do: connect it, and ask the model for the mark in its instructions (step 2).
+- [x] Unit tests for citation extraction and grounding
 - [ ] Add questions that must be refused: outside the corpus, stock picks, "did AI improve margins?"
 
 **Done when:** you have checked all 10 brief questions by hand, with no invented facts and correct refusals.

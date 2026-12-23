@@ -99,8 +99,9 @@ Supabase is responsible for authentication and durable product state. Browser ac
 6. FastAPI verifies the token with Supabase Auth before doing any retrieval or LLM work.
 7. FastAPI creates a request-scoped context containing the authenticated user, chat thread, Supabase client, retrieval service, citation policy, and LLM settings.
 8. A PydanticAI agent retrieves relevant document chunks, generates a grounded answer, and returns typed output containing answer text and citations.
-9. FastAPI streams assistant message parts back to the browser in the format expected by the AI SDK client.
-10. FastAPI persists the final user message, assistant message, cited chunks, and usage metadata to Supabase.
+9. The grounding check compares the answer with those chunks. An answer that fails is corrected once, or replaced by an error message.
+10. FastAPI streams assistant message parts back to the browser in the format expected by the AI SDK client.
+11. FastAPI persists the final user message, assistant message, cited chunks, and usage metadata to Supabase.
 
 ## Frontend Chat Layer
 
@@ -140,7 +141,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator (Phase 7) and the connection to the chat (Phase 8) are not built yet.
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator is built but not connected to the agent yet (Phase 7), and the agent is not connected to the chat (Phase 8).
 
 Recommended backend modules:
 
@@ -168,7 +169,8 @@ backend/app/
 │   ├── fusion.py               # Reciprocal Rank Fusion for hybrid search
 │   └── retriever.py            # Query-to-source-passage retrieval logic
 ├── grounding/
-│   └── validator.py            # Ensures citations map to retrieved passages
+│   ├── figures.py              # Finds the figures in a text, with their unit, sign and citation
+│   └── validator.py            # Compares an answer's citations and figures with its passages
 └── database/
     ├── supabase.py             # Supabase client construction
     ├── engine.py               # Async SQLAlchemy engine for search
@@ -196,6 +198,7 @@ class Citation(BaseModel):
 class GroundedAnswer(BaseModel):
     answer: str  # with a passage ID such as [P3] after each claim
     citations: list[Citation]
+    answered: bool = True  # False if the filings do not answer it, or the model must decline
 ```
 
 The model only ever sees and cites short IDs. The backend looks up the company, year, page and link in `passages`, so the model cannot invent them. Make a new `DocumentAgentDeps` for each question, or IDs from different questions mix.
@@ -369,11 +372,12 @@ The backend should enforce these invariants:
 
 - Every assistant answer has at least one citation unless the answer explicitly says there is not enough evidence.
 - Every citation maps to a retrieved source passage.
+- Every figure is in the passage cited for it, or is marked as calculated.
 - Cited passages include enough metadata for the frontend to show company, filing, date, page or section, and excerpt.
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-None of this is enforced yet: so far it is only asked for in the agent's instructions. The validator is the next step of Phase 7, and will compare the answer with the `passages` in the agent's dependencies. It will also check that each figure is in the passage cited for it, or marked as calculated. Quotes are not compared, because the model shortens them, so the frontend should show the passage's own text. The [grounding plan](plans/grounding.md) has the details.
+None of this is enforced yet: so far it is only asked for in the agent's instructions. `find_problems` in `grounding/validator.py` compares an answer with the `passages` in the agent's dependencies, and connecting it to the agent is the next step of Phase 7. Quotes are not compared, because the model shortens them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 

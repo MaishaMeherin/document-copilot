@@ -17,3 +17,8 @@ class GroundedAnswer(BaseModel):
     citations: list[Citation] = Field(
         description="One for each passage ID in the answer. Empty if the filings do not answer it"
     )
+    # True unless the model says otherwise, so an answer without citations fails by default.
+    answered: bool = Field(
+        default=True,
+        description="False if the filings do not answer the question, or if you must decline it",
+    )

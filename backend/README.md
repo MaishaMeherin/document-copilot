@@ -106,7 +106,7 @@ Prints each tool call as it happens, then the tokens per Groq request, the answe
 - **"Groq rejected this response"**, in the token list: the model called a tool wrongly. The line shows what it wrote. It usually gets another try.
 - **"The answer cites passages it was never shown"**: the model made up a citation, so do not trust that answer.
 
-Neither the figures nor the quotes are checked against the passages yet, so compare them with the filing before relying on an answer. The quotes are often shortened. The check is [planned next](../docs/plans/grounding.md). To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
+Neither the figures nor the quotes are checked against the passages yet, so compare them with the filing before relying on an answer. The quotes are often shortened. The [check for this](app/grounding/README.md) is built, but not connected to the agent yet. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 
 ## Change the database
 
