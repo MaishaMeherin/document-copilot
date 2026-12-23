@@ -1,16 +1,19 @@
 import asyncio
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
+from datetime import date
 from itertools import count
+from time import sleep
 from uuid import UUID
 
 import pytest
 
-from app.retrieval.passages import SearchFilters
+from app.retrieval.passages import SearchFilters, SourcePassage
 from evals import evaluate_retrieval
 from evals.evaluate_retrieval import (
     CONNECTIONS,
     METHODS,
+    RERANKED,
     WITH_FILTERS,
     WITHOUT_FILTERS,
     Evaluation,
@@ -19,6 +22,7 @@ from evals.evaluate_retrieval import (
     Question,
     Questions,
     Result,
+    add_context,
     build_filters,
     count_pages,
     count_passages,
@@ -28,6 +32,7 @@ from evals.evaluate_retrieval import (
     find_phrase,
     load_questions,
     print_report,
+    rerank_all,
     score_lookups,
     score_ndcg,
     search_all,
@@ -210,6 +215,65 @@ def test_search_all_keeps_each_result_with_its_search(monkeypatch: pytest.Monkey
     assert engine.opened == CONNECTIONS
 
 
+def make_passage(chunk_id: UUID, section: str | None = "PART II > Item 7") -> SourcePassage:
+    return SourcePassage(
+        chunk_id=chunk_id,
+        ticker="AAPL",
+        company="Apple Inc.",
+        fiscal_year=2025,
+        filing_date=date(2025, 10, 31),
+        page=24,
+        section=section,
+        text=f"Passage {chunk_id.int}",
+        source_url="https://example.com",
+    )
+
+
+def test_the_reranker_reads_the_company_year_and_headings_too() -> None:
+    context = "Apple Inc. | Fiscal year 2025 | 10-K"
+    assert add_context(make_passage(UUID(int=5))) == f"{context}\nPART II\nItem 7\nPassage 5"
+    assert add_context(make_passage(UUID(int=5), section=None)) == f"{context}\nPassage 5"
+
+
+def test_reranks_each_question_by_the_scores_of_its_own_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first, second, third = (make_result() for _ in range(3))
+    texts = {
+        result: add_context(make_passage(result.chunk_id)) for result in (first, second, third)
+    }
+    scores = {
+        "How much?": {texts[first]: -2.0, texts[second]: 3.0, texts[third]: 1.0},
+        "Why?": {texts[first]: 5.0, texts[second]: 5.0},
+        "Who?": {texts[first]: 1.0, texts[third]: 2.0},
+    }
+    running = []
+
+    class StandInReranker:
+        def rerank(self, question: str, passages: Sequence[str], batch_size: int) -> list[float]:
+            running.append(question)
+            sleep(0.01)
+            # Two at once would make the measured time too long.
+            assert running == [question]
+            running.clear()
+            return [scores[question][text] for text in passages]
+
+    async def load_passages(_: object, chunk_ids: Sequence[UUID]) -> list[SourcePassage]:
+        await asyncio.sleep(0.001 * len(chunk_ids))
+        return [make_passage(chunk_id) for chunk_id in reversed(chunk_ids)]
+
+    monkeypatch.setattr(evaluate_retrieval, "load_passages", load_passages)
+    engine = StandInEngine()
+    rankings = [[first, second, third], [first, second], [first, third], []]
+    scores["What?"] = {}
+    questions = ["How much?", "Why?", "Who?", "What?"]
+    reranked, seconds = asyncio.run(rerank_all(engine, StandInReranker(), questions, rankings))
+    # Equal scores keep the order that hybrid search gave them.
+    assert reranked == [[second, third, first], [first, second], [third, first], []]
+    assert 0.01 <= seconds < 0.1
+    assert engine.opened == CONNECTIONS
+
+
 @pytest.fixture
 def evaluation() -> Evaluation:
     """Two lookups and one of the brief's questions. With filters, the second lookup is late."""
@@ -254,3 +318,22 @@ def test_report_says_when_only_the_page_was_found(
     evaluation.rankings[WITH_FILTERS]["hybrid"][-1] = [SAME_PAGE]
     print_report(evaluation)
     assert "AAPL 2025 p. 24 or 47 (page found, not the passage)" in capsys.readouterr().out
+
+
+def test_report_adds_the_reranker_only_if_it_ran(
+    evaluation: Evaluation, capsys: pytest.CaptureFixture[str]
+) -> None:
+    print_report(evaluation)
+    assert "rerank" not in capsys.readouterr().out.lower()
+
+    for rankings in evaluation.rankings.values():
+        rankings[RERANKED] = [[ANSWER], [ANSWER], [ANSWER, NVIDIA_ANSWER]]
+    print_report(Evaluation(evaluation.questions, evaluation.rankings, rerank_seconds=1.234))
+    lines = [" ".join(line.split()) for line in capsys.readouterr().out.splitlines()]
+    assert "reranked, with filters 2/2 1.00 1.00 2/2" in lines
+    assert "Reranking 50 passages takes 1.23 s per search" in lines
+    assert "1. Compare them. 1/2 1/2 1/2 2/2 1/2 1/2 1/2 2/2" in lines
+    assert "reranked, without filters: none" in lines
+    # The target and the list of missing evidence are still for hybrid.
+    assert "Target, for hybrid with filters: 14/2 pages, MISSED with 2" in lines
+    assert lines[-2:] == ["1. 1", "- AAPL 2025 p. 24 or 47"]

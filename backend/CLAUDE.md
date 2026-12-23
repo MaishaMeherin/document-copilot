@@ -14,7 +14,7 @@ This is the FastAPI service for Document Copilot. Read [../CLAUDE.md](../CLAUDE.
 - SQLAlchemy models + Alembic migrations for database schema changes
 - PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM
 - `fastembed` for local embeddings. It is CPU-bound and synchronous, so run it in a worker thread in request-path code
-- Supabase `pgvector` for semantic search and Postgres full-text search for keyword retrieval. Hybrid search should run vector and full-text queries separately, then fuse ranked results in Python with Reciprocal Rank Fusion.
+- Supabase `pgvector` for semantic search and Postgres full-text search for keyword retrieval. Hybrid search should run vector and full-text queries separately, then fuse ranked results in Python with Reciprocal Rank Fusion. Do not add a reranker to the app: it was [measured and left out](../docs/plans/retrieval.md#the-reranker), and exists only in `evals/evaluate_retrieval.py --rerank`.
 - `structlog` for logging
 - `uv` for dependency + project management
 

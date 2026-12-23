@@ -1,15 +1,16 @@
-"""This test reads the live database and changes nothing. It expects all 25 filings."""
+"""These tests change nothing. The first reads the live database, and expects all 25 filings."""
 
 import asyncio
 from uuid import UUID
 
 import pytest
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 from app.database.engine import create_search_engine
 from app.retrieval.embeddings import load_model
 from app.retrieval.passages import SearchFilters
 from app.retrieval.retriever import DocumentRetriever
-from evals.evaluate_retrieval import HYBRID, build_filters, load_questions, search_all
+from evals.evaluate_retrieval import HYBRID, RERANKER, build_filters, load_questions, search_all
 
 pytestmark = pytest.mark.integration
 
@@ -33,3 +34,10 @@ def test_hybrid_is_scored_on_what_the_app_would_find() -> None:
 
     scored, returned = asyncio.run(run())
     assert scored == returned
+
+
+def test_the_reranker_returns_a_score_for_each_passage_in_order() -> None:
+    passages = ["The weather was mild.", "R&D expense was $34.6 billion.", "Shares fell."]
+    scores = list(TextCrossEncoder(RERANKER).rerank("How much was R&D expense?", passages))
+    assert len(scores) == 3
+    assert max(scores) == scores[1]

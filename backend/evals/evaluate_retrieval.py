@@ -6,20 +6,26 @@ what the target uses. By passage, which is stricter, it must also contain the ev
 It only reads the database, calls no LLM, and usually takes about 30 seconds, or longer on a
 slow connection. Run from backend/ with:
     uv run evals/evaluate_retrieval.py
+
+Add --rerank to also score hybrid search with a local reranker, which reads each question
+together with each of its 50 candidates. That takes about a minute more. The app does not use it,
+because it finds less evidence for the brief's questions: see docs/plans/retrieval.md.
 """
 
+import argparse
 import asyncio
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import log2
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 from time import perf_counter
 from typing import NamedTuple
 from uuid import UUID
 
 from fastembed import TextEmbedding
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 from pydantic import BaseModel
 from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
@@ -28,12 +34,12 @@ from app.database.engine import create_search_engine
 from app.database.models import DocumentChunk, SourceDocument
 from app.retrieval.embeddings import embed_question, load_model
 from app.retrieval.fusion import reciprocal_rank_fusion
-from app.retrieval.passages import SearchFilters
-from app.retrieval.queries import search_by_keywords, search_by_meaning
+from app.retrieval.passages import SearchFilters, SourcePassage
+from app.retrieval.queries import load_passages, search_by_keywords, search_by_meaning
 
 QUESTIONS_FILE = Path(__file__).with_name("retrieval_questions.json")
 
-KEYWORD, SEMANTIC, HYBRID = "keyword", "semantic", "hybrid"
+KEYWORD, SEMANTIC, HYBRID, RERANKED = "keyword", "semantic", "hybrid", "reranked"
 METHODS = (KEYWORD, SEMANTIC, HYBRID)
 WITH_FILTERS, WITHOUT_FILTERS = "with filters", "without filters"
 SETTINGS = (WITH_FILTERS, WITHOUT_FILTERS)
@@ -47,6 +53,10 @@ TARGET = 14
 
 # How many searches run at once. Few, because the database is small and also serves the app.
 CONNECTIONS = 3
+
+RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
+# Passages read at once. One was as fast as 16 or 64 in a test, and used the least memory.
+RERANK_BATCH_SIZE = 1
 
 
 class Result(NamedTuple):
@@ -101,6 +111,11 @@ class Evaluation:
 
     questions: Questions
     rankings: dict[str, Rankings]  # by setting: with or without filters
+    rerank_seconds: float | None = None  # per search, without loading the passages
+
+    @property
+    def methods(self) -> tuple[str, ...]:
+        return tuple(self.rankings[WITH_FILTERS])
 
     def get_lookups(self, setting: str, method: str) -> list[tuple[Question, list[Result]]]:
         count = len(self.questions.lookups)
@@ -124,9 +139,12 @@ class LookupScore:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Score the search against the 25 questions.")
+    parser.add_argument("--rerank", action="store_true", help="also score the local reranker")
+    options = parser.parse_args()
     started = perf_counter()
     print("Running the searches, which usually takes about 30 seconds...", flush=True)
-    evaluation = asyncio.run(evaluate())
+    evaluation = asyncio.run(evaluate(options.rerank))
     print_report(evaluation)
     print(f"\nTook {perf_counter() - started:.0f} seconds")
 
@@ -135,7 +153,7 @@ def load_questions() -> Questions:
     return Questions.model_validate_json(QUESTIONS_FILE.read_text(encoding="utf-8"))
 
 
-async def evaluate() -> Evaluation:
+async def evaluate(rerank: bool = False) -> Evaluation:
     questions = load_questions()
     everything = [*questions.lookups, *questions.brief]
     count = len(everything)
@@ -147,6 +165,12 @@ async def evaluate() -> Evaluation:
         search_all(engine, load_model(), searches),
         find_evidence_chunks(engine, [e for question in everything for e in question.expected]),
     )
+    seconds = None
+    if rerank:
+        asked = [question for question, _ in searches]
+        rankings[RERANKED], seconds = await rerank_all(
+            engine, TextCrossEncoder(RERANKER), asked, rankings[HYBRID]
+        )
     await engine.dispose()
     return Evaluation(
         questions,
@@ -154,6 +178,7 @@ async def evaluate() -> Evaluation:
             WITH_FILTERS: {method: lists[:count] for method, lists in rankings.items()},
             WITHOUT_FILTERS: {method: lists[count:] for method, lists in rankings.items()},
         },
+        seconds,
     )
 
 
@@ -194,6 +219,58 @@ async def search_all(
 
     await asyncio.gather(*(work() for _ in range(CONNECTIONS)))
     return {method: [found[n][method] for n in range(len(searches))] for method in METHODS}
+
+
+async def rerank_all(
+    engine: AsyncEngine,
+    reranker: TextCrossEncoder,
+    questions: Sequence[str],
+    rankings: Sequence[list[Result]],
+) -> tuple[list[list[Result]], float]:
+    """Sort each question's results again, by reading them. Also return the median seconds.
+
+    Loading the passages takes longer than reading them, so the next ones load meanwhile. The
+    seconds leave that out.
+    """
+    waiting = iter(enumerate(zip(questions, rankings, strict=True)))
+    texts: dict[UUID, str] = {}
+    reranked: dict[int, list[Result]] = {}
+    seconds = []
+    # The reranker uses several cores, so two at once would slow each other down.
+    one_at_a_time = asyncio.Lock()
+
+    async def work() -> None:
+        async with engine.connect() as connection:
+            for number, (question, ranking) in waiting:
+                missing = [r.chunk_id for r in ranking if r.chunk_id not in texts]
+                for passage in await load_passages(connection, missing):
+                    texts[passage.chunk_id] = add_context(passage)
+                found = [texts[result.chunk_id] for result in ranking]
+                async with one_at_a_time:
+                    started = perf_counter()
+                    scores = await asyncio.to_thread(score_passages, reranker, question, found)
+                    seconds.append(perf_counter() - started)
+                pairs = zip(scores, ranking, strict=True)
+                best_first = sorted(pairs, key=lambda pair: pair[0], reverse=True)
+                reranked[number] = [result for _, result in best_first]
+
+    await asyncio.gather(*(work() for _ in range(CONNECTIONS)))
+    return [reranked[number] for number in range(len(rankings))], median(seconds)
+
+
+def score_passages(reranker: TextCrossEncoder, question: str, texts: Sequence[str]) -> list[float]:
+    """Score how well each passage answers the question. Only the order of scores matters."""
+    return list(reranker.rerank(question, texts, batch_size=RERANK_BATCH_SIZE))
+
+
+def add_context(passage: SourcePassage) -> str:
+    """Put the company, year and headings in front, as in the text that was embedded.
+
+    The passage itself often names neither, and the question usually does.
+    """
+    headings = passage.section.split(" > ") if passage.section else []
+    context = f"{passage.company} | Fiscal year {passage.fiscal_year} | 10-K"
+    return "\n".join([context, *headings, passage.text])
 
 
 async def load_results(
@@ -278,7 +355,7 @@ def count_passages(question: Question, ranking: Sequence[Result]) -> int:
 def score_lookups(evaluation: Evaluation) -> list[LookupScore]:
     scores = []
     for setting in SETTINGS:
-        for method in METHODS:
+        for method in evaluation.methods:
             # Each lookup needs one piece of evidence.
             lookups = evaluation.get_lookups(setting, method)
             pages = sum(count_pages(*lookup) for lookup in lookups)
@@ -308,13 +385,17 @@ def print_lookup_scores(evaluation: Evaluation) -> None:
             target = score
     verdict = "reached" if target.pages >= TARGET else "MISSED"
     print(f"Target, for hybrid with filters: {TARGET}/{count} pages, {verdict} with {target.pages}")
+    if evaluation.rerank_seconds:
+        print(f"Reranking {DEPTH} passages takes {evaluation.rerank_seconds:.2f} s per search")
 
 
 def print_brief_scores(evaluation: Evaluation) -> None:
     print(f"\n=== The brief's questions: evidence found in the top {CUTOFF} (no target yet) ===")
-    print(f"{'':36}{'With filters':^30}{'Without filters':^30}")
-    print(f"{'By page':36}" + "".join(f"{method:>10}" for method in METHODS) * len(SETTINGS))
-    columns = [evaluation.get_brief(setting, method) for setting in SETTINGS for method in METHODS]
+    methods = evaluation.methods
+    width = 10 * len(methods)
+    print(f"{'':36}{'With filters':^{width}}{'Without filters':^{width}}")
+    print(f"{'By page':36}" + "".join(f"{method:>10}" for method in methods) * len(SETTINGS))
+    columns = [evaluation.get_brief(setting, method) for setting in SETTINGS for method in methods]
     for number, row in enumerate(zip(*columns, strict=True), start=1):
         question = row[0][0]
         cells = "".join(f"{f'{count_pages(*r)}/{len(question.expected)}':>10}" for r in row)
@@ -329,7 +410,7 @@ def print_brief_scores(evaluation: Evaluation) -> None:
 def print_lookup_misses(evaluation: Evaluation) -> None:
     print(f"\n=== Lookups without the evidence in the top {CUTOFF} ===")
     for setting in SETTINGS:
-        for method in METHODS:
+        for method in evaluation.methods:
             misses = [
                 (question, ranking)
                 for question, ranking in evaluation.get_lookups(setting, method)

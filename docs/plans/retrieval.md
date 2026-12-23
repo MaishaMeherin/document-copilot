@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 3 are done.** In [step 4](#step-4-measure-and-tune), the script and the notebook are done, and the target is met. [The reranker](#next-the-reranker) is next.
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 4 are done, which completes Phase 6.** Hybrid search met the target without tuning, and [the reranker](#the-reranker) was measured and left out. [Step 5](#step-5-basic-pydantic-ai-agent), the basic agent, is next.
 
 ## Goal
 
@@ -23,7 +23,11 @@ Phase 5 is finished: `document_chunks` holds 6,958 chunks from all 25 filings, a
 ### Agreed with the user on 2026-12-23
 
 1. This plan covers Phase 6 and a basic agent. Citation validation and refusals stay in Phase 7, and the chat UI in Phase 8.
-2. Measure a local reranker in the evaluation. Use it in the app only if it clearly helps.
+2. Measure a local reranker in the evaluation. Use it in the app only if it clearly helps. It did not, see below.
+
+### Decided by the user on 2026-12-24
+
+1. **The app does not use a reranker.** It found one more lookup's passage, but 11 fewer of the 106 pieces of evidence that the brief's questions need. [The measurements](#the-reranker) explain why. The evaluation script keeps it behind `--rerank`, so that it can be measured again.
 
 ### Proposed in this plan, and approved by the user on 2026-12-23
 
@@ -42,7 +46,7 @@ The search follows the [hybrid-retrieval tutorial](https://github.com/daveebbela
 | `DenseRetriever` | pgvector cosine search, with `embed_question` from Phase 5 |
 | `reciprocal_rank_fusion`, k = 60 | The same function, on chunk IDs |
 | `hybrid_candidates`, 50 from each search, then the top 10 | `DocumentRetriever.search`, same numbers |
-| Cohere rerank | Local `Xenova/ms-marco-MiniLM-L-6-v2` through `fastembed` (80 MB, no API key), in the evaluation only |
+| Cohere rerank | Local `Xenova/ms-marco-MiniLM-L-6-v2` through `fastembed` (80 MB, no API key), in the evaluation only. [It was measured and left out of the app](#the-reranker) |
 | `6-evaluate.py`, one row per method | The same table, on our own questions |
 
 That tutorial does not use Pydantic AI. The agent follows its sibling, [agentic-rag](https://github.com/daveebbelaar/ai-cookbook/tree/main/knowledge/agentic-rag) (`5-structured-output.py` and `6-production.py`): typed output with citations, short tool results, errors the model can read, logged tool calls and a request cap.
@@ -91,7 +95,7 @@ All paths are in `backend/`.
 | `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Step 5 |
 | `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written, and approved by the user |
 | `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for the user's review | Built |
-| `evals/evaluate_retrieval.py` | Prints the scores and misses | Built, without `--rerank` |
+| `evals/evaluate_retrieval.py` | Prints the scores and misses, with `--rerank` also for the reranker | Built |
 | `notebooks/search_scores.ipynb` | Shows the scores, and each miss with the passage that has the answer | Built |
 | `evals/ask.py` | Asks the agent one question | Step 5 |
 
@@ -148,7 +152,7 @@ The two searches run at the same time, each on its own connection, because a con
 
 ### Step 4: Measure and tune
 
-The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. It also lists each miss. `--rerank`, which will add hybrid search with the reranker, is not written yet. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
+The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. It also lists each miss. `--rerank` adds hybrid search with the reranker. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
 
 `DocumentRetriever` only returns fused results. For the keyword and semantic rows, the script calls `search_by_keywords` and `search_by_meaning` directly. For the hybrid row it fuses those two lists with the app's `reciprocal_rank_fusion`, because calling `DocumentRetriever.search` as well took almost two minutes. The report was identical both ways, and a live test compares the two.
 
@@ -177,15 +181,42 @@ How it scores:
 
 Score with the company and year filters that the agent would use, which is what the target applies to. Also score without filters, for comparison.
 
-#### Next: the reranker
+#### The reranker
 
-Add `--rerank` to the script and the reranker's row to the notebook, with unit tests. Record its scores, its time per search and its memory use, then recommend whether the app should use it.
+Measured on 2026-12-24. **Decision: the app does not use it.** The user agreed the same day.
 
-- **The model** is `Xenova/ms-marco-MiniLM-L-6-v2`, through `TextCrossEncoder` in `fastembed.rerank.cross_encoder`. The installed version supports it, so no dependency is needed. The first use downloads 80 MB.
-- **It cuts off long input.** Check its limit first: our passages are up to 512 tokens, and the question has to fit as well.
-- **It needs the text of the passages.** The script keeps only their IDs and pages, so load the candidates with `load_passages`. Downloading text is slow from this computer, so keep an eye on the total time. The user wants the script to take about a minute.
-- **Compare it with hybrid by passage as well as by page.** Watch Apple's R&D expense, which is at position 25, and the brief's evidence (46 of 106 by passage).
-- **Decide with the user what counts as "clearly helps".** The rule below asks for 2 more lookups, but with filters only one is left to fix, and only by passage. Under that rule the lookups cannot justify the reranker, so a case for it has to rest on the brief's evidence.
+**What it is.** Semantic search compares two embeddings that were made separately, so the model never sees the question and a passage together. A reranker does: it reads them as one text and scores how well the passage answers the question. That is too slow for all 6,958 chunks, so it only sorts what the search already found. It can move a good passage up, but it cannot find a new one.
+
+**How it was tested.** `--rerank` takes hybrid's 50 best passages, lets `Xenova/ms-marco-MiniLM-L-6-v2` score each one with the question, and sorts them by that score. The top 10 are then scored like those of the other searches.
+
+| | Lookups, by page | NDCG@10 | Lookups, by passage | Brief's evidence, by page | Brief's evidence, by passage |
+| --- | --- | --- | --- | --- | --- |
+| Hybrid, with filters | 15 of 15 | 0.97 | 14 of 15 | 48 of 106 (45%) | 46 of 106 (43%) |
+| Reranked, with filters | 15 of 15 | 0.87 | 15 of 15 | 40 of 106 (38%) | 35 of 106 (33%) |
+| Hybrid, without filters | 12 of 15 | 0.69 | 11 of 15 | 43 of 106 (41%) | 42 of 106 (40%) |
+| Reranked, without filters | 14 of 15 | 0.74 | 14 of 15 | 31 of 106 (29%) | 29 of 106 (27%) |
+
+- **It helps the lookups a little.** With filters it finds the one missing passage, Apple's R&D expense, but puts the right page lower on average. Without filters it finds 3 more passages.
+- **It hurts the brief's questions.** With filters it gains 6 pieces of evidence and loses 17. It prefers a paragraph about one part of the question to a table that covers all of it: over the ten questions, passages with a table fall from 27 to 14 of the 100 results. For question 5 (Alphabet's revenue lines), all five revenue tables drop out of the top 10.
+- **Time:** 0.6 seconds per search on this computer (Apple M5), or 0.9 when limited to one core. A small server will probably be slower.
+- **Memory:** about 180 MB more, from 256 to 434 MB in a process that also has the embedding model. That is with one passage at a time. Batches of 16 or 64 took over 630 MB and were no faster.
+- **Input limit:** 512 tokens for the question and passage together, and the end of the passage is cut off. The company, year and headings go in front of the passage, as they do for the embeddings. 158 of the 1,250 candidates with filters are then too long, by 43 tokens at most.
+
+Other ways to use it, with filters. These were tried once and are not in the script:
+
+| | Lookups, by passage | NDCG@10 | Brief's evidence, by passage |
+| --- | --- | --- | --- |
+| Without the company, year and headings | 14 of 15 | 0.80 | 35 of 106 |
+| Only hybrid's top 20 | 14 of 15 | 0.90 | 40 of 106 |
+| Its order combined with hybrid's, using `reciprocal_rank_fusion` | 15 of 15 | 1.00 | 42 of 106 |
+
+None of them finds as much of the brief's evidence as hybrid alone.
+
+**Why it was left out.** The agreed rule was to use it only if it clearly helps, and it does not. The brief's questions are the ones the client asked for, and it loses far more of their evidence than it gains on the lookups. It also costs time and memory on a small server.
+
+**What this means for Phase 7.** Hybrid's top 50 has 65 of the 106 pieces of evidence, so no reranker could find more than that. The other 41 need better or additional searches, such as one per company or year, and those are the agent's job.
+
+**When to measure it again:** after a change to the chunks, the embedding model or the questions, or once the agent splits a question into several narrow searches. Those are more like the lookups, where it did better. Another model may also handle tables better: change `RERANKER` in the script to any that `fastembed` supports.
 
 #### Tuning, if the target is missed
 
@@ -193,12 +224,12 @@ No tuning is needed now, because hybrid with filters finds 15 of 15. If a later 
 
 1. The full-text ranking options
 2. The embedding model's suggested instruction in front of questions
-3. The reranker
+3. The reranker, best with its order combined with hybrid's. [It lowers the brief's evidence](#the-reranker), so weigh the two
 4. Section titles in `search_vector`, which needs a migration, so ask the user first
 
-With only 15 lookups, one question is worth 7 points. Keep a change only if it fixes at least 2 lookups or is needed to reach the target. For the reranker, also record the time per search and the memory used, because the deployed backend will be small.
+With only 15 lookups, one question is worth 7 points. Keep a change only if it fixes at least 2 lookups or is needed to reach the target.
 
-**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7. Passed on 2026-12-23, with 15 of 15. The reranker still has to be measured before step 4 is finished.
+**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7. Passed on 2026-12-23, with 15 of 15. The reranker was measured on 2026-12-24 and left out, which finished step 4.
 
 ### Step 5: Basic Pydantic AI agent
 
@@ -234,7 +265,7 @@ class GroundedAnswer(BaseModel):
 
 - Add the commands to the [backend README](../../backend/README.md).
 - Update [architecture.md](../architecture.md): the output types, and two tools instead of three. Its description of search is already up to date.
-- Record the scores and the reranker decision in the [checklist](../todo.md).
+- The scores and the reranker decision are already in the [checklist](../todo.md).
 
 ## Commands
 
@@ -244,7 +275,7 @@ Run from `backend/`.
 uv run pytest -m "not integration"             # fast tests, no network
 uv run pytest -m integration tests/retrieval tests/evals   # live searches, read-only
 uv run evals/evaluate_retrieval.py             # scores and misses, in about 30 seconds
-uv run evals/evaluate_retrieval.py --rerank    # adds the reranker row (not written yet)
+uv run evals/evaluate_retrieval.py --rerank    # adds the reranker, in about 80 seconds
 uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # step 5, not written yet
 ```
 
@@ -254,4 +285,4 @@ None of these commands writes to the database. Live agent questions count toward
 
 - **Groq's limits allow about one search per question.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. The estimate is 5,000 to 6,000 tokens for one search and over 12,000 for two. The basic agent is therefore capped at 3 tool calls and 4 model requests, and shows a clear message when Groq refuses.
 - **Open decision for the user, before Phase 7:** the brief's multi-company questions need either a higher Groq limit or built-in waiting.
-- **A search over several years can return passages from only one of them.** The scores on the brief's questions will show how often. Fix it in Phase 7 if needed.
+- **One company or year can crowd out the others.** With filters, one search finds 46 of the 106 pieces of evidence for the brief's questions, and [reranking did not help](#the-reranker). `notebooks/search_scores.ipynb` lists which filings each top 10 came from. Fix it in Phase 7 with several searches per question.

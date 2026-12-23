@@ -75,12 +75,15 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 ## Score the search
 
 ```bash
-uv run evals/evaluate_retrieval.py
+uv run evals/evaluate_retrieval.py            # keyword, semantic and hybrid
+uv run evals/evaluate_retrieval.py --rerank   # also hybrid with a local reranker
 ```
 
-Prints how often keyword, semantic and hybrid search find the right page in their top 10, and how often a passage that contains the evidence, with and without company and year filters. It also lists the misses. It usually takes about 30 seconds, or longer on a slow connection, changes nothing in the database and makes no Groq calls. How it scores is in [step 4 of the retrieval plan](../docs/plans/retrieval.md#step-4-measure-and-tune).
+Prints how often keyword, semantic and hybrid search find the right page in their top 10, and how often a passage that contains the evidence, with and without company and year filters. It also lists the misses. It usually takes about 30 seconds, or 80 with `--rerank`, and longer on a slow connection. The script changes nothing in the database and makes no Groq calls. How it scores is in [step 4 of the retrieval plan](../docs/plans/retrieval.md#step-4-measure-and-tune).
 
-To read the scores and misses with the passages beside them, open `notebooks/search_scores.ipynb` with the `.venv` kernel, or run it without an editor. It takes about a minute:
+`--rerank` lets a small local model read each question with hybrid's 50 best passages and sort them again. The app does not use it, because it finds less of the evidence for the brief's questions ([results and reasons](../docs/plans/retrieval.md#the-reranker)). The first run downloads the model (80 MB). If that download hangs at 0%, stop it and run the command once with `HF_HUB_DISABLE_XET=1` in front.
+
+To read the scores and misses with the passages beside them, open `notebooks/search_scores.ipynb` with the `.venv` kernel, or run it without an editor. It includes the reranker and takes about a minute and a half:
 
 ```bash
 uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/search_scores.ipynb

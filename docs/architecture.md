@@ -213,6 +213,8 @@ Document Copilot uses hybrid retrieval:
 4. Fuse the two ranked lists in Python with Reciprocal Rank Fusion.
 5. Fetch the selected chunks, source document metadata, and optional neighboring chunks for grounding.
 
+There is deliberately no reranking step after the fusion. A local cross-encoder was measured on 2026-12-24 and left out: it found the passage for one more of the 15 simple lookups, but only 35 instead of 46 of the 106 pieces of evidence that the client brief's questions need, because it prefers paragraphs to tables. The numbers are in the [retrieval plan](plans/retrieval.md#the-reranker).
+
 This keeps the database responsible for efficient ranked retrieval and keeps the application responsible for product-specific ranking policy. The first implementation should avoid agent-generated SQL; the PydanticAI agent receives bounded tools such as `search_filings`, `read_chunk`, and `read_surrounding_chunks`.
 
 ## Supabase and FastAPI Communication
