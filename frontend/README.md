@@ -29,7 +29,7 @@ pnpm lint
 pnpm build
 ```
 
-There are no automated frontend tests; check changes in the browser. Lint gives one harmless warning about shadcn's `button.tsx`.
+There are no automated frontend tests; check changes in the browser. Lint gives three harmless warnings about shadcn's own files (`button.tsx`, `sidebar.tsx`, `use-mobile.ts`).
 
 ## Add a component or package
 

@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 4, first unticked item (video 1:08:15).** Phases 0 to 3 are complete. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend has its setup and `src/lib/` files (settings, Supabase client, backend calls) and sign-in, with a holding page where the chat will go; its type check, lint and build pass (lint gives one harmless warning about shadcn's `button.tsx`).
+**Next: Phase 4, first unticked item (video 1:08:15).** Phases 0 to 3 are complete. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no filings yet. The frontend has its setup and `src/lib/` files (settings, Supabase client, backend calls), sign-in and the sidebar, with a holding page where the chat will go; its type check, lint and build pass (lint gives three harmless warnings about shadcn's own files). The test user has two test conversations in the live database.
 
 To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (57 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
 
@@ -17,6 +17,7 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 - The chat endpoints and stream format are described under Streaming Contract in [architecture.md](architecture.md#streaming-contract).
 - `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used. Do not offer "regenerate": it would save the question twice.
 - The frontend has AI SDK 7 while the backend encodes for version 6 (`AI_SDK_VERSION` in `streaming.py`). Text and error events were tested and work together; test again when Phase 8 adds citation parts.
+- "New chat" should only open a blank page; create the thread when the first message is sent, then call `reload` from `useThreads` so the sidebar shows it.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
@@ -90,7 +91,12 @@ Table contents are described under Data Model and Schema Management in [architec
 - [x] Install the AI SDK UI packages (`ai`, `@ai-sdk/react`) and fill in `frontend/.env`
 - [x] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
 - [x] Sign-in page, protected routes, sign out
-- [ ] Sidebar with past conversations
+- [x] Send signed-out visitors to the sign-in page, whatever address they open
+- [x] Verify auth end to end:
+  - [x] Sign in with a real account, stay signed in after a refresh, and sign out
+  - [x] Public sign-up is refused (Supabase reports `disable_signup: true`), so there is no sign-up page. Add users in the Supabase dashboard
+  - [x] The token reaches the backend: `GET /chat/threads` works when signed in, and returns 401 with no token or an invalid one
+- [x] Sidebar with past conversations
 - [ ] Chat with `useChat` pointed at FastAPI
 
 **Done when:** you can sign in, send a message, refresh, and still see the chat. `pnpm tsc -b` and `pnpm lint` pass.

@@ -1,7 +1,8 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { useUser } from '@/lib/use-user'
-import { HomePage } from '@/pages/home'
+import { ChatLayout } from '@/pages/chat/chat-layout'
+import { ChatPage } from '@/pages/chat/chat-page'
 import { SignInPage } from '@/pages/sign-in'
 
 function App() {
@@ -10,13 +11,23 @@ function App() {
   // Render nothing until the session is known, so signed-in users never see the sign-in page flash.
   if (user === undefined) return null
 
+  if (user === null) {
+    return (
+      <Routes>
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="*" element={<Navigate to="/sign-in" replace />} />
+      </Routes>
+    )
+  }
+
   return (
     <Routes>
-      <Route path="/sign-in" element={user ? <Navigate to="/" replace /> : <SignInPage />} />
-      <Route element={user ? <Outlet /> : <Navigate to="/sign-in" replace />}>
-        <Route index element={<HomePage email={user?.email} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+      {/* The key drops one user's conversations if another signs in from a different tab. */}
+      <Route element={<ChatLayout key={user.id} email={user.email} />}>
+        <Route index element={<ChatPage />} />
+        <Route path="/chat/:threadId" element={<ChatPage />} />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
