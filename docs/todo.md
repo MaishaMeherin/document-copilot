@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 4, first unticked item (video 1:08:15).** Phases 0 to 3 are complete. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend has its setup and `src/lib/` files (settings, Supabase client, backend calls) but only a holding page so far; its type check, lint and build pass (lint gives one harmless warning about shadcn's `button.tsx`).
+**Next: Phase 4, first unticked item (video 1:08:15).** Phases 0 to 3 are complete. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend has its setup and `src/lib/` files (settings, Supabase client, backend calls) and sign-in, with a holding page where the chat will go; its type check, lint and build pass (lint gives one harmless warning about shadcn's `button.tsx`).
 
 To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (57 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
 
@@ -89,7 +89,7 @@ Table contents are described under Data Model and Schema Management in [architec
 - [x] Scaffold Vite, Tailwind and shadcn, plus React Router and the Supabase client ([guide](guides/frontend-setup.md))
 - [x] Install the AI SDK UI packages (`ai`, `@ai-sdk/react`) and fill in `frontend/.env`
 - [x] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
-- [ ] Sign-in page, protected routes, sign out
+- [x] Sign-in page, protected routes, sign out
 - [ ] Sidebar with past conversations
 - [ ] Chat with `useChat` pointed at FastAPI
 
