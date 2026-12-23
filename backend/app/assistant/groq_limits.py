@@ -1,0 +1,78 @@
+"""Working within Groq's free limits: 8,000 tokens a minute, and 100 requests a day."""
+
+import asyncio
+import re
+from math import ceil
+
+import structlog
+from pydantic_ai import RetryModelRequest, RunContext
+from pydantic_ai.capabilities import Hooks
+from pydantic_ai.exceptions import ModelHTTPError
+from pydantic_ai.messages import ModelResponse
+from pydantic_ai.models import ModelRequestContext
+from pydantic_ai.usage import UsageLimits
+
+log = structlog.get_logger()
+
+# At least 12 questions a day. A simple one needs only 2 requests.
+LIMITS = UsageLimits(request_limit=8)
+# The last requests are only for the answer. Groq sometimes rejects one, because the model called
+# a tool that does not exist or left something out. It then gets one more try.
+ANSWER_REQUESTS = 2
+MOST_CALLS = LIMITS.request_limit - ANSWER_REQUESTS
+
+# Groq refuses a request over 8,000 tokens, however long we wait. The rest is for the answer, and
+# because estimate_tokens can be 7% too low for a conversation.
+REQUEST_TOKENS = 7000
+# What each further tool call adds besides passages: the model's reasoning, the call and the notes.
+TOKENS_PER_CALL = 300
+
+# A limit per minute is over within this many seconds. A longer wait means a limit per day.
+LONGEST_WAIT = 60
+# Others who use the same key can take the tokens that we waited for.
+ATTEMPTS = 4
+
+waiting = Hooks()
+
+
+@waiting.on.model_request_error
+async def wait_for_groq(
+    ctx: RunContext, *, request_context: ModelRequestContext, error: Exception
+) -> ModelResponse:
+    """When Groq says that a limit per minute is reached, wait and send the same request again."""
+    seconds = get_wait(error)
+    if seconds is None or seconds > LONGEST_WAIT or request_context.attempt == ATTEMPTS:
+        raise error
+    log.info("waiting_for_groq", seconds=seconds)
+    await asyncio.sleep(seconds)
+    raise RetryModelRequest
+
+
+def count_calls_left(ctx: RunContext) -> int:
+    """Return how many more tool calls the model may make before it must answer."""
+    return max(0, MOST_CALLS - ctx.usage.requests)
+
+
+def get_wait(error: Exception) -> float | None:
+    """Return how many seconds Groq asks us to wait, if it does."""
+    if isinstance(error, ModelHTTPError) and error.status_code == 429:
+        return error.retry_after
+    return None
+
+
+def describe_limit(error: ModelHTTPError) -> str:
+    seconds = get_wait(error)
+    if seconds is None:
+        return "Groq's usage limit was reached. Try again in a minute."
+    if seconds > LONGEST_WAIT:
+        return f"Groq's daily limit was reached. Try again in {ceil(seconds / 60)} minutes."
+    return f"Groq is busy with other questions. Try again in {ceil(seconds)} seconds."
+
+
+def estimate_tokens(text: str) -> int:
+    """Estimate the model's tokens, without its 27 MB tokenizer.
+
+    It mostly has one token for a word, a sign or three digits. Measured on 1,749 chunks, the
+    total was right, and groups of 15 chunks were at most 7% off.
+    """
+    return len(re.findall(r"\d{1,3}|[^\W\d]{1,10}|[^\w\s]", text))

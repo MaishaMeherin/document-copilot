@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 4 are done, which completes Phase 6.** Hybrid search met the target without tuning, and [the reranker](#the-reranker) was measured and left out. [Step 5](#step-5-basic-pydantic-ai-agent-done), the basic agent, is done too, which completes this plan. Next is the [Grounding part of Phase 7](../todo.md#grounding).
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 4 are done, which completes Phase 6.** Hybrid search met the target without tuning, and [the reranker](#the-reranker) was measured and left out. [Step 5](#step-5-basic-pydantic-ai-agent-done), the basic agent, is done too, which completes this plan. What follows is in the [grounding plan](grounding.md).
 
 ## Goal
 
@@ -233,6 +233,8 @@ With only 15 lookups, one question is worth 7 points. Keep a change only if it f
 
 ### Step 5: Basic Pydantic AI agent (done)
 
+This is how it was first built. Phase 7 has since changed it: up to 10 passages per search, a `keep` argument, 6 tool calls instead of 3, and waiting for Groq. [architecture.md](../architecture.md#backend-llm-layer) describes the current agent.
+
 - An `Agent` with `GroqModel` (key from `settings`), `deps_type`, `output_type=GroundedAnswer` and `instructions.md`.
 - Tool `search_filings(query, tickers, fiscal_years, section)`: returns the top 5 passages in full, or a message saying what the corpus contains.
 - Tool `read_surrounding_chunks(passage_id)`.
@@ -283,7 +285,22 @@ None of these commands writes to the database. Live agent questions count toward
 
 ## Known limits
 
-- **Groq's limits allow about one question a minute.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. Measured on 2026-12-24 with questions about one company and year: 3,600 to 5,100 tokens with one search, and 6,300 to 9,000 with all four requests. The brief's questions will need more. The basic agent is therefore capped at 3 tool calls and 4 model requests, and shows a clear message when Groq refuses.
+- **Groq's limits allow about one simple question a minute.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. Measured on 2026-12-24 with the basic agent and questions about one company and year: 3,600 to 5,100 tokens with one search, and 6,300 to 9,000 with four requests. Questions about several companies need more, so the agent now waits for the limit.
 - **Cached tokens help a little.** Groq's docs say they do not count towards the limit, and they seem to be given back shortly after each request. Between none and most of a request was cached, so do not rely on it.
-- **Open decision for the user, before the Grounding part of Phase 7:** the brief's multi-company questions need either a higher Groq limit or built-in waiting.
-- **One company or year can crowd out the others.** With filters, one search finds 46 of the 106 pieces of evidence for the brief's questions, and [reranking did not help](#the-reranker). `notebooks/search_scores.ipynb` lists which filings each top 10 came from. Fix it in Phase 7 with several searches per question.
+- **Decided by the user on 2026-12-24: stay on Groq's free plan, and build in waiting.** How that works is in [architecture.md](../architecture.md#backend-llm-layer).
+- **One company or year can crowd out the others**, when they are searched together. `notebooks/search_scores.ipynb` lists which filings each top 10 came from. The agent therefore searches up to 10 filings one by one, see below.
+
+### Searching each filing on its own
+
+Measured on 2026-12-24, with a one-off script that only read the database: how many of the brief's 106 pieces of evidence are in the passages found, by passage.
+
+| Search | Best passage of each filing | Best 2 | Best 3 | Best 5 |
+| --- | --- | --- | --- | --- |
+| Each filing, with the whole question | 33 | 54 | 61 | 69 |
+| Each filing, one topic at a time | 71 | 90 | 96 | 98 |
+
+For comparison, one search with the whole question finds 26 in its top 5 and 46 in its top 10.
+
+- **One topic at a time matters most**, so the instructions ask for it. The topics here are the `needs` in the evaluation file, such as "Operating income by segment". The agent has to think of its own, so expect it to find less.
+- **Two passages per filing** is what the agent gets for one company over five years. Three find a little more, but take about 40% more tokens.
+- **Not everything fits.** The best 2 for every topic take 1,600 to 12,900 tokens per question, and about 5,000 fit in a request. That is why the model says which passages to keep.

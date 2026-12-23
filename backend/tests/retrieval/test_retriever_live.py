@@ -88,3 +88,16 @@ def test_reads_the_chunks_just_before_and_after(
     # The first and last chunks have one neighbour, and none from another filing.
     assert read_around(0) == [apple_2025_chunks[1]]
     assert read_around(-1) == [apple_2025_chunks[-2]]
+
+
+def test_a_question_about_five_years_gets_passages_from_each(
+    runner: asyncio.Runner, retriever: DocumentRetriever
+) -> None:
+    question = "AWS operating income by segment"
+    amazon = SearchFilters(tickers=["AMZN"])
+    passages = runner.run(retriever.search_each_filing(question, amazon))
+    assert [passage.fiscal_year for passage in passages] == [2021, 2022, 2023, 2024, 2025] * 2
+    # The best for each year is the same as when that filing is searched alone.
+    only_2023 = SearchFilters(tickers=["AMZN"], fiscal_years=[2023])
+    [best] = runner.run(retriever.search(question, only_2023, limit=1))
+    assert passages[2] == best

@@ -2,7 +2,7 @@ from datetime import date
 from uuid import UUID
 
 import pytest
-from pydantic_ai.messages import ModelRequest, ModelResponse, UserPromptPart
+from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, UserPromptPart
 from pydantic_ai.usage import RequestUsage
 
 from app.assistant.outputs import Citation, GroundedAnswer
@@ -60,3 +60,10 @@ def test_adds_up_the_tokens_of_each_request(capsys: pytest.CaptureFixture[str]) 
     assert "1. 1,200 in (0 cached), 100 out" in printed
     assert "2. 3,000 in (1,000 cached), 400 out" in printed
     assert "Total: 4,700, or 3,700 without the cached ones" in printed
+
+
+def test_shows_a_response_that_groq_rejected(capsys: pytest.CaptureFixture[str]) -> None:
+    print_usage([ModelResponse(parts=[ToolCallPart("json", {"answer": "It was"})])])
+    printed = capsys.readouterr().out
+    assert "Groq rejected this response" in printed
+    assert "tool_name='json'" in printed and "It was" in printed

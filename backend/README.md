@@ -99,12 +99,14 @@ uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 
 Prints each tool call as it happens, then the tokens per Groq request, the answer, and its citations with the quote, page and SEC link. It changes nothing in the database. The chat does not use the agent yet.
 
-- **This calls Groq.** A question takes 2 to 4 requests of the 100 a day, and 3,600 to 9,000 tokens of the 8,000 a minute. Leave about a minute between questions.
-- **"Groq's usage limit was reached. Try again in … seconds"**: wait that long and ask again. Nothing is retried for you.
-- **"No answer after 3 searches"**: the agent ran out of requests. Ask about one company and year.
+- **This calls Groq.** A question takes 2 to 8 requests of the 100 a day.
+- **`waiting_for_groq`**: the 8,000 tokens for this minute are used up. The agent waits as long as Groq asks, at most a minute at a time, and then goes on by itself. A question about several companies or years can take several minutes.
+- **"Groq's daily limit was reached"**: it does not wait for that one. The message says when to try again.
+- **"The model gave no usable answer"**: it ran out of requests, or Groq rejected its answers. Ask again, or about fewer companies or years.
+- **"Groq rejected this response"**, in the token list: the model called a tool wrongly. The line shows what it wrote. It usually gets another try.
 - **"The answer cites passages it was never shown"**: the model made up a citation, so do not trust that answer.
 
-Quotes are not checked against the passages yet, so compare them with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
+Neither the figures nor the quotes are checked against the passages yet, so compare them with the filing before relying on an answer. The quotes are often shortened. The check is [planned next](../docs/plans/grounding.md). To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 
 ## Change the database
 

@@ -38,6 +38,15 @@ async def search_by_keywords(
     return list(await connection.scalars(build_keyword_search(question, filters)))
 
 
+async def find_filings(
+    connection: AsyncConnection, filters: SearchFilters
+) -> list[tuple[str, int]]:
+    """Return the ticker and fiscal year of each filing that the filters allow."""
+    return [
+        (row.ticker, row.fiscal_year) for row in await connection.execute(build_filings(filters))
+    ]
+
+
 async def load_passages(
     connection: AsyncConnection, chunk_ids: Sequence[UUID]
 ) -> list[SourcePassage]:
@@ -81,14 +90,26 @@ def select_chunk_ids(filters: SearchFilters) -> Select[tuple[UUID]]:
         .join(SourceDocument, SourceDocument.id == DocumentChunk.document_id)
         .limit(CANDIDATES)
     )
-    if filters.tickers:
-        query = query.where(SourceDocument.ticker.in_(filters.tickers))
-    if filters.fiscal_years:
-        query = query.where(SourceDocument.fiscal_year.in_(filters.fiscal_years))
+    query = filter_filings(query, filters)
     if filters.section:
         item = DocumentChunk.chunk_metadata["item"].astext
         query = query.where(item.in_(SECTION_ITEMS[filters.section]))
     return query
+
+
+def filter_filings(query: Select, filters: SearchFilters) -> Select:
+    if filters.tickers:
+        query = query.where(SourceDocument.ticker.in_(filters.tickers))
+    if filters.fiscal_years:
+        query = query.where(SourceDocument.fiscal_year.in_(filters.fiscal_years))
+    return query
+
+
+def build_filings(filters: SearchFilters) -> Select[tuple[str, int]]:
+    query = select(SourceDocument.ticker, SourceDocument.fiscal_year)
+    return filter_filings(query, filters).order_by(
+        SourceDocument.ticker, SourceDocument.fiscal_year
+    )
 
 
 def build_neighbours(chunk_id: UUID) -> Select:

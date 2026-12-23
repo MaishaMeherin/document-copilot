@@ -155,7 +155,9 @@ backend/app/
 │   ├── messages.py             # Converts AI SDK messages to and from internal message types
 │   └── streaming.py            # Emits AI SDK-compatible streaming events
 ├── assistant/
-│   ├── agent.py                # The agent, its two tools and limits, and answer_question
+│   ├── agent.py                # The agent, its two tools, and answer_question
+│   ├── context.py              # Which passages the model sees, so that they fit in one request
+│   ├── groq_limits.py          # Groq's limits: caps, waiting, and estimating tokens
 │   ├── deps.py                 # What the tools need for one question
 │   ├── outputs.py              # GroundedAnswer and Citation
 │   └── instructions.md         # System instructions and product contract
@@ -183,6 +185,7 @@ The agent should receive explicit dependencies rather than reaching into globals
 class DocumentAgentDeps:
     retriever: DocumentRetriever
     passages: dict[str, SourcePassage]  # every passage shown to the model, by short ID
+    visible: list[str]  # the IDs of those that it still sees, oldest first
 
 
 class Citation(BaseModel):
@@ -201,14 +204,17 @@ The agent has two tools:
 
 | Tool | Returns |
 | --- | --- |
-| `search_filings(query, tickers, fiscal_years, section)` | The 5 best passages in full. If no filing matches the filters, a message saying which filings there are |
-| `read_surrounding_chunks(passage_id)` | The passages just before and after one that was already shown, because a figure is often in the table next to the text |
+| `search_filings(query, keep, tickers, fiscal_years, section)` | Up to 10 passages in full. Up to 10 filings are searched [one by one](../backend/app/retrieval/README.md), so that each gets a share. If no filing matches the filters, a message saying which filings there are |
+| `read_surrounding_chunks(passage_id, keep)` | The passages just before and after one that was already shown, because a figure is often in the table next to the text |
+
+`keep` lists the earlier passages that the model still needs. When there is no room for new passages, the others are taken out of the conversation, oldest first, because Groq refuses any request over 8,000 tokens, however long you wait. New passages that still do not fit are left out, and the model is told which filings they were from. Removed passages stay in `passages`, so a citation can still be checked.
 
 `answer_question` in `agent.py` is the only way to run the agent, because it applies the limits:
 
-- **At most 3 tool calls and 4 model requests per question.** Every request sends the earlier passages again, and Groq allows 8,000 tokens a minute.
-- **The last request must be the answer.** Each tool result says how many calls are left, and the last request tells Groq to call the answer tool by name. Without this, the model used its last request for another search and gave no answer.
-- **No silent waiting.** The Groq library would retry for up to a minute when the limit is reached. That is turned off, and the user gets a message with the time to wait instead.
+- **At most 6 tool calls and 8 model requests per question.** Groq allows 100 requests a day.
+- **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left.
+- **The last two requests are for the answer.** Each tool result says how many calls are left, and after the sixth, Groq is told to call the answer tool by name. Without this, the model used its last request for another search and gave no answer. The second one is a spare, because Groq sometimes rejects an answer whose tool call is malformed.
+- **It waits for the limit per minute.** When Groq says to wait up to a minute, the agent does, logs `waiting_for_groq`, and sends the same request again, up to three times. The Groq library's own waiting is turned off, because it is silent. For a longer wait, which means the daily limit, the user gets a message instead.
 
 The instructions, in `instructions.md`, encode the product contract:
 
@@ -367,7 +373,7 @@ The backend should enforce these invariants:
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-None of this is enforced yet: so far it is only asked for in the agent's instructions. The validator belongs to the Grounding part of Phase 7, and will compare `citations` with the `passages` in the agent's dependencies.
+None of this is enforced yet: so far it is only asked for in the agent's instructions. The validator is the next step of Phase 7, and will compare the answer with the `passages` in the agent's dependencies. It will also check that each figure is in the passage cited for it, or marked as calculated. Quotes are not compared, because the model shortens them, so the frontend should show the passage's own text. The [grounding plan](plans/grounding.md) has the details.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 
@@ -382,7 +388,7 @@ Expected error classes:
 - `502 Bad Gateway`: upstream LLM or Supabase failure.
 - `500 Internal Server Error`: unexpected backend failure.
 
-`answer_question` raises `AssistantError` when it cannot give an answer: Groq's limit was reached, the question needs too much text, or the agent ran out of requests. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
+`answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, or Groq rejected its answers. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
 
 The frontend should render friendly messages while preserving enough technical detail in logs for debugging. Network and CORS failures should be distinguishable from HTTP failures in the shared API client.
 

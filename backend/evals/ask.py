@@ -1,7 +1,8 @@
 """Ask the agent one question, and print its tool calls, answer, citations and token usage.
 
-It only reads the database. Each question makes 2 to 4 Groq requests, and Groq allows 100 a day
-and 8,000 tokens a minute, so leave a minute between questions. Run from backend/ with:
+It only reads the database. Each question makes 2 to 8 Groq requests, and Groq allows 100 a day.
+It also allows 8,000 tokens a minute. When they are used up, the agent waits, for up to a minute
+at a time, and prints that it does. Run from backend/ with:
     uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 """
 
@@ -45,11 +46,15 @@ async def ask(question: str) -> str | None:
 
 
 def print_usage(messages: Sequence[ModelMessage]) -> None:
-    usages = [message.usage for message in messages if isinstance(message, ModelResponse)]
+    responses = [message for message in messages if isinstance(message, ModelResponse)]
+    usages = [response.usage for response in responses]
     print("\n=== Tokens per Groq request ===")
     for number, usage in enumerate(usages, start=1):
         cached = f"{usage.cache_read_tokens:,} cached"
         print(f"{number}. {usage.input_tokens:,} in ({cached}), {usage.output_tokens:,} out")
+        # Groq gives no token count with a response that it rejected.
+        if not usage.total_tokens:
+            print(f"   Groq rejected this response: {responses[number - 1].parts}")
     total = sum(usage.total_tokens for usage in usages)
     cached = sum(usage.cache_read_tokens for usage in usages)
     print(f"Total: {total:,}, or {total - cached:,} without the cached ones")

@@ -11,3 +11,5 @@ class DocumentAgentDeps:
     retriever: DocumentRetriever
     # Every passage shown to the model, by the short ID that it cites, such as "P3".
     passages: dict[str, SourcePassage] = field(default_factory=dict)
+    # The IDs of those that it still sees, oldest first. The others were removed to make room.
+    visible: list[str] = field(default_factory=list)

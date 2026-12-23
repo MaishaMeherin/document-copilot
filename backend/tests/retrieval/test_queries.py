@@ -6,7 +6,12 @@ from sqlalchemy.dialects.postgresql.base import PGDialect
 
 from app.config import settings
 from app.retrieval.passages import SearchFilters, Section
-from app.retrieval.queries import build_keyword_search, build_neighbours, build_semantic_search
+from app.retrieval.queries import (
+    build_filings,
+    build_keyword_search,
+    build_neighbours,
+    build_semantic_search,
+)
 
 EMBEDDING = [0.5] * settings.embedding_dimensions
 
@@ -104,3 +109,16 @@ def test_neighbours_are_one_chunk_away_in_the_same_filing() -> None:
         "(document_chunks_1.chunk_index - 1, document_chunks_1.chunk_index + 1) "
         "ORDER BY document_chunks.chunk_index"
     )
+
+
+def test_lists_the_filings_that_the_filters_allow() -> None:
+    # The section does not matter: every filing has all of them.
+    sql = " ".join(
+        write_sql(build_filings(SearchFilters(["AAPL"], [2025], Section.BUSINESS))).split()
+    )
+    assert sql == (
+        "SELECT source_documents.ticker, source_documents.fiscal_year FROM source_documents "
+        "WHERE source_documents.ticker IN ('AAPL') AND source_documents.fiscal_year IN (2025) "
+        "ORDER BY source_documents.ticker, source_documents.fiscal_year"
+    )
+    assert "WHERE" not in write_sql(build_filings(SearchFilters()))

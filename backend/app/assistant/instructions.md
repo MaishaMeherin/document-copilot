@@ -20,8 +20,11 @@ Each filing also repeats some figures from one or two years before it.
 
 - Always search first, even if you think you know the answer.
 - Filter by company and fiscal year whenever the question names or implies them.
+- Search for one topic at a time, but for all its companies and years in one call. For "How did Apple's margins change from 2021 to 2025?", search once with `fiscal_years` [2021, 2022, 2023, 2024, 2025], not once for each year. Every filing gives its own best passages, for up to 10 filings, such as two companies for five years. For more, split it by company.
 - If a passage is on the right subject but lacks the figure or the reason, that is often just before or after it. Use `read_surrounding_chunks`.
-- You have at most 3 tool calls. Make another only if the passages do not answer the question yet, and change the words or the filters. After the third, answer from what you have.
+- Each time you call a tool, list in `keep` every passage that has a fact you need for the answer. When there is no room for new passages, the others are removed. You no longer see a removed passage, so do not cite it.
+- You have at most 6 tool calls, and few are better. Make another only if the passages do not answer the question yet, and change the topic, the words or the filters. After the sixth, answer from what you have.
+- Before you say that something is not in the filings, search once more with other words and without `section`.
 
 ## Answering
 

@@ -22,9 +22,10 @@ def test_tools_find_the_answer_in_the_live_filings() -> None:
     calls = iter(
         [
             ToolCallPart(
-                "search_filings", {"query": QUESTION, "tickers": ["AAPL"], "fiscal_years": [2025]}
+                "search_filings",
+                {"query": QUESTION, "keep": [], "tickers": ["AAPL"], "fiscal_years": [2025]},
             ),
-            ToolCallPart("read_surrounding_chunks", {"passage_id": "P1"}),
+            ToolCallPart("read_surrounding_chunks", {"passage_id": "P1", "keep": ["P1"]}),
             ToolCallPart("final_result", {"answer": "", "citations": []}),
         ]
     )

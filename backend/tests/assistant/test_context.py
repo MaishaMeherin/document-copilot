@@ -1,0 +1,121 @@
+from datetime import date
+from uuid import UUID
+
+import pytest
+from pydantic_ai import RunContext
+from pydantic_ai.messages import ModelResponse
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RequestUsage, RunUsage
+
+from app.assistant.context import show_passages, write_out
+from app.assistant.deps import DocumentAgentDeps
+from app.assistant.groq_limits import MOST_CALLS, REQUEST_TOKENS, TOKENS_PER_CALL, estimate_tokens
+from app.retrieval.passages import SourcePassage
+
+
+def make_passage(number: int, year: int = 2025, words: int = 100) -> SourcePassage:
+    return SourcePassage(
+        chunk_id=UUID(int=number),
+        ticker="AAPL",
+        company="Apple Inc.",
+        fiscal_year=year,
+        filing_date=date(year, 10, 31),
+        page=24,
+        section=None,
+        text=f"chunk {number} " + "word " * words,
+        source_url="https://www.sec.gov/aapl.htm",
+    )
+
+
+ONE, TWO, THREE = make_passage(1), make_passage(2), make_passage(3, year=2024)
+SIZE = estimate_tokens(write_out("P1", ONE))
+
+
+@pytest.fixture
+def deps() -> DocumentAgentDeps:
+    return DocumentAgentDeps(retriever=None)
+
+
+def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room: int = 5) -> str:
+    """Show the passages when there is room for this many, before removing any."""
+    # Three more tool calls are left, and each needs some room too.
+    free = room * SIZE + 3 * TOKENS_PER_CALL
+    # The last response is sent back too, so its tokens count.
+    written = 3 * SIZE
+    used = RequestUsage(input_tokens=REQUEST_TOKENS - free - written, output_tokens=written)
+    usage = RunUsage(requests=MOST_CALLS - 3)
+    messages = [ModelResponse(parts=[], usage=used)]
+    ctx = RunContext(deps=deps, model=TestModel(), usage=usage, messages=messages)
+    return show_passages(ctx, found, keep)
+
+
+def test_shows_only_what_fits_and_says_what_does_not(deps: DocumentAgentDeps) -> None:
+    shown = show(deps, ONE, TWO, THREE, make_passage(4, year=2024), room=2)
+    assert "chunk 1" in shown and "chunk 2" in shown and "chunk 3" not in shown
+    assert "no room for 2 more, from AAPL 2024. To see them, search again and keep fewer" in shown
+    # The model never saw the others, so it has no ID to cite them by.
+    assert deps.passages == {"P1": ONE, "P2": TWO}
+    assert deps.visible == ["P1", "P2"]
+
+
+def test_nothing_is_removed_while_there_is_room(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO)
+    show(deps, THREE, keep=(), room=1)
+    assert deps.visible == ["P1", "P2", "P3"]
+
+
+def test_the_oldest_passages_that_are_not_kept_make_room(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO, make_passage(4))
+    shown = show(deps, THREE, keep=("P1",), room=0)
+    assert "chunk 3" in shown and "no room" not in shown
+    assert deps.visible == ["P1", "P3", "P4"]
+
+
+def test_a_long_passage_can_replace_several(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO, THREE)
+    show(deps, make_passage(4, words=150), room=0)
+    assert deps.visible == ["P3", "P4"]
+
+
+def test_the_id_of_a_removed_passage_is_not_used_again(deps: DocumentAgentDeps) -> None:
+    """Otherwise a citation could point to the wrong passage."""
+    show(deps, ONE, TWO)
+    show(deps, THREE, room=0)
+    show(deps, make_passage(4), room=0)
+    assert deps.passages == {"P1": ONE, "P2": TWO, "P3": THREE, "P4": make_passage(4)}
+
+
+def test_a_kept_passage_is_never_removed(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO)
+    assert "no room for 1 more, from AAPL 2024" in show(deps, THREE, keep=("P1", "P2"), room=0)
+    assert deps.visible == ["P1", "P2"]
+
+
+def test_a_passage_found_again_stays_even_if_it_was_not_kept(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO)
+    shown = show(deps, THREE, ONE, keep=(), room=0)
+    assert shown.endswith("[P1] You already have this passage.")
+    assert deps.visible == ["P1", "P3"]
+
+
+def test_a_removed_passage_that_is_found_again_is_shown_with_its_old_id(
+    deps: DocumentAgentDeps,
+) -> None:
+    show(deps, ONE, TWO)
+    show(deps, THREE, keep=("P2",), room=0)
+    assert show(deps, ONE) == write_out("P1", ONE)
+    assert deps.passages == {"P1": ONE, "P2": TWO, "P3": THREE}
+    assert deps.visible == ["P2", "P3", "P1"]
+
+
+def test_without_a_token_count_new_passages_only_replace_others(deps: DocumentAgentDeps) -> None:
+    """Groq gives no count with a response that it rejected."""
+    show(deps, ONE)
+    ctx = RunContext(
+        deps=deps,
+        model=TestModel(),
+        usage=RunUsage(requests=MOST_CALLS),
+        messages=[ModelResponse(parts=[], usage=RequestUsage())],
+    )
+    show_passages(ctx, [TWO, THREE], [])
+    assert deps.visible == ["P2"]

@@ -12,7 +12,7 @@ This is the FastAPI service for Document Copilot. Read [../CLAUDE.md](../CLAUDE.
 - Supabase Python client for auth and chat data
 - SQLAlchemy (async) for searching the filings, through `app/database/engine.py`
 - SQLAlchemy models + Alembic migrations for database schema changes
-- PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM. Run the agent only through `answer_question` in `app/assistant/agent.py`, which applies its limits
+- PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM. Run the agent only through `answer_question` in `app/assistant/agent.py`, which applies its limits. Groq refuses any request over 8,000 tokens, so what the model sees is limited in `app/assistant/context.py`, and the caps and waiting are in `app/assistant/groq_limits.py`
 - `fastembed` for local embeddings. It is CPU-bound and synchronous, so run it in a worker thread in request-path code
 - Supabase `pgvector` for semantic search and Postgres full-text search for keyword retrieval. Hybrid search should run vector and full-text queries separately, then fuse ranked results in Python with Reciprocal Rank Fusion. Do not add a reranker to the app: it was [measured and left out](../docs/plans/retrieval.md#the-reranker), and exists only in `evals/evaluate_retrieval.py --rerank`.
 - `structlog` for logging
@@ -42,7 +42,7 @@ backend/
 │   ├── chat/            # turn orchestration, AI SDK message conversion, streaming
 │   ├── assistant/       # PydanticAI agent, deps, outputs, instructions
 │   ├── retrieval/       # embedding model, pgvector/full-text queries, RRF fusion, source passage lookup
-│   ├── grounding/       # citation validation and answer grounding checks
+│   ├── grounding/       # citation validation and answer grounding checks (not built yet: see ../docs/plans/grounding.md)
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search, chat queries
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
