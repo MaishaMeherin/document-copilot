@@ -6,14 +6,19 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: [Phase 7, the basic agent](#phase-7-grounded-answers) (video 1:59:52).** Start with [step 5 of the retrieval plan](plans/retrieval.md#step-5-basic-pydantic-ai-agent), once the user asks for it. Phase 6 is complete, and the user has approved the plan's decisions.
+**Next: the [Grounding part of Phase 7](#grounding)**, once the user asks for it. It starts with a decision for the user: a higher Groq limit, or built-in waiting. The basic agent is done, and its three live questions passed on 2026-12-24, which completes the [retrieval plan](plans/retrieval.md).
 
+- **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 4 of Groq's 100 requests a day. It is not connected to the chat.
+- **Tokens, measured live:** about 3,600 to 5,100 for a question answered with one search, and 6,300 to 9,000 for one that uses all four requests, which once left 69 of Groq's 8,000 a minute. Cached tokens seem to be given back shortly after each request, but only some requests had any.
+- **Weak spots seen live, for the Grounding part:** asked for iPhone unit sales, the agent searched only the business section and then said the filing "does not disclose" them. That is true, but it had not checked enough to say so. Its answers about NVIDIA also leave out when the fiscal year ended, although the instructions ask for it.
+- **The last request must be the answer:** `choose_settings` forces it, because the model otherwise used its last request for another search and gave no answer. The instructions name the `final_result` tool, because the model otherwise often called one named `json`, which Groq rejects.
+- **No silent waiting:** the Groq library would by default wait up to a minute and try again when the limit is reached. That is turned off (`max_retries=0`), because waiting or a higher limit is [still the user's decision](#grounding).
 - **The search:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
 - **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning. For the brief's questions, one search finds 46 of the 106 pieces of evidence, so the agent will need several searches for those.
 - **No reranker:** it was measured and left out, because it lowered those 46 pieces to 35. The [retrieval plan](plans/retrieval.md#the-reranker) has the numbers and when to try again.
-- **How the user wanted step 4 done:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database, and make no Groq calls. Commit only when asked. Step 5's check needs three live Groq questions, so confirm those with the user first.
+- **How the user wants to work:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database, and make no Groq calls. Commit only when asked. For the agent, ask before sending any live question to Groq.
 
-Nothing in the app calls the search yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+The chat does not call the agent yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
 - **Phases 0 to 6 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
 - **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
@@ -23,7 +28,7 @@ Nothing in the app calls the search yet. The [ingestion plan](plans/ingestion.md
 To resume, check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 172 tests should pass
+2. `uv run pytest -m "not integration"`: 192 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -300,14 +305,14 @@ No tuning is needed, because the target is met.
 
 ### Basic agent (steps 5 and 6 of the [retrieval plan](plans/retrieval.md))
 
-- [ ] Typed outputs: `GroundedAnswer` and `Citation`, citing passages by short IDs such as `P3`
-- [ ] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice, and explain fiscal years
-- [ ] PydanticAI agent with `search_filings` and `read_surrounding_chunks`
-- [ ] Cap each run at 3 tool calls and 4 model requests, and show a clear error when Groq's limit is hit
-- [ ] `evals/ask.py`, to ask one question from the command line
-- [ ] Update the backend README and [architecture.md](architecture.md), which still describes three tools and older output types
+- [x] Typed outputs: `GroundedAnswer` and `Citation`, citing passages by short IDs such as `P3`
+- [x] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice, and explain fiscal years
+- [x] PydanticAI agent with `search_filings` and `read_surrounding_chunks`
+- [x] Cap each run at 3 tool calls and 4 model requests, and show a clear error when Groq's limit is hit
+- [x] `evals/ask.py`, to ask one question from the command line
+- [x] Update the backend README and [architecture.md](architecture.md)
 
-**Check:** of three live questions, a lookup and a "why" question cite the right page, and one that the filings cannot answer says so.
+**Check:** of three live questions, a lookup and a "why" question cite the right page, and one that the filings cannot answer says so. Passed on 2026-12-24.
 
 ### Grounding
 
@@ -324,7 +329,7 @@ No tuning is needed, because the target is met.
 
 *Video: 2:20:05*
 
-- [ ] Replace the placeholder reply with the agent from Phase 7
+- [ ] Replace the placeholder reply with the agent from Phase 7: `answer_question`, whose `AssistantError` messages are written for the user
 - [ ] Validate **before** sending answer text; stream progress such as "Searching filings…" meanwhile. Streaming raw model text would show claims that validation may then reject
 - [ ] Save citations and token usage with each answer
 - [ ] Clickable citations that open the passage with company, filing, date, page and a link to the SEC source

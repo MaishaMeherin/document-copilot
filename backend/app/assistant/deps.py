@@ -1,0 +1,13 @@
+from dataclasses import dataclass, field
+
+from app.retrieval.passages import SourcePassage
+from app.retrieval.retriever import DocumentRetriever
+
+
+@dataclass
+class DocumentAgentDeps:
+    """What the agent's tools work with. Make a new one for each question."""
+
+    retriever: DocumentRetriever
+    # Every passage shown to the model, by the short ID that it cites, such as "P3".
+    passages: dict[str, SourcePassage] = field(default_factory=dict)

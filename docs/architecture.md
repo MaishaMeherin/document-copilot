@@ -140,7 +140,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI should be introduced as the backend's orchestration layer for answer generation. It replaces ad hoc prompt calls with a typed agent boundary.
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator (Phase 7) and the connection to the chat (Phase 8) are not built yet.
 
 Recommended backend modules:
 
@@ -155,8 +155,8 @@ backend/app/
 │   ├── messages.py             # Converts AI SDK messages to and from internal message types
 │   └── streaming.py            # Emits AI SDK-compatible streaming events
 ├── assistant/
-│   ├── agent.py                # PydanticAI agent definition
-│   ├── deps.py                 # Runtime dependency dataclass for the agent
+│   ├── agent.py                # The agent, its two tools and limits, and answer_question
+│   ├── deps.py                 # What the tools need for one question
 │   ├── outputs.py              # GroundedAnswer and Citation
 │   └── instructions.md         # System instructions and product contract
 ├── retrieval/
@@ -181,19 +181,36 @@ The agent should receive explicit dependencies rather than reaching into globals
 ```python
 @dataclass
 class DocumentAgentDeps:
-    user_id: str
-    thread_id: str
     retriever: DocumentRetriever
-    grounding_validator: GroundingValidator
+    passages: dict[str, SourcePassage]  # every passage shown to the model, by short ID
+
+
+class Citation(BaseModel):
+    passage_id: str  # "P3"
+    quote: str
 
 
 class GroundedAnswer(BaseModel):
-    answer: str
+    answer: str  # with a passage ID such as [P3] after each claim
     citations: list[Citation]
-    cited_passages: list[SourcePassage]
 ```
 
-The agent's instructions should encode the product contract:
+The model only ever sees and cites short IDs. The backend looks up the company, year, page and link in `passages`, so the model cannot invent them. Make a new `DocumentAgentDeps` for each question, or IDs from different questions mix.
+
+The agent has two tools:
+
+| Tool | Returns |
+| --- | --- |
+| `search_filings(query, tickers, fiscal_years, section)` | The 5 best passages in full. If no filing matches the filters, a message saying which filings there are |
+| `read_surrounding_chunks(passage_id)` | The passages just before and after one that was already shown, because a figure is often in the table next to the text |
+
+`answer_question` in `agent.py` is the only way to run the agent, because it applies the limits:
+
+- **At most 3 tool calls and 4 model requests per question.** Every request sends the earlier passages again, and Groq allows 8,000 tokens a minute.
+- **The last request must be the answer.** Each tool result says how many calls are left, and the last request tells Groq to call the answer tool by name. Without this, the model used its last request for another search and gave no answer.
+- **No silent waiting.** The Groq library would retry for up to a minute when the limit is reached. That is turned off, and the user gets a message with the time to wait instead.
+
+The instructions, in `instructions.md`, encode the product contract:
 
 - Answer only from retrieved passages.
 - Cite every factual claim.
@@ -215,7 +232,7 @@ Document Copilot uses hybrid retrieval:
 
 There is deliberately no reranking step after the fusion. A local cross-encoder was measured on 2026-12-24 and left out: it found the passage for one more of the 15 simple lookups, but only 35 instead of 46 of the 106 pieces of evidence that the client brief's questions need, because it prefers paragraphs to tables. The numbers are in the [retrieval plan](plans/retrieval.md#the-reranker).
 
-This keeps the database responsible for efficient ranked retrieval and keeps the application responsible for product-specific ranking policy. The first implementation should avoid agent-generated SQL; the PydanticAI agent receives bounded tools such as `search_filings`, `read_chunk`, and `read_surrounding_chunks`.
+This keeps the database responsible for efficient ranked retrieval and keeps the application responsible for product-specific ranking policy. The agent never writes SQL: it only has the [two tools above](#backend-llm-layer).
 
 ## Supabase and FastAPI Communication
 
@@ -350,6 +367,8 @@ The backend should enforce these invariants:
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
+None of this is enforced yet: so far it is only asked for in the agent's instructions. The validator belongs to the Grounding part of Phase 7, and will compare `citations` with the `passages` in the agent's dependencies.
+
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 
 ## Error Handling
@@ -362,6 +381,8 @@ Expected error classes:
 - `422 Unprocessable Entity`: invalid request payload.
 - `502 Bad Gateway`: upstream LLM or Supabase failure.
 - `500 Internal Server Error`: unexpected backend failure.
+
+`answer_question` raises `AssistantError` when it cannot give an answer: Groq's limit was reached, the question needs too much text, or the agent ran out of requests. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
 
 The frontend should render friendly messages while preserving enough technical detail in logs for debugging. Network and CORS failures should be distinguishable from HTTP failures in the shared API client.
 

@@ -29,10 +29,12 @@ Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload autom
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
 uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users, and rolls back test filings
-uv run pytest -m integration tests/retrieval tests/evals   # only the live searches, which change nothing
+uv run pytest -m integration tests/retrieval tests/evals tests/assistant   # only the live searches, which change nothing
 uv run ruff check .
 uv run ruff format .
 ```
+
+No test calls Groq, not even the live ones: `tests/conftest.py` blocks it, because Groq allows only 100 requests a day. The agent's tests use a stand-in model instead. To test it with Groq, [ask it a question](#ask-the-agent-a-question).
 
 ## Load the filings
 
@@ -88,6 +90,21 @@ To read the scores and misses with the passages beside them, open `notebooks/sea
 ```bash
 uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/search_scores.ipynb
 ```
+
+## Ask the agent a question
+
+```bash
+uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
+```
+
+Prints each tool call as it happens, then the tokens per Groq request, the answer, and its citations with the quote, page and SEC link. It changes nothing in the database. The chat does not use the agent yet.
+
+- **This calls Groq.** A question takes 2 to 4 requests of the 100 a day, and 3,600 to 9,000 tokens of the 8,000 a minute. Leave about a minute between questions.
+- **"Groq's usage limit was reached. Try again in … seconds"**: wait that long and ask again. Nothing is retried for you.
+- **"No answer after 3 searches"**: the agent ran out of requests. Ask about one company and year.
+- **"The answer cites passages it was never shown"**: the model made up a citation, so do not trust that answer.
+
+Quotes are not checked against the passages yet, so compare them with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 
 ## Change the database
 

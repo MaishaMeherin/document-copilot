@@ -12,7 +12,7 @@ This is the FastAPI service for Document Copilot. Read [../CLAUDE.md](../CLAUDE.
 - Supabase Python client for auth and chat data
 - SQLAlchemy (async) for searching the filings, through `app/database/engine.py`
 - SQLAlchemy models + Alembic migrations for database schema changes
-- PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM
+- PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM. Run the agent only through `answer_question` in `app/assistant/agent.py`, which applies its limits
 - `fastembed` for local embeddings. It is CPU-bound and synchronous, so run it in a worker thread in request-path code
 - Supabase `pgvector` for semantic search and Postgres full-text search for keyword retrieval. Hybrid search should run vector and full-text queries separately, then fuse ranked results in Python with Reciprocal Rank Fusion. Do not add a reranker to the app: it was [measured and left out](../docs/plans/retrieval.md#the-reranker), and exists only in `evals/evaluate_retrieval.py --rerank`.
 - `structlog` for logging
@@ -46,7 +46,7 @@ backend/
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search, chat queries
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
-├── evals/               # questions with their expected pages, and the script that scores the search against them
+├── evals/               # questions with their expected pages, the script that scores the search against them, and ask.py to ask the agent one question
 ├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows, evaluation_questions.ipynb the expected pages, search_scores.ipynb the search's scores and misses
 ├── tests/
 └── pyproject.toml
@@ -77,7 +77,8 @@ backend/
 
 - **Prefer unit over integration.** Mock at the service boundary.
 - Fast suite (`pytest -m "not integration"`) must stay green and hit no network / no DB.
-- Integration tests go behind `@pytest.mark.integration` and may require live Groq / Supabase credentials.
+- Integration tests go behind `@pytest.mark.integration` and may require live Supabase credentials.
+- `tests/conftest.py` blocks Groq in every test. Use Pydantic AI's `FunctionModel`, or a `GroqModel` with an `httpx.MockTransport`, as in `tests/assistant/test_agent.py`. Try live questions with `evals/ask.py`, and ask the user first, because they use up the daily limit.
 - Tests live next to what they test (`retrieval/retriever.py` → `tests/retrieval/test_retriever.py`).
 - Required test coverage: ingestion logic, retrieval, citation extraction, grounding enforcement.
 

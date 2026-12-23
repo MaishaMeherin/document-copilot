@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 4 are done, which completes Phase 6.** Hybrid search met the target without tuning, and [the reranker](#the-reranker) was measured and left out. [Step 5](#step-5-basic-pydantic-ai-agent), the basic agent, is next.
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 4 are done, which completes Phase 6.** Hybrid search met the target without tuning, and [the reranker](#the-reranker) was measured and left out. [Step 5](#step-5-basic-pydantic-ai-agent-done), the basic agent, is done too, which completes this plan. Next is the [Grounding part of Phase 7](../todo.md#grounding).
 
 ## Goal
 
@@ -92,12 +92,12 @@ All paths are in `backend/`.
 | `app/retrieval/queries.py` | The SQL: `search_by_meaning`, `search_by_keywords`, `load_passages`, `load_neighbours` | Built |
 | `app/retrieval/fusion.py` | `reciprocal_rank_fusion` | Built |
 | `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` | Built |
-| `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Step 5 |
+| `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Built |
 | `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written, and approved by the user |
 | `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for the user's review | Built |
 | `evals/evaluate_retrieval.py` | Prints the scores and misses, with `--rerank` also for the reranker | Built |
 | `notebooks/search_scores.ipynb` | Shows the scores, and each miss with the passage that has the answer | Built |
-| `evals/ask.py` | Asks the agent one question | Step 5 |
+| `evals/ask.py` | Asks the agent one question | Built |
 
 Tests go in `tests/retrieval/`, `tests/evals/` and `tests/assistant/`. No migration is needed, because the columns and indexes already exist.
 
@@ -231,7 +231,7 @@ With only 15 lookups, one question is worth 7 points. Keep a change only if it f
 
 **Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7. Passed on 2026-12-23, with 15 of 15. The reranker was measured on 2026-12-24 and left out, which finished step 4.
 
-### Step 5: Basic Pydantic AI agent
+### Step 5: Basic Pydantic AI agent (done)
 
 - An `Agent` with `GroqModel` (key from `settings`), `deps_type`, `output_type=GroundedAnswer` and `instructions.md`.
 - Tool `search_filings(query, tickers, fiscal_years, section)`: returns the top 5 passages in full, or a message saying what the corpus contains.
@@ -259,11 +259,11 @@ class GroundedAnswer(BaseModel):
 - An unknown passage ID is an error. Phase 7's validator builds on `passages`.
 - `instructions.md` must explain fiscal years: NVIDIA's fiscal 2025 ended in January 2025.
 
-**Check:** ask three live questions: one lookup, one "why" question, and one that the filings cannot answer. The first two cite the right page, and the third says the evidence is missing.
+**Check:** ask three live questions: one lookup, one "why" question, and one that the filings cannot answer. The first two cite the right page, and the third says the evidence is missing. Passed on 2026-12-24, after two rounds of fixes: the last request must be the answer, and the instructions name the tool for it.
 
-### Step 6: Wrap up
+### Step 6: Wrap up (done)
 
-- Add the commands to the [backend README](../../backend/README.md).
+- Add the commands to the [backend README](../../backend/README.md#ask-the-agent-a-question).
 - Update [architecture.md](../architecture.md): the output types, and two tools instead of three. Its description of search is already up to date.
 - The scores and the reranker decision are already in the [checklist](../todo.md).
 
@@ -273,16 +273,17 @@ Run from `backend/`.
 
 ```bash
 uv run pytest -m "not integration"             # fast tests, no network
-uv run pytest -m integration tests/retrieval tests/evals   # live searches, read-only
+uv run pytest -m integration tests/retrieval tests/evals tests/assistant   # live searches, read-only
 uv run evals/evaluate_retrieval.py             # scores and misses, in about 30 seconds
 uv run evals/evaluate_retrieval.py --rerank    # adds the reranker, in about 80 seconds
-uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # step 5, not written yet
+uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # one live question: 2 to 4 Groq requests
 ```
 
 None of these commands writes to the database. Live agent questions count towards Groq's 100 requests a day, so keep them out of the test suite.
 
 ## Known limits
 
-- **Groq's limits allow about one search per question.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. The estimate is 5,000 to 6,000 tokens for one search and over 12,000 for two. The basic agent is therefore capped at 3 tool calls and 4 model requests, and shows a clear message when Groq refuses.
-- **Open decision for the user, before Phase 7:** the brief's multi-company questions need either a higher Groq limit or built-in waiting.
+- **Groq's limits allow about one question a minute.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. Measured on 2026-12-24 with questions about one company and year: 3,600 to 5,100 tokens with one search, and 6,300 to 9,000 with all four requests. The brief's questions will need more. The basic agent is therefore capped at 3 tool calls and 4 model requests, and shows a clear message when Groq refuses.
+- **Cached tokens help a little.** Groq's docs say they do not count towards the limit, and they seem to be given back shortly after each request. Between none and most of a request was cached, so do not rely on it.
+- **Open decision for the user, before the Grounding part of Phase 7:** the brief's multi-company questions need either a higher Groq limit or built-in waiting.
 - **One company or year can crowd out the others.** With filters, one search finds 46 of the 106 pieces of evidence for the brief's questions, and [reranking did not help](#the-reranker). `notebooks/search_scores.ipynb` lists which filings each top 10 came from. Fix it in Phase 7 with several searches per question.
