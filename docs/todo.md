@@ -4,23 +4,33 @@
 
 Finish each phase's **Done when** check before starting the next.
 
+## Current status
+
+**Next: Phase 1, first unticked item.** Phase 0 is complete. No application code exists yet.
+
+- `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
+- The database is empty, and `pgvector` is available but not enabled.
+- `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
+- Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
+- Do not rerun `data/download.py` after 2026: its years are relative to today, and it deletes the existing downloads first.
+
 ## Phase 0: Accounts and tools
 
 - [x] Download the sample corpus (25 10-Ks: 5 companies, 2021–2025)
-- [ ] Commit the current `CLAUDE.md` rename
-- [ ] Install pnpm
-- [ ] Create the Supabase project ([guide](guides/supabase-setup.md))
-- [ ] Create an OpenAI API key and set a monthly spending limit
-- [ ] Copy `backend/.env.example` to `backend/.env` and fill it in
-- [ ] Pin the years in `data/download.py`. They are relative to today, so a rerun in 2027 would delete the 2021 filings and fetch 2022–2026
+- [x] Commit the current `CLAUDE.md` rename
+- [x] Install pnpm
+- [x] Create the Supabase project ([guide](guides/supabase-setup.md))
+- [x] Switch the docs and env templates from OpenAI to Groq plus local embeddings
+- [x] Create a [Groq API key](https://console.groq.com/keys) and put it in `backend/.env` (limits: 100 requests/day, 8,000 tokens/minute)
+- [x] Copy `backend/.env.example` to `backend/.env` and fill it in
 
 **Done when:** `backend/.env` has real values and `git status` does not list it.
 
 ## Phase 1: Backend skeleton
 
-- [ ] Add the `[build-system]` and hatch wheel sections to `pyproject.toml` (the backend guide expects them, but they are missing)
-- [ ] Install the dependencies in the [backend guide](guides/backend-setup.md)
-- [ ] `app/config.py`: typed settings that fail at startup if a value is missing
+- [ ] Create `app/__init__.py` and add the `[build-system]` and hatch wheel sections to `pyproject.toml` (snippet in the [backend guide](guides/backend-setup.md))
+- [ ] Install the dependencies with the guide's `uv add` commands (tested in a scratch copy on Python 3.12)
+- [ ] `app/config.py`: typed settings for every variable in `backend/.env.example`, failing at startup if one is missing. `ALLOWED_ORIGINS` is comma-separated, but pydantic-settings expects JSON for list fields, so parse it explicitly
 - [ ] `app/main.py`: FastAPI app, CORS, structlog, `GET /health`
 - [ ] Set up pytest with an `integration` marker, and ruff
 
@@ -29,10 +39,10 @@ Finish each phase's **Done when** check before starting the next.
 ## Phase 2: Database
 
 - [ ] Initialise Alembic and read the database URL from `app.config`
-- [ ] Confirm the connection works. Use the `postgresql+psycopg://` scheme. If the direct host fails on an IPv4-only network, use Supabase's *session* pooler (port 5432), not the transaction pooler (port 6543)
+- [ ] Connect through SQLAlchemy. `.env` has a plain `postgresql://` URL, so convert it to `postgresql+psycopg://` in `app/config.py` to select the installed driver
 - [ ] Models: `source_documents`, `document_chunks`
 - [ ] Models: `profiles`, `chat_threads`, `chat_messages`, `message_citations`
-- [ ] Migration: `vector` extension, `vector(1536)` column, generated `tsvector` column, HNSW and GIN indexes
+- [ ] Migration: `vector` extension, `vector(384)` column, generated `tsvector` column, HNSW and GIN indexes
 - [ ] Migration: enable RLS on **every** table, with policies so users only reach their own chats
 
 **Done when:** `alembic upgrade head` works on the empty database, and the anon key alone cannot read any table.
@@ -47,6 +57,7 @@ Start with one Apple filing. Run all 25 only when that one looks right.
 - [ ] Detect sections (Item 1, 1A Risk Factors, 7 MD&A, 8 Financial Statements)
 - [ ] Chunk without splitting table rows or crossing pages, so each chunk has one citable page
 - [ ] Attach metadata: ticker, company, form, fiscal year, filing date, accession number, page, section, source URL
+- [ ] Keep chunks under the embedding model's 512-token limit; longer text is silently cut off
 - [ ] Embed in batches and write to Supabase; rerunning must not create duplicates
 - [ ] Unit tests for page extraction, table handling and chunking
 - [ ] Ingest all 25 filings
@@ -69,6 +80,7 @@ Start with one Apple filing. Run all 25 only when that one looks right.
 - [ ] Typed outputs: `GroundedAnswer`, `Citation`, `SourcePassage`
 - [ ] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice
 - [ ] PydanticAI agent with `search_filings`, `read_chunk` and `read_surrounding_chunks`
+- [ ] Keep each run within Groq's tokens-per-minute limit, and show a clear error when it is hit
 - [ ] Allow several searches per question, with a cap (the brief's questions span companies and years)
 - [ ] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure
 - [ ] Check that quoted text and figures appear in the cited passage (a valid citation can still sit beside a wrong number)
@@ -105,6 +117,7 @@ Start with one Apple filing. Run all 25 only when that one looks right.
 ## Phase 8: Deploy
 
 - [ ] Deploy the backend and frontend services on Railway with their env vars
+- [ ] Give the backend enough memory for the embedding model (about 425 MB peak in a local test) and include the model in the build
 - [ ] Confirm Railway can reach the database (same IPv4 issue as Phase 2)
 - [ ] Set production CORS origins and Supabase redirect URLs
 - [ ] Turn email confirmation back on

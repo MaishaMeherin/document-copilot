@@ -11,7 +11,8 @@ This file is the source of truth for any coding agent (Claude Code, Cursor, Code
 - **Retrieval:** Supabase `pgvector` + Postgres full-text search
 - **Auth:** Supabase Auth
 - **Hosting:** Railway (backend service + frontend service)
-- **LLM + embeddings:** OpenAI
+- **LLM:** Groq (`openai/gpt-oss-120b`, an open-weight model hosted by Groq; no OpenAI account or key)
+- **Embeddings:** local `BAAI/bge-small-en-v1.5` through `fastembed` (384 dimensions)
 
 Stack is locked unless explicitly changed. Don't propose alternatives without a stated reason.
 
@@ -34,7 +35,7 @@ document-copilot/
 OK to depend on:
 
 - Things that are genuinely hard to get right (HTTP clients, ASGI servers, SQL drivers, parsers, LLM SDKs, ORM, migrations, auth SDKs).
-- The declared stack (FastAPI, React, Vite, Supabase clients, OpenAI SDK, etc.).
+- The declared stack (FastAPI, React, Vite, Supabase clients, PydanticAI, Groq SDK, fastembed, etc.).
 
 Not OK:
 
@@ -65,3 +66,12 @@ Fail fast on startup if required config is missing. No silent fallbacks that hid
 - **No feature flags** added speculatively.
 - **Comments:** explain *why* when non-obvious, never *what*. Remove stale TODOs.
 - **Keep files focused.** Prefer small modules.
+
+## Progress tracking
+
+`docs/todo.md` is the build checklist. At the start of a session, read its **Current status** section to see where to resume. After finishing each task, check its status there and update it:
+
+- Tick an item (`- [x]`) only once it is done and verified, not when the code is merely written.
+- If only part of an item is done, leave it unticked and say what remains.
+- Keep **Current status** accurate when a phase finishes or something the next session needs to know changes.
+- Do not start the next phase until the current phase's **Done when** check passes.

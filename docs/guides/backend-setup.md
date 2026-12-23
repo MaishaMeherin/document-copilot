@@ -4,10 +4,22 @@ This project uses a separate Python + FastAPI backend because the server is resp
 
 ## Init (from empty `backend/`)
 
+Create an empty `app/__init__.py`, then add this to `pyproject.toml` so `app` installs as a package:
+
+```toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+```
+
+Then install the dependencies:
+
 ```bash
 cd backend
-uv sync
-uv add fastapi uvicorn pydantic pydantic-settings httpx structlog openai supabase pydantic-ai sqlalchemy alembic "psycopg[binary]" pgvector
+uv add fastapi uvicorn pydantic pydantic-settings httpx structlog supabase "pydantic-ai-slim[groq]" fastembed sqlalchemy alembic "psycopg[binary]" pgvector
 uv add --dev pytest ruff
 ```
 
@@ -32,7 +44,7 @@ uv run alembic revision --autogenerate -m "add document tables"
 Always review the generated migration. Add explicit operations for Supabase/Postgres features that autogenerate cannot reliably infer:
 
 - `create extension if not exists vector`
-- `vector(1536)` columns
+- `vector(384)` columns
 - generated `tsvector` columns
 - HNSW and GIN indexes
 - RLS enablement and policies
