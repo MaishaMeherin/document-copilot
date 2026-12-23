@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 3 are done.** Continue at [step 4](#step-4-measure-and-tune).
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 3 are done.** In [step 4](#step-4-measure-and-tune), the script and the notebook are done, and the target is met. [The reranker](#next-the-reranker) is next.
 
 ## Goal
 
@@ -91,7 +91,8 @@ All paths are in `backend/`.
 | `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Step 5 |
 | `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written, and approved by the user |
 | `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for the user's review | Built |
-| `evals/evaluate_retrieval.py` | Prints the scores | Step 4 |
+| `evals/evaluate_retrieval.py` | Prints the scores and misses | Built, without `--rerank` |
+| `notebooks/search_scores.ipynb` | Shows the scores, and each miss with the passage that has the answer | Built |
 | `evals/ask.py` | Asks the agent one question | Step 5 |
 
 Tests go in `tests/retrieval/`, `tests/evals/` and `tests/assistant/`. No migration is needed, because the columns and indexes already exist.
@@ -135,7 +136,7 @@ The two searches run at the same time, each on its own connection, because a con
 - The [brief's](../client-brief.md) 10 questions, each with the filings and pages that a full answer needs.
 - Find the expected pages by reading the filings, never from search results. List every page that answers the question by itself, but not pages that only touch on it.
 - Each lookup expects one filing. A later filing often repeats an earlier year's figure, so without filters a correct result from another year counts as a miss.
-- Each entry in a question's `expected` list is one piece of evidence that the answer needs, and any one of its pages is enough. A lookup has one entry. The brief's questions have several, each with a `needs` label. `phrases` are exact words from the filing that show the evidence. Only the notebook uses them, to highlight it and to check that every page has it.
+- Each entry in a question's `expected` list is one piece of evidence that the answer needs, and any one of its pages is enough. A lookup has one entry. The brief's questions have several, each with a `needs` label. `phrases` are exact words from the filing that show the evidence. The notebooks use them to highlight it and to check that every page has it, and the script in step 4 to count the passages that contain it.
 - For the brief's questions: a question about 2021 to 2025 expects evidence from each year's own filing, although later filings repeat some figures. Four questions expect fewer years. Question 6 (risk factors) compares the 2021 and 2025 filings and covers the clearest changes, not every one. Questions 8 (capital expenditures) and 9 (geographic exposure) expect only the 2025 filings, and question 10 (AI and margins) uses 2024 and 2025.
 - Read the filings in `data/markdown/`, where each page ends with its printed number. The [checklist's notes](../todo.md#notes-for-this-phase) show how that line looks for each company. These are the same page numbers as in `document_chunks`.
 - Store expected results as filing and page, not chunk ID, so they survive re-chunking.
@@ -147,13 +148,48 @@ The two searches run at the same time, each on its own connection, because a con
 
 ### Step 4: Measure and tune
 
-The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. `--rerank` adds hybrid search with the reranker. It also lists each miss. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
+The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. It also lists each miss. `--rerank`, which will add hybrid search with the reranker, is not written yet. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
 
-`DocumentRetriever` only returns fused results. For the keyword and semantic rows, call `search_by_keywords` and `search_by_meaning` directly.
+`DocumentRetriever` only returns fused results. For the keyword and semantic rows, the script calls `search_by_keywords` and `search_by_meaning` directly. For the hybrid row it fuses those two lists with the app's `reciprocal_rank_fusion`, because calling `DocumentRetriever.search` as well took almost two minutes. The report was identical both ways, and a live test compares the two.
+
+How it scores:
+
+- **By page:** a result counts if it is on an expected page of the expected filing. The target, Hit@10 and NDCG@10 use this.
+- **By passage:** the result must also contain one of the evidence's `phrases`. The user asked for this stricter count on 2026-12-23, because the agent only reads the passages that were found. It has no target.
+- The script stops with an error if no saved chunk contains a piece of evidence, because every search would then seem to miss it.
+- NDCG@10 looks only at the first right page, because one is enough: 1 for first place, 0.63 for second, 0.5 for third.
+- The filters are the companies and years in a question's `expected` list. Every lookup names them, but for some of the brief's questions the agent will have to work them out, so its results there may be worse.
+
+**First scores, before any tuning (2026-12-23).** The target is met.
+
+| | Lookups, by page | NDCG@10 | Lookups, by passage | Brief's evidence, by page | Brief's evidence, by passage |
+| --- | --- | --- | --- | --- | --- |
+| Keyword, with filters | 14 of 15 | 0.70 | 13 of 15 | 38 of 106 (36%) | 34 of 106 (32%) |
+| Semantic, with filters | 15 of 15 | 0.84 | 15 of 15 | 44 of 106 (42%) | 40 of 106 (38%) |
+| Hybrid, with filters | 15 of 15 | 0.97 | 14 of 15 | 48 of 106 (45%) | 46 of 106 (43%) |
+| Keyword, without filters | 9 of 15 | 0.48 | 8 of 15 | 28 of 106 (26%) | 26 of 106 (25%) |
+| Semantic, without filters | 12 of 15 | 0.70 | 11 of 15 | 35 of 106 (33%) | 33 of 106 (31%) |
+| Hybrid, without filters | 12 of 15 | 0.69 | 11 of 15 | 43 of 106 (41%) | 42 of 106 (40%) |
+
+- By passage, hybrid with filters misses only Apple's R&D expense. Page 24 comes first, but with the sentence on why it grew. The first passage with the amount is at position 25. Semantic search has it at position 7, and keyword search not in its top 50, which pulls it down when they are combined.
+- One company or year can crowd out the others. For question 7, all 10 of hybrid's results are NVIDIA's and none are Apple's.
+- One search cannot find everything for the brief's questions. Question 6 alone needs about 22 different pages.
 
 Score with the company and year filters that the agent would use, which is what the target applies to. Also score without filters, for comparison.
 
-If the target is missed, read the misses first. Then try one change at a time:
+#### Next: the reranker
+
+Add `--rerank` to the script and the reranker's row to the notebook, with unit tests. Record its scores, its time per search and its memory use, then recommend whether the app should use it.
+
+- **The model** is `Xenova/ms-marco-MiniLM-L-6-v2`, through `TextCrossEncoder` in `fastembed.rerank.cross_encoder`. The installed version supports it, so no dependency is needed. The first use downloads 80 MB.
+- **It cuts off long input.** Check its limit first: our passages are up to 512 tokens, and the question has to fit as well.
+- **It needs the text of the passages.** The script keeps only their IDs and pages, so load the candidates with `load_passages`. Downloading text is slow from this computer, so keep an eye on the total time. The user wants the script to take about a minute.
+- **Compare it with hybrid by passage as well as by page.** Watch Apple's R&D expense, which is at position 25, and the brief's evidence (46 of 106 by passage).
+- **Decide with the user what counts as "clearly helps".** The rule below asks for 2 more lookups, but with filters only one is left to fix, and only by passage. Under that rule the lookups cannot justify the reranker, so a case for it has to rest on the brief's evidence.
+
+#### Tuning, if the target is missed
+
+No tuning is needed now, because hybrid with filters finds 15 of 15. If a later change lowers the score below the target, read the misses first. Then try one change at a time:
 
 1. The full-text ranking options
 2. The embedding model's suggested instruction in front of questions
@@ -162,7 +198,7 @@ If the target is missed, read the misses first. Then try one change at a time:
 
 With only 15 lookups, one question is worth 7 points. Keep a change only if it fixes at least 2 lookups or is needed to reach the target. For the reranker, also record the time per search and the memory used, because the deployed backend will be small.
 
-**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7.
+**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7. Passed on 2026-12-23, with 15 of 15. The reranker still has to be measured before step 4 is finished.
 
 ### Step 5: Basic Pydantic AI agent
 
@@ -206,10 +242,10 @@ Run from `backend/`.
 
 ```bash
 uv run pytest -m "not integration"             # fast tests, no network
-uv run pytest -m integration tests/retrieval   # live searches, read-only
-uv run evals/evaluate_retrieval.py             # scores and misses
-uv run evals/evaluate_retrieval.py --rerank    # adds the reranker row
-uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
+uv run pytest -m integration tests/retrieval tests/evals   # live searches, read-only
+uv run evals/evaluate_retrieval.py             # scores and misses, in about 30 seconds
+uv run evals/evaluate_retrieval.py --rerank    # adds the reranker row (not written yet)
+uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # step 5, not written yet
 ```
 
 None of these commands writes to the database. Live agent questions count towards Groq's 100 requests a day, so keep them out of the test suite.

@@ -46,8 +46,8 @@ backend/
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search, chat queries
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
-├── evals/               # questions with their expected pages, for scoring the search
-├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows, evaluation_questions.ipynb the expected pages
+├── evals/               # questions with their expected pages, and the script that scores the search against them
+├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows, evaluation_questions.ipynb the expected pages, search_scores.ipynb the search's scores and misses
 ├── tests/
 └── pyproject.toml
 ```

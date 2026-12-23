@@ -29,7 +29,7 @@ Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload autom
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
 uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users, and rolls back test filings
-uv run pytest -m integration tests/retrieval   # only the live searches, which change nothing
+uv run pytest -m integration tests/retrieval tests/evals   # only the live searches, which change nothing
 uv run ruff check .
 uv run ruff format .
 ```
@@ -62,7 +62,7 @@ The rules and checks are in the [ingestion plan](../docs/plans/ingestion.md).
 
 ## Review the evaluation questions
 
-`evals/retrieval_questions.json` holds 25 questions, each with the filings and pages that answer it. The search will be scored against them. To read them beside the filing text, with the evidence highlighted, open `notebooks/evaluation_questions.ipynb` with the `.venv` kernel.
+`evals/retrieval_questions.json` holds 25 questions, each with the filings and pages that answer it. The [search is scored](#score-the-search) against them. To read them beside the filing text, with the evidence highlighted, open `notebooks/evaluation_questions.ipynb` with the `.venv` kernel.
 
 After editing the questions or saving the chunks again, run the notebook. It takes less than a minute and changes nothing in the database:
 
@@ -71,6 +71,20 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 ```
 
 "Pages without evidence" should be empty for every question in its overview. How the questions were chosen, and what each field means, is in [step 3 of the retrieval plan](../docs/plans/retrieval.md#step-3-evaluation-set-done).
+
+## Score the search
+
+```bash
+uv run evals/evaluate_retrieval.py
+```
+
+Prints how often keyword, semantic and hybrid search find the right page in their top 10, and how often a passage that contains the evidence, with and without company and year filters. It also lists the misses. It usually takes about 30 seconds, or longer on a slow connection, changes nothing in the database and makes no Groq calls. How it scores is in [step 4 of the retrieval plan](../docs/plans/retrieval.md#step-4-measure-and-tune).
+
+To read the scores and misses with the passages beside them, open `notebooks/search_scores.ipynb` with the `.venv` kernel, or run it without an editor. It takes about a minute:
+
+```bash
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/search_scores.ipynb
+```
 
 ## Change the database
 

@@ -6,7 +6,13 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: [Phase 6, step 4](#step-4-measure-and-tune), measuring and tuning the search (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Steps 1 to 3 are done: `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search, and `backend/evals/retrieval_questions.json` has the 25 questions to score it with, approved by the user. Nothing in the app calls the search yet, and it has not been scored. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+**Next: [Phase 6, step 4](#step-4-measure-and-tune), the reranker (video 1:59:52).** It is the last part of Phase 6. Read [what to do](plans/retrieval.md#next-the-reranker) and the rest of step 4 in the retrieval plan first. The user has approved the plan's decisions.
+
+- **Done:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
+- **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning.
+- **How the user wants step 4 done:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database, and make no Groq calls. Commit only when asked, and do not start step 5.
+
+Nothing in the app calls the search yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
 - **Phases 0 to 5 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
 - **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
@@ -16,7 +22,7 @@ Finish each phase's **Done when** check before starting the next.
 To resume, check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 150 tests should pass
+2. `uv run pytest -m "not integration"`: 169 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -272,11 +278,17 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 
 ### Step 4: Measure and tune
 
-- [ ] Script that reports Hit@10 and NDCG@10 for keyword, semantic and hybrid search, and lists the misses
-- [ ] Measure the local reranker, and decide whether the app should use it
-- [ ] Notebook for reading the scores and misses
+- [x] Script that reports Hit@10 and NDCG@10 for keyword, semantic and hybrid search, and lists the misses: `backend/evals/evaluate_retrieval.py`
+  - First scores, on 2026-12-23, before any tuning. Lookups found with filters: keyword 14 of 15, semantic 15, hybrid 15 (NDCG@10: 0.70, 0.84, 0.97). Without filters: 9, 12 and 12.
+  - The brief's questions, with filters: hybrid finds 48 of the 106 pieces of evidence (45%), keyword 38 and semantic 44.
+  - The target counts pages. The script also counts passages, which is stricter: the result must contain the words that show the evidence. By passage, hybrid with filters finds 14 of the 15 lookups and 46 of the 106 pieces (43%). It misses Apple's R&D expense: page 24 comes first, but the first passage with the amount is at position 25. Semantic search alone has it at position 7.
+- [x] Notebook for reading the scores and misses: `backend/notebooks/search_scores.ipynb`
+  - It uses the script's own functions, and its numbers matched the script's on 2026-12-23. For each miss it shows the passage that has the answer and what the search returned first.
+- [ ] Measure the local reranker: its scores, time per search and memory. Then decide with the user whether the app should use it
 
-**Done when:** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. Fix chunking or search here, not later in the prompt.
+No tuning is needed, because the target is met.
+
+**Done when:** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. Fix chunking or search here, not later in the prompt. Passed on 2026-12-23 with 15 of 15, but the reranker is still open.
 
 ## Phase 7: Grounded answers
 
