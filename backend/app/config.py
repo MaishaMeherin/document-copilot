@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     # NoDecode stops pydantic-settings from parsing the value as JSON.
     allowed_origins: Annotated[list[str], NoDecode, Field(min_length=1)]
 
+    @field_validator("database_url")
+    @classmethod
+    def select_psycopg_driver(cls, value: SecretStr) -> SecretStr:
+        # SQLAlchemy reads plain "postgresql://" as psycopg2, which is not installed.
+        scheme, separator, rest = value.get_secret_value().partition("://")
+        if not separator or scheme not in ("postgresql", "postgresql+psycopg"):
+            raise ValueError("must start with postgresql://")
+        return SecretStr(f"postgresql+psycopg://{rest}")
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

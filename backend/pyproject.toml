@@ -46,3 +46,7 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+# Otherwise the local alembic/ folder makes ruff treat the package as our own code.
+known-third-party = ["alembic"]

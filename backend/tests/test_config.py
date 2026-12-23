@@ -31,6 +31,20 @@ def test_origins_are_split_on_commas(monkeypatch: pytest.MonkeyPatch) -> None:
     assert load().allowed_origins == ["http://localhost:5173", "https://app.example.com"]
 
 
+@pytest.mark.parametrize("scheme", ["postgresql", "postgresql+psycopg"])
+def test_database_url_selects_psycopg(monkeypatch: pytest.MonkeyPatch, scheme: str) -> None:
+    monkeypatch.setenv("DATABASE_URL", f"{scheme}://user:p%40ss@localhost:5432/postgres")
+    url = load().database_url.get_secret_value()
+    assert url == "postgresql+psycopg://user:p%40ss@localhost:5432/postgres"
+
+
+def test_other_database_url_fails_without_leaking(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "mysql://user:db-secret@localhost/postgres")
+    with pytest.raises(ValidationError, match="must start with postgresql://") as error:
+        load()
+    assert "secret" not in str(error.value)
+
+
 @pytest.mark.parametrize("name", ENV)
 def test_missing_variable_fails(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     monkeypatch.delenv(name)
