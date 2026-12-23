@@ -1,0 +1,71 @@
+import { ArrowUp } from 'lucide-react'
+import { type FormEvent, type KeyboardEvent, useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { MAX_QUESTION_LENGTH } from '@/lib/chat'
+
+interface MessageInputProps {
+  /** The text is kept if this rejects, so nothing typed is lost. */
+  onSend: (text: string) => void | Promise<void>
+  isBusy?: boolean
+}
+
+export function MessageInput({ onSend, isBusy = false }: MessageInputProps) {
+  const [text, setText] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const canSend = text.trim() !== '' && !isBusy && !isSending
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!canSend) return
+    setError(null)
+    setIsSending(true)
+    try {
+      await onSend(text.trim())
+      setText('')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
+    }
+    setIsSending(false)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // While composing (Bangla, Japanese and others), Enter picks a suggestion.
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-2">
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="relative">
+        <Textarea
+          aria-label="Your question"
+          placeholder="Ask about the filings"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={handleKeyDown}
+          maxLength={MAX_QUESTION_LENGTH}
+          autoFocus
+          className="max-h-48 resize-none bg-background py-3 pr-14 pl-4"
+        />
+        <Button
+          type="submit"
+          size="icon"
+          aria-label="Send"
+          disabled={!canSend}
+          className="absolute right-3 bottom-3"
+        >
+          <ArrowUp aria-hidden />
+        </Button>
+      </div>
+    </form>
+  )
+}

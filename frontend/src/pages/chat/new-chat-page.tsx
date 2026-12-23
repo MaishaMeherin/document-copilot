@@ -1,0 +1,24 @@
+import { useNavigate } from 'react-router-dom'
+
+import { MessageInput } from '@/components/chat/message-input'
+import { api } from '@/lib/api'
+import { openChat, useChatContext } from '@/lib/chat'
+
+export function NewChatPage() {
+  const context = useChatContext()
+  const navigate = useNavigate()
+
+  async function handleSend(text: string) {
+    const thread = await api.createThread()
+    void openChat(context, thread.id, []).sendMessage({ text })
+    void context.reloadThreads()
+    void navigate(`/chat/${thread.id}`)
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-4 pb-24">
+      <h1 className="text-center text-2xl font-semibold">What do you want to know?</h1>
+      <MessageInput onSend={handleSend} />
+    </div>
+  )
+}

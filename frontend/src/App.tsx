@@ -2,7 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { useUser } from '@/lib/use-user'
 import { ChatLayout } from '@/pages/chat/chat-layout'
-import { ChatPage } from '@/pages/chat/chat-page'
+import { ConversationPage } from '@/pages/chat/conversation-page'
+import { NewChatPage } from '@/pages/chat/new-chat-page'
 import { SignInPage } from '@/pages/sign-in'
 
 function App() {
@@ -24,8 +25,8 @@ function App() {
     <Routes>
       {/* The key drops one user's conversations if another signs in from a different tab. */}
       <Route element={<ChatLayout key={user.id} email={user.email} />}>
-        <Route index element={<ChatPage />} />
-        <Route path="/chat/:threadId" element={<ChatPage />} />
+        <Route index element={<NewChatPage />} />
+        <Route path="/chat/:threadId" element={<ConversationPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
