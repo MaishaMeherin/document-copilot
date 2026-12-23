@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built.** Continue at [step 3](#step-3-evaluation-set).
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 to 3 are done.** Continue at [step 4](#step-4-measure-and-tune).
 
 ## Goal
 
@@ -89,7 +89,8 @@ All paths are in `backend/`.
 | `app/retrieval/fusion.py` | `reciprocal_rank_fusion` | Built |
 | `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` | Built |
 | `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Step 5 |
-| `evals/retrieval_questions.json` | Questions with their expected filings and pages | Step 3 |
+| `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written, and approved by the user |
+| `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for the user's review | Built |
 | `evals/evaluate_retrieval.py` | Prints the scores | Step 4 |
 | `evals/ask.py` | Asks the agent one question | Step 5 |
 
@@ -128,16 +129,21 @@ The two searches run at the same time, each on its own connection, because a con
 
 **Check:** the same question returns complete passages with company, year, page and URL.
 
-### Step 3: Evaluation set
+### Step 3: Evaluation set (done)
 
-- 15 simple lookups, 3 per company, across all five years. Mix table figures, explanations and risk factors. For example: Apple's R&D expense in fiscal 2025 (page 24).
+- 15 simple lookups, 3 per company, across all five years. Mix table figures, explanations and risk factors. For example: Apple's R&D expense in fiscal 2025 (pages 24, 29 and 47).
 - The [brief's](../client-brief.md) 10 questions, each with the filings and pages that a full answer needs.
-- Find the expected pages by reading the filings, never from search results. List every page that answers the question.
+- Find the expected pages by reading the filings, never from search results. List every page that answers the question by itself, but not pages that only touch on it.
+- Each lookup expects one filing. A later filing often repeats an earlier year's figure, so without filters a correct result from another year counts as a miss.
+- Each entry in a question's `expected` list is one piece of evidence that the answer needs, and any one of its pages is enough. A lookup has one entry. The brief's questions have several, each with a `needs` label. `phrases` are exact words from the filing that show the evidence. Only the notebook uses them, to highlight it and to check that every page has it.
+- For the brief's questions: a question about 2021 to 2025 expects evidence from each year's own filing, although later filings repeat some figures. Four questions expect fewer years. Question 6 (risk factors) compares the 2021 and 2025 filings and covers the clearest changes, not every one. Questions 8 (capital expenditures) and 9 (geographic exposure) expect only the 2025 filings, and question 10 (AI and margins) uses 2024 and 2025.
 - Read the filings in `data/markdown/`, where each page ends with its printed number. The [checklist's notes](../todo.md#notes-for-this-phase) show how that line looks for each company. These are the same page numbers as in `document_chunks`.
 - Store expected results as filing and page, not chunk ID, so they survive re-chunking.
 - Add a notebook for the user's review, with the text of each expected page next to its question.
 
-**Check:** the user reviews the questions and pages before any tuning.
+- After editing a question, or saving the chunks again, run the notebook. Its overview lists any expected page whose evidence is missing from the saved chunks.
+
+**Check:** the user reviews the questions and pages before any tuning. Passed on 2026-12-23. Ask the user again before changing what a question expects, so that the target is not moved to fit the search.
 
 ### Step 4: Measure and tune
 
@@ -156,7 +162,7 @@ If the target is missed, read the misses first. Then try one change at a time:
 
 With only 15 lookups, one question is worth 7 points. Keep a change only if it fixes at least 2 lookups or is needed to reach the target. For the reranker, also record the time per search and the memory used, because the deployed backend will be small.
 
-**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, but have no target until Phase 7.
+**Check (Phase 6 is done):** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. The brief's questions are reported too, as the share of their evidence found, but have no target until Phase 7.
 
 ### Step 5: Basic Pydantic AI agent
 

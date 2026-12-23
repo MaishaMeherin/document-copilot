@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: [Phase 6, step 3](#step-3-evaluation-set), the evaluation set (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Steps 1 and 2 are done: `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. Nothing in the app calls it yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+**Next: [Phase 6, step 4](#step-4-measure-and-tune), measuring and tuning the search (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Steps 1 to 3 are done: `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search, and `backend/evals/retrieval_questions.json` has the 25 questions to score it with, approved by the user. Nothing in the app calls the search yet, and it has not been scored. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
 - **Phases 0 to 5 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
 - **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
@@ -259,11 +259,16 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 
 ### Step 3: Evaluation set
 
-- [ ] 15 simple lookups, 3 per company, across all five years, each with its expected filing and pages
-- [ ] The brief's 10 questions, each with the filings and pages a full answer needs
-- [ ] Notebook for reviewing them, with the text of each expected page next to its question
+- [x] 15 simple lookups, 3 per company, across all five years, each with its expected filing and pages
+  - They are in `backend/evals/retrieval_questions.json`. Each company and each year has one figure, one explanation and one risk question.
+  - Checked on 2026-12-23: in the saved chunks, the words that answer each question are on exactly the expected pages.
+- [x] The brief's 10 questions, each with the filings and pages a full answer needs
+  - In the same file. They need 106 pieces of evidence in total, from 5 for Apple's product mix or Alphabet's revenue lines to 23 for the risk-factor changes. Each piece lists the pages that give it, and any one of them is enough.
+  - Checked on 2026-12-23: every listed page has its evidence in the saved chunks.
+- [x] Notebook for reviewing them, with the text of each expected page next to its question: `backend/notebooks/evaluation_questions.ipynb`
+  - It highlights the evidence on each page, using the `phrases` stored with it, and lists any page where they are missing. There are none, and it caught two wrong pages planted in a copy.
 
-**Check:** the user has reviewed the questions and pages, before any tuning.
+**Check:** the user has reviewed the questions and pages, before any tuning. Passed on 2026-12-23: the user approved all 25 without changes.
 
 ### Step 4: Measure and tune
 

@@ -1,0 +1,645 @@
+{
+  "lookups": [
+    {
+      "kind": "figure",
+      "question": "How much did Apple spend on R&D in fiscal 2025?",
+      "answer": "$34,550 million",
+      "expected": [
+        {
+          "ticker": "AAPL", "fiscal_year": 2025, "pages": [24, 29, 47],
+          "phrases": ["Research and development | $34,550", "Research and development | 34,550", "(34,550) | (34,550)"]
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "question": "Why did Apple's sales in Greater China grow in fiscal 2021?",
+      "answer": "Higher sales of iPhone, iPad and Services, helped by a stronger renminbi",
+      "expected": [
+        {
+          "ticker": "AAPL", "fiscal_year": 2021, "pages": [22],
+          "phrases": ["Greater China net sales increased"]
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "question": "What could happen to Apple if it has to lower the commission it charges on App Store sales? Use the fiscal 2023 10-K.",
+      "answer": "Its business, results and financial condition could be materially harmed",
+      "expected": [
+        {
+          "ticker": "AAPL", "fiscal_year": 2023, "pages": [10],
+          "phrases": ["If the rate of the commission"]
+        }
+      ]
+    },
+    {
+      "kind": "figure",
+      "question": "How much revenue did LinkedIn bring in for Microsoft in fiscal 2023?",
+      "answer": "$15,145 million",
+      "expected": [
+        {
+          "ticker": "MSFT", "fiscal_year": 2023, "pages": [95],
+          "phrases": ["LinkedIn | 15,145"]
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "question": "Why did Microsoft's Xbox content and services revenue jump in fiscal 2024?",
+      "answer": "The Activision Blizzard acquisition added 44 points of the 50% growth",
+      "expected": [
+        {
+          "ticker": "MSFT", "fiscal_year": 2024, "pages": [39, 45],
+          "phrases": ["Xbox content and services revenue increased 50% driven by"]
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "question": "What does Microsoft say about cyberattacks by nation-states in its fiscal 2022 10-K?",
+      "answer": "They are continuous and well resourced, and may intensify during conflicts such as the one in Ukraine",
+      "expected": [
+        {
+          "ticker": "MSFT", "fiscal_year": 2022, "pages": [26],
+          "phrases": ["Nation-state attacks against us or our customers may intensify"]
+        }
+      ]
+    },
+    {
+      "kind": "figure",
+      "question": "What was NVIDIA's Data Center revenue in fiscal 2022?",
+      "answer": "$10,613 million",
+      "expected": [
+        {
+          "ticker": "NVDA", "fiscal_year": 2022, "pages": [78],
+          "phrases": ["Data Center | 10,613"]
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "question": "Why did NVIDIA's gaming revenue fall in fiscal 2023?",
+      "answer": "It shipped less to partners so that they could reduce excess inventory, as the economy and COVID-19 disruptions in China weakened demand",
+      "expected": [
+        {
+          "ticker": "NVDA", "fiscal_year": 2023, "pages": [38],
+          "phrases": ["Gaming revenue was down 27%", "Gaming results were influenced by"]
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "question": "How could shortages of power or land for data centers hurt NVIDIA, according to its fiscal 2025 10-K?",
+      "answer": "Customers may be unable to expand their data centers and so buy fewer of its products",
+      "expected": [
+        {
+          "ticker": "NVDA", "fiscal_year": 2025, "pages": [22],
+          "phrases": ["Power or water shortages, land or permitting constraints"]
+        }
+      ]
+    },
+    {
+      "kind": "figure",
+      "question": "How much did Amazon spend on shipping in 2024?",
+      "answer": "$95.8 billion",
+      "expected": [
+        {
+          "ticker": "AMZN", "fiscal_year": 2024, "pages": [25],
+          "phrases": ["$95.8 billion"]
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "question": "Why did Amazon's North America segment lose money in 2022?",
+      "answer": "Higher fulfillment, shipping, technology and content costs, partly offset by more unit and advertising sales",
+      "expected": [
+        {
+          "ticker": "AMZN", "fiscal_year": 2022, "pages": [24],
+          "phrases": ["The North America operating loss in 2022"]
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "question": "What happens if the delivery companies Amazon relies on have problems, according to its 2021 10-K?",
+      "answer": "It could hurt operating results and customer experience, because it relies on a limited number of shipping companies",
+      "expected": [
+        {
+          "ticker": "AMZN", "fiscal_year": 2021, "pages": [10],
+          "phrases": ["limited number of shipping companies", "performance problems, staffing limitations"]
+        }
+      ]
+    },
+    {
+      "kind": "figure",
+      "question": "How much did Alphabet pay in traffic acquisition costs in 2021?",
+      "answer": "$45,566 million",
+      "expected": [
+        {
+          "ticker": "GOOGL", "fiscal_year": 2021, "pages": [36],
+          "phrases": ["TAC | $32,778 | $45,566"]
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "question": "Why did Google Cloud's operating income increase in 2025?",
+      "answer": "Higher revenue, partly offset by higher technical infrastructure and employee costs",
+      "expected": [
+        {
+          "ticker": "GOOGL", "fiscal_year": 2025, "pages": [36],
+          "phrases": ["Google Cloud operating income increased", "partially offset by increases in usage costs for technical infrastructure"]
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "question": "What remedies could Google face after the August 2024 ruling in the search antitrust case?",
+      "answer": "Changes to its products, services, business models and distribution arrangements, including structural remedies",
+      "expected": [
+        {
+          "ticker": "GOOGL", "fiscal_year": 2024, "pages": [20, 79],
+          "phrases": ["proceeding to determine remedies", "The DOJ has proposed a high level remedy framework"]
+        }
+      ]
+    }
+  ],
+  "brief": [
+    {
+      "question": "Across Apple's 2021–2025 10-Ks, how did the revenue mix between iPhone, Services, Mac, iPad, and Wearables change, and which category appears to have contributed most to any mix shift?",
+      "expected": [
+        {
+          "needs": "Net sales by product category", "ticker": "AAPL", "fiscal_year": 2021, "pages": [21, 37],
+          "phrases": ["iPhone (1) | $191,973"]
+        },
+        {
+          "needs": "Net sales by product category", "ticker": "AAPL", "fiscal_year": 2022, "pages": [21, 37],
+          "phrases": ["iPhone (1) | $205,489"]
+        },
+        {
+          "needs": "Net sales by product category", "ticker": "AAPL", "fiscal_year": 2023, "pages": [22, 35],
+          "phrases": ["iPhone (1) | $200,583"]
+        },
+        {
+          "needs": "Net sales by product category", "ticker": "AAPL", "fiscal_year": 2024, "pages": [23, 35],
+          "phrases": ["iPhone | $201,183"]
+        },
+        {
+          "needs": "Net sales by product category", "ticker": "AAPL", "fiscal_year": 2025, "pages": [23, 36],
+          "phrases": ["iPhone | $209,586"]
+        }
+      ]
+    },
+    {
+      "question": "For Amazon, compare AWS operating income and margin against North America and International from 2021–2025. In which years did AWS appear to fund losses or weaker profitability elsewhere?",
+      "expected": [
+        {
+          "needs": "Net sales by segment", "ticker": "AMZN", "fiscal_year": 2021, "pages": [23, 65],
+          "phrases": ["AWS | 45,370 | 62,202", "$45,370 | $62,202"]
+        },
+        {
+          "needs": "Net sales by segment", "ticker": "AMZN", "fiscal_year": 2022, "pages": [23, 66],
+          "phrases": ["AWS | 62,202 | 80,096", "$62,202 | $80,096"]
+        },
+        {
+          "needs": "Net sales by segment", "ticker": "AMZN", "fiscal_year": 2023, "pages": [24, 68],
+          "phrases": ["AWS | 80,096 | 90,757", "$80,096 | $90,757"]
+        },
+        {
+          "needs": "Net sales by segment", "ticker": "AMZN", "fiscal_year": 2024, "pages": [24, 66],
+          "phrases": ["AWS | 90,757 | 107,556", "$90,757 | $107,556"]
+        },
+        {
+          "needs": "Net sales by segment", "ticker": "AMZN", "fiscal_year": 2025, "pages": [24, 68],
+          "phrases": ["AWS | 107,556 | 128,725", "$107,556 | $128,725"]
+        },
+        {
+          "needs": "Operating income by segment", "ticker": "AMZN", "fiscal_year": 2021, "pages": [24, 65],
+          "phrases": ["AWS | 13,531 | 18,532", "$13,531 | $18,532"]
+        },
+        {
+          "needs": "Operating income by segment", "ticker": "AMZN", "fiscal_year": 2022, "pages": [24, 66],
+          "phrases": ["AWS | 18,532 | 22,841", "$18,532 | $22,841"]
+        },
+        {
+          "needs": "Operating income by segment", "ticker": "AMZN", "fiscal_year": 2023, "pages": [25, 68],
+          "phrases": ["AWS | 22,841 | 24,631", "$22,841 | $24,631"]
+        },
+        {
+          "needs": "Operating income by segment", "ticker": "AMZN", "fiscal_year": 2024, "pages": [27, 66],
+          "phrases": ["AWS | 24,631 | 39,834", "$24,631 | $39,834"]
+        },
+        {
+          "needs": "Operating income by segment", "ticker": "AMZN", "fiscal_year": 2025, "pages": [27, 68],
+          "phrases": ["AWS | 39,834 | 45,606", "$39,834 | $45,606"]
+        }
+      ]
+    },
+    {
+      "question": "How did NVIDIA describe demand drivers, customer concentration, and supply constraints for its Data Center business from fiscal 2021 through fiscal 2025?",
+      "expected": [
+        {
+          "needs": "What drove Data Center demand", "ticker": "NVDA", "fiscal_year": 2021, "pages": [31, 35],
+          "phrases": ["Data Center revenue was up 124%", "Revenue growth was driven by our Mellanox acquisition", "segment revenue increased by 109%"]
+        },
+        {
+          "needs": "What drove Data Center demand", "ticker": "NVDA", "fiscal_year": 2022, "pages": [32, 36],
+          "phrases": ["Data Center revenue was up 58%", "to hyperscale customers for cloud computing"]
+        },
+        {
+          "needs": "What drove Data Center demand", "ticker": "NVDA", "fiscal_year": 2023, "pages": [38, 42],
+          "phrases": ["led by strong growth from hyperscale customers", "led by growth from hyperscale customers"]
+        },
+        {
+          "needs": "What drove Data Center demand", "ticker": "NVDA", "fiscal_year": 2024, "pages": [17, 34, 36, 39],
+          "phrases": ["they have driven increased demand for Data Center", "Strong demand was driven by", "Compute grew 266%"]
+        },
+        {
+          "needs": "What drove Data Center demand", "ticker": "NVDA", "fiscal_year": 2025, "pages": [36, 38, 41],
+          "phrases": ["have driven increased demand for our Data Center systems", "growth was driven by demand for our Hopper", "Data Center computing grew 162%"]
+        },
+        {
+          "needs": "How concentrated its customers are", "ticker": "NVDA", "fiscal_year": 2021, "pages": [20, 35, 77],
+          "phrases": ["limited number of customers within our distribution", "No customer represented 10%"]
+        },
+        {
+          "needs": "How concentrated its customers are", "ticker": "NVDA", "fiscal_year": 2022, "pages": [21, 36, 78],
+          "phrases": ["limited number of customers within our distribution", "No customer represented 10%"]
+        },
+        {
+          "needs": "How concentrated its customers are", "ticker": "NVDA", "fiscal_year": 2023, "pages": [26, 42, 85],
+          "phrases": ["limited number of customers within our distribution", "No customer represented 10%"]
+        },
+        {
+          "needs": "How concentrated its customers are", "ticker": "NVDA", "fiscal_year": 2024, "pages": [23, 40, 79],
+          "phrases": ["Customer A, represented 13%", "one customer represented 13%"]
+        },
+        {
+          "needs": "How concentrated its customers are", "ticker": "NVDA", "fiscal_year": 2025, "pages": [23, 41, 80],
+          "phrases": ["Sales to direct Customers A, B and C", "Direct Customer A | 12%"]
+        },
+        {
+          "needs": "Supply constraints and lead times", "ticker": "NVDA", "fiscal_year": 2021, "pages": [16, 17, 29],
+          "phrases": ["mismatch between supply and demand", "We may also face supply constraints"]
+        },
+        {
+          "needs": "Supply constraints and lead times", "ticker": "NVDA", "fiscal_year": 2022, "pages": [9, 15, 16, 30],
+          "phrases": ["our demand exceeded our supply", "Our manufacturing lead times are very long", "In periods of shortages impacting the semiconductor industry"]
+        },
+        {
+          "needs": "Supply constraints and lead times", "ticker": "NVDA", "fiscal_year": 2023, "pages": [18],
+          "phrases": ["In periods of shortages impacting the semiconductor industry"]
+        },
+        {
+          "needs": "Supply constraints and lead times", "ticker": "NVDA", "fiscal_year": 2024, "pages": [15, 16, 34],
+          "phrases": ["we have long manufacturing lead times", "experience extended lead times of more than 12 months", "prepaid manufacturing and capacity agreements"]
+        },
+        {
+          "needs": "Supply constraints and lead times", "ticker": "NVDA", "fiscal_year": 2025, "pages": [16, 17, 36],
+          "phrases": ["We have long manufacturing lead times", "prepaid manufacturing and capacity agreements"]
+        }
+      ]
+    },
+    {
+      "question": "Across Microsoft's 2021–2025 filings, what changed in the way the company describes Azure, AI infrastructure, and cloud capacity constraints?",
+      "expected": [
+        {
+          "needs": "How it describes Azure and its AI", "ticker": "MSFT", "fiscal_year": 2021, "pages": [4, 12],
+          "phrases": ["Azure is a trusted cloud", "Azure is a comprehensive set"]
+        },
+        {
+          "needs": "How it describes Azure and its AI", "ticker": "MSFT", "fiscal_year": 2022, "pages": [4, 13],
+          "phrases": ["Azure is a trusted cloud", "Azure is a comprehensive set"]
+        },
+        {
+          "needs": "How it describes Azure and its AI", "ticker": "MSFT", "fiscal_year": 2023, "pages": [5, 13],
+          "phrases": ["Our AI platform, Azure AI", "Azure AI offerings provide"]
+        },
+        {
+          "needs": "How it describes Azure and its AI", "ticker": "MSFT", "fiscal_year": 2024, "pages": [4, 5, 10],
+          "phrases": ["a custom AI accelerator, Azure Maia", "Our AI platform, Azure AI", "Azure AI offerings provide"]
+        },
+        {
+          "needs": "How it describes Azure and its AI", "ticker": "MSFT", "fiscal_year": 2025, "pages": [7],
+          "phrases": ["Azure AI offerings provide", "We offer supercomputing power for AI at scale"]
+        },
+        {
+          "needs": "Limits on datacenter capacity", "ticker": "MSFT", "fiscal_year": 2021, "pages": [29],
+          "phrases": ["inadequate datacenter capacity"]
+        },
+        {
+          "needs": "Limits on datacenter capacity", "ticker": "MSFT", "fiscal_year": 2022, "pages": [29, 30],
+          "phrases": ["Our datacenters depend on predictable energy", "can affect the capacity available to us"]
+        },
+        {
+          "needs": "Limits on datacenter capacity", "ticker": "MSFT", "fiscal_year": 2023, "pages": [16, 30, 41],
+          "phrases": ["availability of permitted and buildable land"]
+        },
+        {
+          "needs": "Limits on datacenter capacity", "ticker": "MSFT", "fiscal_year": 2024, "pages": [14, 27, 40],
+          "phrases": ["availability of permitted and buildable land"]
+        },
+        {
+          "needs": "Limits on datacenter capacity", "ticker": "MSFT", "fiscal_year": 2025, "pages": [10, 23, 36],
+          "phrases": ["availability of permitted and buildable land"]
+        }
+      ]
+    },
+    {
+      "question": "For Alphabet, how did Google Search, YouTube ads, Google Network, subscriptions/platforms/devices, and Google Cloud revenue trends differ across the available 10-Ks?",
+      "expected": [
+        {
+          "needs": "Revenue by type", "ticker": "GOOGL", "fiscal_year": 2021, "pages": [33, 60],
+          "phrases": ["19,772 | 28,845"]
+        },
+        {
+          "needs": "Revenue by type", "ticker": "GOOGL", "fiscal_year": 2022, "pages": [32, 59],
+          "phrases": ["28,845 | 29,243"]
+        },
+        {
+          "needs": "Revenue by type", "ticker": "GOOGL", "fiscal_year": 2023, "pages": [35, 63],
+          "phrases": ["29,243 | 31,510"]
+        },
+        {
+          "needs": "Revenue by type", "ticker": "GOOGL", "fiscal_year": 2024, "pages": [36, 64],
+          "phrases": ["31,510 | 36,147"]
+        },
+        {
+          "needs": "Revenue by type", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [33, 60],
+          "phrases": ["36,147 | 40,367"]
+        }
+      ]
+    },
+    {
+      "question": "Which of the five companies added, removed, or materially changed risk-factor language related to AI, cloud infrastructure, export controls, supply chain concentration, or regulation between 2021 and 2025?",
+      "expected": [
+        {
+          "needs": "AI risks, new since 2021", "ticker": "AAPL", "fiscal_year": 2025, "pages": [9, 12, 13, 15],
+          "phrases": ["such as artificial intelligence features", "artificial intelligence features, and must navigate", "machine learning and artificial intelligence, are further integrated"]
+        },
+        {
+          "needs": "App Store regulation, before", "ticker": "AAPL", "fiscal_year": 2021, "pages": [11, 14],
+          "phrases": ["Digital Markets Act, could, if enacted"]
+        },
+        {
+          "needs": "App Store regulation, after", "ticker": "AAPL", "fiscal_year": 2025, "pages": [14],
+          "phrases": ["comply with the Digital Markets Act"]
+        },
+        {
+          "needs": "Trade restrictions, before", "ticker": "AAPL", "fiscal_year": 2021, "pages": [7],
+          "phrases": ["a series of tariffs being imposed"]
+        },
+        {
+          "needs": "Trade restrictions, after", "ticker": "AAPL", "fiscal_year": 2025, "pages": [6],
+          "phrases": ["Restrictions on international trade, such as tariffs"]
+        },
+        {
+          "needs": "AI risks, new since 2021", "ticker": "AMZN", "fiscal_year": 2025, "pages": [7, 9],
+          "phrases": ["development and adoption of automation, artificial intelligence", "use of artificial intelligence may result in increased claims"]
+        },
+        {
+          "needs": "Reliance on suppliers, before", "ticker": "AMZN", "fiscal_year": 2021, "pages": [11],
+          "phrases": ["limited or single-sources of supply"]
+        },
+        {
+          "needs": "Reliance on suppliers, now including AI chips", "ticker": "AMZN", "fiscal_year": 2025, "pages": [12],
+          "phrases": ["such as graphics processing units"]
+        },
+        {
+          "needs": "AI risks, before", "ticker": "GOOGL", "fiscal_year": 2021, "pages": [11],
+          "phrases": ["those that use AI and machine learning, raise ethical"]
+        },
+        {
+          "needs": "AI risks, after", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [10, 14, 17, 18],
+          "phrases": ["We are developing frontier generative AI models", "Our evolving AI-enabled products and services", "focused on the development, use, and provision of AI", "commercialization of AI products and services"]
+        },
+        {
+          "needs": "Supply of technical infrastructure, before", "ticker": "GOOGL", "fiscal_year": 2021, "pages": [12],
+          "phrases": ["available from only one or limited sources"]
+        },
+        {
+          "needs": "Supply of technical infrastructure, now including energy and AI chips", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [12],
+          "phrases": ["energy to power AI compute", "particularly for specialized AI chips"]
+        },
+        {
+          "needs": "Antitrust cases, before", "ticker": "GOOGL", "fiscal_year": 2021, "pages": [16, 77],
+          "phrases": ["filed an antitrust complaint against Google"]
+        },
+        {
+          "needs": "Antitrust cases, after", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [19, 76],
+          "phrases": ["entered a final judgment requiring remedies", "A final judgment was entered in December 2025"]
+        },
+        {
+          "needs": "AI risks, before", "ticker": "MSFT", "fiscal_year": 2021, "pages": [28],
+          "phrases": ["We are building AI into many of our offerings"]
+        },
+        {
+          "needs": "AI risks, after", "ticker": "MSFT", "fiscal_year": 2025, "pages": [17, 23, 24],
+          "phrases": ["We are investing in artificial intelligence", "We are building AI into many of our offerings", "the EU's AI Act may increase costs"]
+        },
+        {
+          "needs": "Datacenter supply, before", "ticker": "MSFT", "fiscal_year": 2021, "pages": [29],
+          "phrases": ["datacenter components from sole suppliers"]
+        },
+        {
+          "needs": "Datacenter supply, after", "ticker": "MSFT", "fiscal_year": 2025, "pages": [23],
+          "phrases": ["limited suppliers for certain device and datacenter components"]
+        },
+        {
+          "needs": "Export controls, before", "ticker": "MSFT", "fiscal_year": 2021, "pages": [30, 35],
+          "phrases": ["U.S. export controls restrict Microsoft", "non-local sourcing restrictions, export controls"]
+        },
+        {
+          "needs": "Export controls, now including AI", "ticker": "MSFT", "fiscal_year": 2025, "pages": [25],
+          "phrases": ["shifting AI export controls policies"]
+        },
+        {
+          "needs": "Export controls, before", "ticker": "NVDA", "fiscal_year": 2021, "pages": [18, 21],
+          "phrases": ["Export Control Reform Act of 2018", "issues related to export or import restrictions"]
+        },
+        {
+          "needs": "Export controls, after", "ticker": "NVDA", "fiscal_year": 2025, "pages": [10, 26, 27, 28, 37],
+          "phrases": ["shifting and expanding export control restrictions", "Our competitive position has been harmed by the existing export controls", "Increasing use of economic sanctions and export controls"]
+        },
+        {
+          "needs": "AI risks and regulation, after", "ticker": "NVDA", "fiscal_year": 2025, "pages": [25, 29],
+          "phrases": ["the EU AI Act became effective", "Concerns relating to the responsible use of new and evolving technologies"]
+        }
+      ]
+    },
+    {
+      "question": "For Apple and NVIDIA, what do the filings say about supplier concentration or dependence on third-party manufacturing, and did the wording become more or less urgent over time?",
+      "expected": [
+        {
+          "needs": "Reliance on outside manufacturers and single-source suppliers", "ticker": "AAPL", "fiscal_year": 2021, "pages": [3, 9, 48],
+          "phrases": ["single or limited sources", "performed in whole or in part by outsourcing partners"]
+        },
+        {
+          "needs": "Reliance on outside manufacturers and single-source suppliers", "ticker": "AAPL", "fiscal_year": 2022, "pages": [3, 6, 8, 48],
+          "phrases": ["single or limited sources", "performed in whole or in part by outsourcing partners"]
+        },
+        {
+          "needs": "Reliance on outside manufacturers and single-source suppliers", "ticker": "AAPL", "fiscal_year": 2023, "pages": [3, 6, 7, 8, 46],
+          "phrases": ["single or limited sources", "performed in whole or in part by outsourcing partners"]
+        },
+        {
+          "needs": "Reliance on outside manufacturers and single-source suppliers", "ticker": "AAPL", "fiscal_year": 2024, "pages": [3, 6, 8, 46],
+          "phrases": ["single or limited sources", "performed in whole or in part by outsourcing partners"]
+        },
+        {
+          "needs": "Reliance on outside manufacturers and single-source suppliers", "ticker": "AAPL", "fiscal_year": 2025, "pages": [3, 6, 8, 46],
+          "phrases": ["single or limited sources", "performed in whole or in part by outsourcing partners"]
+        },
+        {
+          "needs": "Reliance on foundries and other contract manufacturers", "ticker": "NVDA", "fiscal_year": 2021, "pages": [9, 14],
+          "phrases": ["we utilize a fabless manufacturing strategy", "such as Taiwan Semiconductor Manufacturing Company"]
+        },
+        {
+          "needs": "Reliance on foundries and other contract manufacturers", "ticker": "NVDA", "fiscal_year": 2022, "pages": [9, 16],
+          "phrases": ["we utilize a fabless manufacturing strategy", "such as Taiwan Semiconductor Manufacturing Company", "We depend on foundries to manufacture"]
+        },
+        {
+          "needs": "Reliance on foundries and other contract manufacturers", "ticker": "NVDA", "fiscal_year": 2023, "pages": [9, 10, 20],
+          "phrases": ["we utilize a fabless manufacturing strategy", "such as Taiwan Semiconductor Manufacturing Company", "We depend on foundries to manufacture"]
+        },
+        {
+          "needs": "Reliance on foundries and other contract manufacturers", "ticker": "NVDA", "fiscal_year": 2024, "pages": [8, 18],
+          "phrases": ["utilize a fabless and contracting manufacturing strategy", "such as Taiwan Semiconductor Manufacturing Company", "We depend on foundries to manufacture"]
+        },
+        {
+          "needs": "Reliance on foundries and other contract manufacturers", "ticker": "NVDA", "fiscal_year": 2025, "pages": [8, 9, 18],
+          "phrases": ["utilize a fabless and contracting manufacturing strategy", "such as Taiwan Semiconductor Manufacturing Company", "We depend on foundries to manufacture"]
+        }
+      ]
+    },
+    {
+      "question": "Compare capital expenditures and purchase commitments for Microsoft, Alphabet, Amazon, and NVIDIA. What do the filings imply about the scale and timing of AI/cloud infrastructure investment?",
+      "expected": [
+        {
+          "needs": "Capital expenditures", "ticker": "MSFT", "fiscal_year": 2025, "pages": [53],
+          "phrases": ["Additions to property and equipment | (64,551)"]
+        },
+        {
+          "needs": "Investment plans", "ticker": "MSFT", "fiscal_year": 2025, "pages": [45],
+          "phrases": ["We will continue to invest in capital expenditures"]
+        },
+        {
+          "needs": "Purchase and construction commitments", "ticker": "MSFT", "fiscal_year": 2025, "pages": [44],
+          "phrases": ["Purchase commitments (d) | 103,940", "Construction commitments (b) | 26,859"]
+        },
+        {
+          "needs": "Datacenter leases not yet started", "ticker": "MSFT", "fiscal_year": 2025, "pages": [78],
+          "phrases": ["not yet commenced of $92.7 billion"]
+        },
+        {
+          "needs": "Capital expenditures", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [33, 38, 52],
+          "phrases": ["$91.4 billion", "(52,535) | (91,447)"]
+        },
+        {
+          "needs": "Investment plans", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [28, 38],
+          "phrases": ["expect to significantly increase, relative to 2025"]
+        },
+        {
+          "needs": "Purchase commitments", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [40],
+          "phrases": ["$149.1 billion"]
+        },
+        {
+          "needs": "Data center leases not yet started", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [38, 70],
+          "phrases": ["$52.7 billion"]
+        },
+        {
+          "needs": "Capital expenditures", "ticker": "AMZN", "fiscal_year": 2025, "pages": [23, 28, 36],
+          "phrases": ["$128.3 billion", "(77,658) | (128,320)", "(82,999) | (131,819)"]
+        },
+        {
+          "needs": "Investment plans", "ticker": "AMZN", "fiscal_year": 2025, "pages": [23],
+          "phrases": ["both of which we expect to increase in 2026"]
+        },
+        {
+          "needs": "Purchase commitments and leases not yet started", "ticker": "AMZN", "fiscal_year": 2025, "pages": [59],
+          "phrases": ["Leases not yet commenced | 5,808", "Unconditional purchase obligations (2) | 19,906"]
+        },
+        {
+          "needs": "Capital expenditures and plans", "ticker": "NVDA", "fiscal_year": 2025, "pages": [45],
+          "phrases": ["We expect to increase capital expenditures", "we spent $3.4 billion"]
+        },
+        {
+          "needs": "Purchase commitments", "ticker": "NVDA", "fiscal_year": 2025, "pages": [72, 73],
+          "phrases": ["obligations totaling $30.8 billion", "Total | $45,079"]
+        }
+      ]
+    },
+    {
+      "question": "For each company, summarize the most important geographic revenue exposures disclosed in the latest 10-K, then identify any year-over-year changes that could matter to an analyst.",
+      "expected": [
+        {
+          "needs": "Net sales by region", "ticker": "AAPL", "fiscal_year": 2025, "pages": [22, 47, 48],
+          "phrases": ["Greater China | 64,377", "China (1) | 64,377", "$64,377"]
+        },
+        {
+          "needs": "Net sales by country", "ticker": "AMZN", "fiscal_year": 2025, "pages": [69],
+          "phrases": ["Germany | 37,588"]
+        },
+        {
+          "needs": "Revenue by region", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [34, 60],
+          "phrases": ["EMEA(1) |"]
+        },
+        {
+          "needs": "Revenue by country", "ticker": "MSFT", "fiscal_year": 2025, "pages": [84],
+          "phrases": ["United States (a) | $144,546"]
+        },
+        {
+          "needs": "Revenue by country", "ticker": "NVDA", "fiscal_year": 2025, "pages": [79],
+          "phrases": ["Singapore (1) | 23,684"]
+        },
+        {
+          "needs": "Effect of export controls on sales to China", "ticker": "NVDA", "fiscal_year": 2025, "pages": [37],
+          "phrases": ["Our Data Center revenue in China grew"]
+        }
+      ]
+    },
+    {
+      "question": "If an analyst asks whether the filings prove that generative AI improved margins for any of these companies, what evidence exists in the corpus, and where should the bot refuse to infer beyond the filings?",
+      "expected": [
+        {
+          "needs": "AI infrastructure and cloud margins", "ticker": "MSFT", "fiscal_year": 2024, "pages": [43, 45],
+          "phrases": ["inclusive of scaling our AI infrastructure"]
+        },
+        {
+          "needs": "AI infrastructure and cloud margins", "ticker": "MSFT", "fiscal_year": 2025, "pages": [38, 39, 40],
+          "phrases": ["driven by the impact of scaling our AI infrastructure"]
+        },
+        {
+          "needs": "Why gross margin rose", "ticker": "NVDA", "fiscal_year": 2024, "pages": [36, 40],
+          "phrases": ["Gross margin increased in fiscal year 2024", "strong Data Center revenue growth of 217%"]
+        },
+        {
+          "needs": "Why gross margin rose", "ticker": "NVDA", "fiscal_year": 2025, "pages": [38, 42],
+          "phrases": ["higher mix of Data Center revenue"]
+        },
+        {
+          "needs": "Why Google Cloud's operating income rose", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [36],
+          "phrases": ["Google Cloud operating income increased"]
+        },
+        {
+          "needs": "Warning that AI could change margins", "ticker": "GOOGL", "fiscal_year": 2025, "pages": [28],
+          "phrases": ["affect revenue growth rates and margin trends"]
+        },
+        {
+          "needs": "Why AWS operating income rose", "ticker": "AMZN", "fiscal_year": 2025, "pages": [27],
+          "phrases": ["The increase in AWS operating income in 2025"]
+        },
+        {
+          "needs": "Shorter server lives because of AI", "ticker": "AMZN", "fiscal_year": 2025, "pages": [41],
+          "phrases": ["from six years to five years"]
+        },
+        {
+          "needs": "Reasons given for margin changes, none of them AI", "ticker": "AAPL", "fiscal_year": 2025, "pages": [24],
+          "phrases": ["Products gross margin percentage decreased", "Services gross margin percentage increased"]
+        }
+      ]
+    }
+  ]
+}

@@ -60,6 +60,18 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 
 The rules and checks are in the [ingestion plan](../docs/plans/ingestion.md).
 
+## Review the evaluation questions
+
+`evals/retrieval_questions.json` holds 25 questions, each with the filings and pages that answer it. The search will be scored against them. To read them beside the filing text, with the evidence highlighted, open `notebooks/evaluation_questions.ipynb` with the `.venv` kernel.
+
+After editing the questions or saving the chunks again, run the notebook. It takes less than a minute and changes nothing in the database:
+
+```bash
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/evaluation_questions.ipynb
+```
+
+"Pages without evidence" should be empty for every question in its overview. How the questions were chosen, and what each field means, is in [step 3 of the retrieval plan](../docs/plans/retrieval.md#step-3-evaluation-set-done).
+
 ## Change the database
 
 `DATABASE_URL` points at the live Supabase project, so `upgrade head` changes the real database.
