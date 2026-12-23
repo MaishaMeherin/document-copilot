@@ -33,6 +33,14 @@ uv run ruff check .
 uv run ruff format .
 ```
 
+## Load the filings
+
+```bash
+uv run ingest/load_documents.py
+```
+
+Saves the Markdown filings in `data/markdown/` to the `source_documents` table of the live database. Run it again after regenerating the Markdown: filings already there are updated, not duplicated. It never deletes a filing.
+
 ## Change the database
 
 `DATABASE_URL` points at the live Supabase project, so `upgrade head` changes the real database.

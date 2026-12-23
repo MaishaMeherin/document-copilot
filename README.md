@@ -28,7 +28,7 @@ Full brief: [docs/client-brief.md](docs/client-brief.md)
 document-copilot/
 ├── CLAUDE.md           # agent instructions (read first)
 ├── README.md           # this file
-├── data/               # local corpus + download script (payloads gitignored)
+├── data/               # local corpus + download and Markdown conversion scripts (payloads gitignored)
 ├── docs/
 │   └── client-brief.md # the client one-pager
 ├── backend/            # FastAPI service
@@ -50,7 +50,7 @@ You also need accounts/keys for external services once the app is wired up. Star
 
 ## Running locally
 
-The backend runs today; see the [backend README](backend/README.md). The frontend is only a Vite starter page so far. Progress is tracked in [docs/todo.md](docs/todo.md).
+Run the backend and frontend in separate terminals; see the [backend README](backend/README.md) and [frontend README](frontend/README.md). You can sign in and chat, but every reply is placeholder text until retrieval is built. Progress is tracked in [docs/todo.md](docs/todo.md).
 
 Setup guides:
 
@@ -68,4 +68,13 @@ uv run data/download.py
 ```
 
 By default this downloads the latest 5 10-K filings for AAPL, MSFT, NVDA, AMZN, and GOOGL into year folders under `data/downloads/` and writes a `manifest.json`.
-Downloaded files are gitignored; the `data/` folder itself stays in git for the script and notes.
+
+To convert the filings to Markdown with [Docling](https://docling-project.github.io/docling/), run this from the repo root:
+
+```bash
+uv run --project backend data/convert_to_markdown.py
+```
+
+This writes `data/markdown/` with the same year folders and its own `manifest.json`.
+
+Downloaded and converted files are gitignored; the `data/` folder itself stays in git for the scripts and notes.

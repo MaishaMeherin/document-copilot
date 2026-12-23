@@ -6,9 +6,9 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 5, Ingestion (video 1:34:49).** Phases 0 to 4 are complete: you can sign in and chat, and every reply is the placeholder text until Phase 8. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no filings yet. The frontend type check, lint and build pass (lint gives three harmless warnings about shadcn's own files). The test user has three test conversations in the live database.
+**In progress: Phase 5, Ingestion (video 1:34:49).** All 25 filings are converted to Markdown in `data/markdown/` and loaded into `source_documents`. Next: page numbers, sections and chunking, starting from those files. Phases 0 to 4 are complete: you can sign in and chat, and every reply is the placeholder text until Phase 8. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), and the 25 filings, but no chunks yet. The frontend type check, lint and build pass (lint gives three harmless warnings about shadcn's own files). The test user has three test conversations in the live database.
 
-To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (57 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
+To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (60 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
@@ -21,6 +21,7 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
+- `data/markdown/` is gitignored. Recreate it from the repo root with `uv run --project backend data/convert_to_markdown.py` (about 30 seconds). Docling is a backend dev dependency. After regenerating it, run `uv run ingest/load_documents.py` from `backend/` to update the database.
 - Do not rerun `data/download.py` after 2026: its years are relative to today, and it deletes the existing downloads first.
 
 ## Phase 0: Accounts and tools
@@ -105,17 +106,24 @@ Table contents are described under Data Model and Schema Management in [architec
 
 *Video: 1:34:49*
 
-Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_0000320193-25-000079.htm`. Run all 25 only when that one looks right. Notes before starting:
+Build chunking on one Apple filing first: `data/markdown/2025/aapl_10-k_2025-10-31_0000320193-25-000079.md`. Run all 25 only when that one looks right. Notes:
 
-- `data/downloads/manifest.json` lists every filing with its ticker, form, dates, accession number, source URL and local path. It has no company name, which `source_documents.company` requires, so supply one for each ticker.
+- `data/markdown/manifest.json` lists every filing with its ticker, form, dates, accession number, source URL and local path. It is the same as the one in `data/downloads/`, except that `local_path` points to the `.md` file. It has no company name, which `source_documents.company` requires, so supply one for each ticker.
 - The manifest has no fiscal year either. For these five companies it is the year of `report_date`.
 - The target tables are described in `backend/app/database/models/source_document.py` and `document_chunk.py`. `search_vector` fills itself in; never write to it.
 - `document_chunks.page` allows null for pages with no printed number, but citations depend on it, so keep nulls rare.
-- First step: look at how the filing marks tables, page breaks and headings, then compare HTML parsers on it and recommend one to the user.
+- What the Markdown looks like:
+  - **Tables:** compact (`| - Total net sales | $416,161 | 6% | $391,035 |`), written by `data/filing_tables.py`. This replaces the earlier decision of 2026-12-23 to leave them as Docling exports them. Each leading `- ` on a row label is one level of the filing's indentation. Totals are often indented further than the rows they add up, so a deeper level does not always mean "part of the row above". A heading over several columns is repeated in each. 259 of the 2,709 tables are still over 512 tokens.
+  - **Images:** only `<!-- image -->` remains. Alphabet's stock performance charts have no data table, so those figures are not in the Markdown.
+  - **Headings:** almost none, because the filings do not use heading tags. Section titles are plain text (`Item 7.`, `ITEM 7.`) or, for Amazon, table rows.
+  - **Pages:** page-break markers are gone, but the printed page number stays on its own line. It looks like `Apple Inc. | 2025 Form 10-K | 10` for Apple, `11` for Microsoft, NVIDIA and Amazon, and for Alphabet `2` up to fiscal 2022 and `2.` from 2023.
 
-- [ ] Choose an HTML parser and justify it in the commit message
-- [ ] Convert filing HTML to Markdown, keeping tables readable (most financial answers live in them)
-- [ ] Capture page numbers: filings contain page-break markers, usually with the printed page number just before them
+- [x] Choose an HTML parser and justify it in the commit message (Docling)
+- [x] Convert filing HTML to Markdown, with compact tables
+  - `data/convert_to_markdown.py` converts all 25. A comparison with the HTML found every table value in the right column and no missing text.
+- [x] Load all 25 filings into `source_documents`
+  - Loaded with `backend/ingest/load_documents.py` on 2026-12-23. All 25 rows match the Markdown files and the manifest.
+- [ ] Capture page numbers from the printed page-number lines, whose format differs by company
 - [ ] Detect sections (Item 1, 1A Risk Factors, 7 MD&A, 8 Financial Statements)
 - [ ] Chunk without splitting table rows or crossing pages, so each chunk has one citable page
 - [ ] Attach metadata: ticker, company, form, fiscal year, filing date, accession number, page, section, source URL
