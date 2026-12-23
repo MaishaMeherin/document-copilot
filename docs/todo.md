@@ -6,9 +6,22 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**In progress: Phase 5, Ingestion (video 1:34:49).** All 25 filings are converted to Markdown in `data/markdown/` and loaded into `source_documents`. They are also parsed into `data/parsed/`, with pages and sections, as the input for chunking. The [ingestion plan](plans/ingestion.md) is written; none of its code exists yet, and nothing has been chunked, embedded or saved to `document_chunks`. Next: confirm the plan's four proposed decisions with the user, then write the missing parser tests (step 2 of Phase 5) and the chunking dry run (step 3). Phases 0 to 4 are complete: you can sign in and chat, and every reply is the placeholder text until Phase 8. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), and the 25 filings, but no chunks yet. The frontend type check, lint and build pass (lint gives three harmless warnings about shadcn's own files). The test user has three test conversations in the live database.
+**In progress: Phase 5, Ingestion (video 1:34:49). Next: [step 5](#step-5-embed-and-save-one-filing), saving Apple 2025 in full.** Read the [ingestion plan](plans/ingestion.md) first: it explains how the code works, and [what to do when upgrading it](plans/ingestion.md#when-you-upgrade).
 
-To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (60 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
+- **Phases 0 to 4 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
+- **Phase 5, steps 1 to 4 are done.** `backend/ingest/load_chunks.py` splits the 25 filings into 6,958 chunks, and with `--save` embeds and saves them.
+- **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and one row in `document_chunks`: Apple 2025 chunk 91. The test user has three test conversations.
+- **Sign-in:** public sign-up is off, and one confirmed user exists for testing.
+- **The frontend** type check, lint and build pass. Lint gives three harmless warnings about shadcn's own files.
+
+To resume, check the starting point from `backend/`:
+
+1. `uv sync`
+2. `uv run pytest -m "not integration"`: 125 tests should pass
+3. `uv run alembic current`: should print `0002 (head)`
+4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
+
+Day-to-day commands are in the [backend README](../backend/README.md). Good to know:
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
@@ -106,7 +119,7 @@ Table contents are described under Data Model and Schema Management in [architec
 
 *Video: 1:34:49*
 
-Turn the parsed filings into chunks, embed each chunk, and save them to `document_chunks`. Do the steps in order. Each one ends with a check, so problems show up before the full run. Nothing is embedded or written to the database before step 4.
+Turn the parsed filings into chunks, embed each chunk, and save them to `document_chunks`. Do the steps in order. Each one ends with a check, so problems show up before the full run.
 
 ### Done: Convert and load the filings
 
@@ -124,7 +137,7 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
   - Put the company, fiscal year and section in front of each chunk before embedding
   - Leave out the contents page, exhibit index and signatures
   - Keep link text and drop link addresses
-- [ ] Confirm the four decisions the plan proposes: `content` holds only the filing's words, the cover page stays, chunks never cross a page, and the command is a dry run unless `--save` is given
+- [x] Confirm the four decisions the plan proposes (approved by the user on 2026-12-23): `content` holds only the filing's words, the cover page stays, chunks never cross a page, and the command is a dry run unless `--save` is given
 
 **Check:** the user has approved the plan.
 
@@ -134,36 +147,43 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
 - [x] Set aside text that repeats on every page, such as `Table of Contents` links and company names
 - [x] Detect sections (Item 1, 1A Risk Factors, 7 MD&A, 8 Financial Statements), ignoring the contents page, and turn them into Docling headings
   - `data/parse_filings.py` does all three for all 25 filings, in about 10 seconds. The text and table rows of every numbered page match the Markdown, and each Item is on its printed page.
-- [ ] Unit tests for page and section detection
+- [x] Unit tests for page and section detection
+  - `backend/tests/data/test_filing_structure.py`, 18 tests on small made-up pages. Each of 25 deliberate mistakes in the parser made at least one test fail.
 
-**Check:** in all 25 filings, page numbers have no gaps and every Item listed on the contents page is found. The script stops with an error if either fails. Passed on 2026-12-23; only the unit tests remain.
+**Check:** in all 25 filings, page numbers have no gaps and every Item listed on the contents page is found. The script stops with an error if either fails. Passed on 2026-12-23.
 
 ### Step 3: Chunk, without embedding or saving
 
-- [ ] Set up Docling's `HybridChunker` with the embedding model's own tokenizer and Markdown tables
-- [ ] Mark table header rows, so that every part of a split table keeps its years
-- [ ] Skip the contents page, exhibit index and signatures, but keep NVIDIA's financial statements, which are in Item 15
-- [ ] Chunk without splitting table rows or crossing pages, so each chunk has one citable page
-- [ ] Keep chunks under the embedding model's 512-token limit; longer text is silently cut off
-- [ ] Attach the page, section and metadata listed in the plan
-- [ ] Add a dry run that prints chunk counts, token sizes and sample chunks
-- [ ] Unit tests for the token limit and table handling
+- [x] Set up Docling's `HybridChunker` with the embedding model's own tokenizer and Markdown tables
+- [x] Mark table header rows, so that every part of a split table keeps its years
+  - Units such as `(in millions)` go into the table's first cell too. Without this, 180 table pieces had amounts with no units, including Apple's income statement.
+  - The later parts of a split table also repeat the subheading they fall under, such as `Shares used in computing earnings per share`.
+- [x] Skip the contents page, exhibit index and signatures, but keep NVIDIA's financial statements, which are in Item 15
+- [x] Chunk without splitting table rows or crossing pages, so each chunk has one citable page
+- [x] Keep chunks under the embedding model's 512-token limit; longer text is silently cut off
+- [x] Attach the page, section and metadata listed in the plan
+- [x] Add a dry run that prints chunk counts, token sizes and sample chunks
+- [x] Unit tests for the token limit and table handling
+  - Each of 40 deliberate mistakes in the chunker made at least one test fail.
+- [x] Notebook for reading the chunks and running the checks: `backend/notebooks/chunking.ipynb`
 
-**Check:** a dry run on Apple 2025 (`data/parsed/2025/aapl_10-k_2025-10-31_0000320193-25-000079.json`) looks right. Then a dry run on all 25 shows no chunk over the limit and no lost text.
+**Check:** a dry run on Apple 2025 (`data/parsed/2025/aapl_10-k_2025-10-31_0000320193-25-000079.json`) looks right. Then a dry run on all 25 shows no chunk over the limit and no lost text. Passed on 2026-12-23: the user approved the Apple 2025 chunks.
 
 ### Step 4: Embed and save one chunk
 
-- [ ] Embedding function using `EMBEDDING_MODEL`, in `app/` so that Phase 6 embeds questions the same way
-- [ ] Save chunks to `document_chunks`, replacing a filing's old chunks in one transaction so that rerunning cannot create duplicates
-- [ ] Option to process a single chunk
-- [ ] Run it for one Apple 2025 chunk
+- [x] Embedding function using `EMBEDDING_MODEL`, in `app/` so that Phase 6 embeds questions the same way
+- [x] Save chunks to `document_chunks`, replacing a filing's old chunks in one transaction so that rerunning cannot create duplicates
+- [x] Option to process a single chunk
+- [x] Run it for one Apple 2025 chunk (number 91, the iPhone paragraph on page 23)
+- [x] Check that `fastembed` counts the same tokens as the dry run (all 6,958 chunks match)
 
-**Check:** the saved row has the right filing, page, section and text, a 384-number embedding and a filled `search_vector`. A similarity search finds it, and running it again still leaves one row.
+**Check:** the saved row has the right filing, page, section and text, a 384-number embedding and a filled `search_vector`. A similarity search finds it, and running it again still leaves one row. Passed on 2026-12-23.
 
 ### Step 5: Embed and save one filing
 
 - [ ] Embed and insert in batches, and print progress
-- [ ] Run Apple 2025 in full, and note how long it takes
+  - Already works: `--save` for a whole filing, embedding 32 chunks at a time. Still to do: progress messages while a filing is embedded, and a decision on whether one insert for the whole filing is good enough. A whole filing has never been saved.
+- [ ] Run Apple 2025 in full (210 chunks), and note how long it takes. This replaces the chunk 91 row from step 4
 
 **Check:** the number of rows matches the dry run, and 5 random chunks match the filing's text and page.
 
@@ -171,7 +191,7 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
 
 - [ ] Estimate the total time from step 5, then run all 25
 - [ ] Compare the row count for each filing with the dry run
-- [ ] Add the commands to the backend README
+- [x] Add the commands to the backend README
 
 **Done when:** 10 random chunks, including 3 tables, match the original filing's text and page number.
 
@@ -188,11 +208,11 @@ How the chunkers, skip rules and database rows work is in the [ingestion plan](p
 - Links are written as Markdown (`[text](address)`) and occur only in tables.
 - Contents pages can be wrong: NVIDIA's are one page out for Item 12 in fiscal 2021 and Items 9A and 10 in 2023. Ours are the printed pages.
 
-**The Markdown files** (what `source_documents` stores; the text and tables are the same as in the parsed filings)
+**The Markdown files** (what `source_documents` stores, with the same text as the parsed filings)
 
 - **Pages:** the printed number is on its own line at the bottom of each page, and the sequence has no gaps in any of the 25 filings. It looks like `Apple Inc. | 2025 Form 10-K | 10` for Apple, `11` for Microsoft, NVIDIA and Amazon, and for Alphabet `2` up to fiscal 2022 and `2.` from 2023. The cover has no number, so it runs into the first numbered page.
 - **Headings:** almost none, because the filings do not use heading tags. Section titles are plain text (`Item 7.`, `ITEM 7.`) or, for Amazon, table rows. The contents page lists the same titles, so each one appears twice. NVIDIA has one false heading, a footnote that starts with `# In accordance`.
-- **Tables:** compact (`| - Total net sales | $416,161 | 6% | $391,035 |`), written by `data/filing_tables.py`. This replaces the earlier decision of 2026-12-23 to leave them as Docling exports them. Each leading `- ` on a row label is one level of the filing's indentation. Totals are often indented further than the rows they add up, so a deeper level does not always mean "part of the row above". A heading over several columns is repeated in each. 259 of the 2,709 tables are still over 512 tokens.
+- **Tables:** compact (`| - Total net sales | $416,161 | 6% | $391,035 |`), written by `data/filing_tables.py`. This replaces the earlier decision of 2026-12-23 to leave them as Docling exports them. Each leading `- ` on a row label is one level of the filing's indentation. Totals are often indented further than the rows they add up, so a deeper level does not always mean "part of the row above". A heading over several columns is repeated in each. 259 of the 2,709 tables are still over 512 tokens. The parsed filings have only 2,194 tables, mainly because Alphabet's page headers and Amazon's Item titles are laid out as tables, and the parser turns them into page furniture and headings.
 - **Images:** only `<!-- image -->` remains. Alphabet's stock performance charts have no data table, so those figures are not in the Markdown.
 
 **The database**

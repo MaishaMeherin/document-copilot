@@ -39,6 +39,8 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The parsing scripts in data/ are not a package.
+pythonpath = ["../data"]
 addopts = "--strict-markers --import-mode=importlib"
 markers = ["integration: needs live Groq or Supabase credentials"]
 

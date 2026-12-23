@@ -159,6 +159,7 @@ backend/app/
 │   ├── outputs.py              # GroundedAnswer, Citation, and SourcePassage
 │   └── instructions.md         # System instructions and product contract
 ├── retrieval/
+│   ├── embeddings.py           # Local embedding model for passages and questions
 │   ├── queries.py              # pgvector and full-text SQL queries
 │   ├── fusion.py               # Reciprocal Rank Fusion for hybrid search
 │   └── retriever.py            # Query-to-source-passage retrieval logic

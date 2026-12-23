@@ -168,12 +168,12 @@ def find_body_size(pages: list[Page]) -> float:
 
 
 def header_key(block: Block) -> tuple:
-    """Identify a header whatever its numbers, so "PART I" and "PART II" count as one.
+    """Identify a header whatever its numbers, so "Item 7" and "Item 9, 9A" count as one.
 
     The style tells a running "PART II" apart from the real heading.
     """
     style = block.style
-    text = re.sub(r"\b(\d+[A-C]?|[IVX]+)\b", "#", block.text)
+    text = re.sub(r"\b(\d+[A-C]?|[IVX]+)\b(, (\d+[A-C]?|[IVX]+)\b)*", "#", block.text)
     return text, style.bold, style.underlined, style.size
 
 

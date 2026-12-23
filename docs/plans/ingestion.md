@@ -1,17 +1,26 @@
-# Ingestion plan: chunk, embed and save the filings
+# Ingestion: how filings become searchable chunks
 
-Written 2026-12-23 for Phase 5 of the [checklist](../todo.md). The checklist tracks progress; this file explains how to build it. **None of the code below exists yet.**
+The plan for Phase 5 of the [checklist](../todo.md), and a guide to the code that exists. The checklist tracks progress; this file explains how it works and why. Written and last checked against the code on 2026-12-23.
+
+| Step | Status |
+| --- | --- |
+| 2. Find pages and sections in the filings | Built and tested |
+| 3. Split the filings into chunks | Built and tested. The user approved the Apple 2025 chunks |
+| 4. Embed and save one chunk | Built and tested. `document_chunks` holds one row, Apple 2025 chunk 91 |
+| 5 and 6. Save one filing, then all 25 | **Not run yet** |
+
+**Changing something later?** Start with [When you upgrade](#when-you-upgrade).
 
 ## Goal
 
-Turn the 25 parsed filings into rows in `document_chunks`. Each row holds one passage, its embedding, and the page and section to cite.
+Turn the 25 filings into rows in `document_chunks`. Each row holds one passage, its embedding, and the page and section to cite.
 
 ```mermaid
 flowchart LR
-    A["data/parsed<br/>25 JSON files"] --> B["Prepare tables,<br/>skip unwanted parts"]
-    B --> C["Split with<br/>HybridChunker"]
-    C --> D["Merge short neighbours<br/>on the same page"]
-    D --> E["Add company, year<br/>and section"]
+    A["data/downloads<br/>25 HTML files"] --> B["Find pages<br/>and sections"]
+    B --> C["data/parsed<br/>25 JSON files"]
+    C --> D["Prepare tables,<br/>find parts to skip"]
+    D --> E["Split, then merge<br/>short neighbours"]
     E --> F["Embed<br/>locally"]
     F --> G[("document_chunks")]
 ```
@@ -26,37 +35,64 @@ flowchart LR
 4. Keep link text and drop link addresses.
 5. Save one chunk first, then one filing, then all 25.
 
-**Proposed in this plan. Confirm them with the user before building.**
+**Proposed in this plan, and approved by the user on 2026-12-23**
 
 1. **`content` holds only the filing's own words.** The company, year and section go into the text that is embedded, and into their own columns, but not into `content`. Citations then show the real passage, and the Phase 7 check that a quoted figure appears in the passage cannot be fooled by a year we added. The cost is that keyword search does not see them. Filters cover company and year. If section words turn out to matter in Phase 6, a migration can add `section` to `search_vector`.
 2. **The cover page stays.** It has facts such as market value and shares outstanding. It has no printed page number, so its `page` is null.
 3. **A chunk never crosses a page,** so every citation has one page. Chunks do not overlap either; Phase 6 fetches neighbouring chunks when more context is needed.
 4. **The command is a dry run unless `--save` is given.** `DATABASE_URL` is the live database.
 
+**Added while building**
+
+| Change | Why |
+| --- | --- |
+| Units such as `(in millions)` are copied into the table's first cell | In the first dry run, 180 table pieces had amounts without units, including Apple's income statement |
+| We split long tables ourselves, and repeat the subheading as well as the header | Docling repeats only the header, which left rows such as `Diluted \| 15,004,697` with no sign that they count shares |
+| Separator lines, and lines with only the units, are skipped | They carry no information, or repeat the table below |
+| Microsoft page headers that name several Items, such as `Item 9, 9A`, count as page furniture | They ended up in the text (parser) |
+| `&` in tables is no longer written as `&amp;` | It would have been embedded and shown in citations (parser) |
+
 ## Files
 
-| File | Contents |
+| File | Contents | Status |
+| --- | --- | --- |
+| [data/parse_filings.py](../../data/parse_filings.py) | Command: HTML in `data/downloads/` to JSON in `data/parsed/` | Built |
+| [data/filing_structure.py](../../data/filing_structure.py) | Finds page numbers, running headers and headings | Built |
+| [data/filing_tables.py](../../data/filing_tables.py) | Compacts the tables. The Markdown conversion uses it too | Built |
+| [backend/ingest/chunking.py](../../backend/ingest/chunking.py) | `chunk_filing` turns one parsed filing into chunks. No network or database access | Built |
+| [backend/ingest/load_chunks.py](../../backend/ingest/load_chunks.py) | Command: the dry run, and with `--save` the embedding and saving | Built |
+| [backend/notebooks/chunking.ipynb](../../backend/notebooks/chunking.ipynb) | Shows a filing's chunks with real tables, what was skipped, and the checks for all 25 | Built |
+| [backend/app/retrieval/embeddings.py](../../backend/app/retrieval/embeddings.py) | `load_model`, `embed_passages`, `embed_question`. In `app/` because Phase 6 embeds questions with it | Built |
+
+Tests are in `backend/tests/`: `data/test_filing_structure.py` for the parser, `ingest/test_chunking.py` and `ingest/test_load_chunks.py` for the chunks, and `retrieval/test_embeddings.py`. `ingest/test_save_chunks_live.py` saves to the live database and rolls everything back. The parser tests import the scripts in `data/` through `pythonpath` in pytest's settings.
+
+No new dependency was needed. Docling is a dev dependency, which is enough because ingestion only runs locally.
+
+## From HTML to parsed filing
+
+Filings have page breaks and headings, but only as styling, which Docling ignores. `parse_filing` therefore works around the conversion:
+
+1. **Before Docling,** `mark_structure` splits the HTML at its page breaks and reads the printed number from each page's last line. It sets aside running headers, which are lines that open at least 5 pages (ignoring their numbers). It turns bold, italic and centred lines into headings.
+2. **Docling** converts the HTML.
+3. **After Docling,** `compact_tables` writes each amount once and rejoins `$` and `%` with their numbers. Each level of indentation in a row label becomes a leading `- `. `apply_marks` then gives every item its page number.
+
+It stops with an error if the page numbers have gaps, or if the Items found differ from those on the contents page.
+
+What the JSON looks like is described in the [checklist's notes](../todo.md#notes-for-this-phase).
+
+## From parsed filing to chunks
+
+`chunk_filing` calls these functions in order. It changes the document in memory only, so `data/parsed/` stays a faithful copy of the filing.
+
+| Function | What it does |
 | --- | --- |
-| `backend/ingest/chunking.py` | Turns one parsed filing into a list of chunks. No network or database access, and the tokenizer is passed in |
-| `backend/ingest/load_chunks.py` | The command: reads the manifest, prints the dry run, embeds and saves |
-| `backend/app/retrieval/embeddings.py` | Loads the model, `embed_passages`, `embed_question`. In `app/` because Phase 6 embeds questions with it |
-| `backend/tests/ingest/test_chunking.py`, `test_load_chunks.py` | Unit tests |
-| `backend/tests/retrieval/test_embeddings.py` | Unit test with a stand-in model |
-| `backend/tests/data/test_filing_structure.py` | Step 2's missing tests for page and section detection. Add `pythonpath = ["../data"]` to pytest's settings so that they can import the scripts in `data/` |
+| `prepare_tables` | Drops link addresses, which occur only in tables. Marks the header rows, which Docling joins into one, such as `Years ended - September 27, 2025`. Copies the units into the first cell |
+| `find_skipped` | Lists the paragraphs and tables to leave out, each with a reason |
+| `split` | Makes one piece per paragraph or table, and several if it is over the limit. Puts the context line and headings in front of each piece to make the text to embed |
+| `merge_neighbours` | Joins neighbouring pieces with the same headings and page while they fit the limit. A blank line goes between them, because Markdown would read text below a table as another row |
+| `check_nothing_is_lost` | Stops with an error if a paragraph or table row outside the skipped parts is in no chunk |
 
-No new dependency is needed. Docling is a dev dependency, which is enough because ingestion only runs locally.
-
-## How a filing becomes chunks
-
-1. **Load** the JSON with `DoclingDocument.load_from_json`.
-2. **Prepare the tables,** in memory only. `data/parsed/` stays a faithful copy of the filing.
-   - Replace `[text](address)` with `text`. All links are in tables; ordinary text has none.
-   - Mark the header rows with `column_header=True` ([rule below](#rules-tested-on-all-25-filings)). Docling then joins them into one header, such as `Years ended - September 27, 2025`, and repeats it on every part of a split table.
-   - Write one-row tables as plain text. About 375 of them are bullet points or footnotes that the filing lays out as a table.
-3. **Split** with `HybridChunker` and `merge_peers=False`. It gives one chunk per paragraph or table, and splits those over the limit.
-4. **Skip** the contents page, exhibit index and signatures ([rules below](#rules-tested-on-all-25-filings)).
-5. **Merge** neighbouring chunks that have the same headings and page, while they fit the limit. We write this step ourselves, because Docling's own merge ignores pages.
-6. **Build the text to embed:** the context line, then `contextualize()`, which puts the headings above the passage.
+The text that is embedded, for Apple 2025 chunk 91. Only the last line is `content`:
 
 ```text
 Apple Inc. | Fiscal year 2025 | 10-K
@@ -67,127 +103,182 @@ iPhone
 iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.
 ```
 
-### Chunker setup
+The second part of a split table, from Apple 2025 chunk 121. The first three lines are repeated from the first part (header shortened here):
 
-Based on the installed source (docling-core 2.110.0). Not run yet.
-
-```python
-class FilingSerializerProvider(ChunkingSerializerProvider):
-    def get_serializer(self, doc):
-        return ChunkingDocSerializer(
-            doc=doc,
-            table_serializer=PassageTableSerializer(),  # MarkdownTableSerializer + the one-row case
-            params=MarkdownParams(
-                compact_tables=True,
-                image_placeholder="",
-                escape_underscores=False,
-                escape_html=False,
-            ),
-        )
-
-
-tokenizer = HuggingFaceTokenizer.from_pretrained(
-    settings.embedding_model, max_tokens=510 - context_line_tokens
-)
-chunker = HybridChunker(
-    tokenizer=tokenizer,
-    serializer_provider=FilingSerializerProvider(),
-    merge_peers=False,
-)
+```text
+| (In millions, except number of shares, ...) | Years ended - September 27, 2025 | September 28, 2024 | September 30, 2023 |
+| - | - | - | - |
+| Shares used in computing earnings per share: |  |  |  |
+| - Diluted | 15,004,697 | 15,408,095 | 15,812,547 |
 ```
-
-- **Why 510:** the model reads 512 tokens and adds 2 of its own, which Docling does not count. The headings count towards the limit; the chunker handles those itself.
-- **Both of Docling's chunkers are used.** `HybridChunker` runs `HierarchicalChunker` first, so only the hybrid one needs setting up.
-- **The default table format must be replaced.** It rewrites tables as `row, column = value` sentences.
 
 ### Rules, tested on all 25 filings
 
-| Rule | How to find it | Result |
+| Rule | How it works | Result |
 | --- | --- | --- |
-| Contents page | Before the first heading, the table with more than 10 rows containing `Item <number>`. Also drop a line that says only `Table of contents` or `Index` | One table per filing |
-| Exhibit index | In Part IV, everything from the first table with `Exhibit Number`, `Exhibit No.`, `Exhibit Description` or `Incorporated by Reference` in its first three rows, up to the Item 16 heading | Only exhibit lists and their footnotes are skipped |
+| Contents page | Before the first heading, the table with more than 10 rows containing `Item <number>`, and everything else on its printed page. Apple's has no page number, so there only the table and a line that says `Table of contents` or `Index` | One table per filing, plus up to 4 lines |
+| Exhibit index | In Part IV, everything from the first table with `Exhibit Number`, `Exhibit No.`, `Exhibit Description` or `Incorporated by Reference` in its first three rows, or from a line that says only `Exhibit Index`, up to the next Item | Only exhibit lists and their footnotes are skipped |
 | Signatures | Everything under the headings `Signatures` and `Power of Attorney`, in any capitals | These are always the last sections |
-| Header rows | Count rows from the top until one has a number that is not a bare year, or one has only a label after a row with column values. If the count is over 4, or no such row exists, use 1. If it is 0, mark nothing | 1 to 4 header rows; a sample looked right by eye |
+| Separator lines | Text without a letter or digit, such as a row of underscores | 162 lines, up to 92 tokens each |
+| Units | Taken from the last paragraph before the table, if it has them. Not added to percentage tables, one-row tables or tables that state their own. A table without a header row gets one to hold them | A line with only the units, such as `(In millions)`, is then skipped: 95 lines |
+| Header rows | Count rows from the top until one has a number that is not a bare year, or one has only a label after a row with column values. If the count is over 4, or no such row exists, use 1 | 0 to 4 header rows. 47 tables start with an amount and have none |
+| Subheadings | A subheading is a row with only a label. It covers the rows indented as far as the first one below it, up to and including their total, which is indented further. Anything after that is under none, because a wrong subheading misleads more than a missing one | 84 of the 147 later parts repeat one. The other 63 start with a grand total, a new section or a row under no subheading |
+| One-row tables | Written as plain text, because they are bullet points or footnotes that the filing lays out as a table | 375 tables |
 
 **Never skip the whole of Item 15 to remove the exhibits.** NVIDIA's financial statements and notes are in Item 15, not Item 8.
 
+### Settings that matter
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| `MODEL_LIMIT` in `load_chunks.py` | 512 | The embedding model silently cuts off anything longer |
+| `SPECIAL_TOKENS` in `chunking.py` | 2 | The model adds a start and an end token, which Docling does not count. The tokenizer's own limit is therefore 510 |
+| `merge_peers` | `False` | Docling's own merge ignores pages. `merge_neighbours` replaces it |
+| `FilingChunker` | Our subclass of `HybridChunker` | Splits long tables between rows, with the header and subheadings |
+| `PassageTableSerializer` | Our table format | Docling's default rewrites tables as `row, column = value` sentences |
+
+The context line and headings count towards the limit. `HybridChunker` runs Docling's `HierarchicalChunker` first, so only the hybrid one needs setting up.
+
 ## What each row contains
+
+`build_row` in `load_chunks.py` returns every column except `embedding`, which `build_embedded_rows` adds, `document_id`, which `save_chunks` adds, and `id` and `search_vector`, which the database fills in.
 
 | Column | Value |
 | --- | --- |
 | `document_id` | Found by matching the manifest's accession number in `source_documents` |
 | `chunk_index` | 0, 1, 2… in reading order within the filing |
-| `page` | `prov[0].page_no` of the chunk's items: the printed page number. Null on the cover and on unnumbered contents pages |
-| `section` | The headings joined with ` > `. Null before Part I |
+| `page` | The printed page number. Null for 68 chunks, on covers and unnumbered contents pages |
+| `section` | The headings joined with ` > `. Null for 73 chunks, all before the first heading |
 | `content` | The passage, without the context line and headings |
 | `token_count` | Tokens in the embedded text, including the model's 2. Never above 512 |
-| `metadata` | `ticker`, `company`, `form`, `fiscal_year`, `filing_date`, `accession_number`, `source_url`, and `item` (such as `7` or `1A`) for filtering |
+| `metadata` | `ticker`, `company`, `form`, `fiscal_year`, `filing_date`, `accession_number`, `source_url`, and `item` (such as `7` or `1A`) for filtering. `item` is null for 115 chunks outside any Item |
 | `embedding` | 384 numbers from the embedding model |
-| `search_vector` | Fills itself in. Never write to it |
+| `search_vector` | Fills itself in from `content`. Never write to it |
 
-Take company names from `COMPANIES` in `ingest/load_documents.py`, and the fiscal year from `report_date`, as that script does.
+Company names come from `COMPANIES` in `ingest/load_documents.py`. The fiscal year is the year of `report_date`, as in that script.
 
 ## Commands
 
 Run from `backend/`.
 
 ```bash
-uv run ingest/load_chunks.py                                          # dry run, all 25
+uv run ingest/load_chunks.py                                          # dry run, all 25 (about 20 seconds)
 uv run ingest/load_chunks.py --ticker AAPL --year 2025                # dry run, one filing
-uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 42     # print one chunk in full
-uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 42 --save   # embed and save that chunk
-uv run ingest/load_chunks.py --ticker AAPL --year 2025 --save         # embed and save the filing
-uv run ingest/load_chunks.py --save                                   # embed and save all 25
+uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 91     # print one chunk in full
 ```
 
-- The dry run prints, for each filing: number of chunks, largest token count, tables and paragraphs that were split, chunks without a page, and what was skipped.
-- `--chunk` needs `--ticker` and `--year`.
+For each filing, the dry run prints the number of chunks, the largest token count, chunks without a page, how many tables and paragraphs were split, and what was skipped. For a single filing it adds the spread of token counts and three sample chunks. `--chunk` needs `--ticker` and `--year`.
+
+**With `--save`, the command writes to the live database:**
+
+```bash
+uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 91 --save   # embed and save that chunk
+uv run ingest/load_chunks.py --ticker AAPL --year 2025 --save              # embed and save the filing
+uv run ingest/load_chunks.py --save                                        # embed and save all 25
+```
+
 - Saving a filing deletes its old chunks and inserts the new ones in one transaction, so a rerun cannot leave duplicates and a failure changes nothing.
 - Saving a single chunk replaces only that chunk, so it cannot wipe a filing that is already loaded.
-- Embed before opening the transaction, in batches of 32 to limit memory use.
+- The filing must already be in `source_documents`, or the command stops with an error.
+- Embedding happens before the transaction opens, in batches of 32 to limit memory use.
+- With several filings, each one has its own transaction. After a failure, the filings before it are saved, and it is safe to run the command again.
 
 ## Build order
 
 The step numbers match the checklist. Do not start a step until the check before it passes.
 
-### Step 2: Finish the parser's unit tests
+### Step 2: Pages and sections (done)
 
-Use small made-up HTML pages: page numbers in each company's style, a missing page number, a running header, an Item split over table cells, and an Item missing from the body.
+**Result on 2026-12-23:** no gaps in the page numbers and every Item found, in all 25 filings. The unit tests use small made-up HTML pages.
 
-### Step 3: Chunk only
+### Step 3: Chunk only (done)
 
-Write `chunking.py` and the dry run. The script stops with an error if any of these fail:
+**Check:** read through Apple 2025 with the user, including one split table, then run all 25. The user approved the Apple 2025 chunks on 2026-12-23.
 
-- A chunk is over the limit, counted with a tokenizer that does not cut text off.
-- A chunk has items from two pages.
-- Text is lost. Every paragraph and table row outside the skipped parts must be in a chunk (compare without spaces).
+**Result on 2026-12-23:** 6,958 chunks, none over 512 tokens. 139 tables and 35 paragraphs were split, close to the estimates of 134 and 36. A separate comparison with the untouched parsed files found every table cell and paragraph outside the skipped parts in a chunk on its own page.
 
-Unit tests: the token limit, no merging across pages or sections, repeated headers on a split table, link removal, one-row tables, each skip rule, and NVIDIA's Item 15 statements being kept. Tests must not use the network, so pass in a small stand-in tokenizer that counts words.
+Chunks per filing, to compare with after a change:
 
-**Check:** read through the Apple 2025 dry run with the user, including one split table, then run all 25. Expect about 134 split tables (5 in Apple 2025) and 36 split paragraphs. Those are estimates from the table and paragraph sizes, so a small difference is fine and a large one is not.
+| Fiscal year | 2021 | 2022 | 2023 | 2024 | 2025 | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apple | 223 | 215 | 212 | 215 | 210 | 1,075 |
+| Microsoft | 310 | 306 | 305 | 325 | 287 | 1,533 |
+| NVIDIA | 263 | 271 | 290 | 291 | 294 | 1,409 |
+| Amazon | 237 | 242 | 259 | 254 | 258 | 1,250 |
+| Alphabet | 335 | 331 | 330 | 355 | 340 | 1,691 |
 
-### Step 4: Embed and save one chunk
+What guards the result:
 
-Use the Apple 2025 iPhone chunk on page 23. This is the first write to `document_chunks`, so show the user the chunk before saving it.
+| Problem | Caught by |
+| --- | --- |
+| A chunk over the limit, or missing text | The command stops with an error |
+| A table row too wide for one chunk | The same error, because half a row would separate amounts from their label. No table has one today |
+| A chunk over two pages | The merge only joins pieces from one page. A unit test and the notebook check it |
+| A split table without its header | A unit test and the notebook |
+| Skipping too much or too little | Unit tests for each rule. The notebook lists everything skipped |
+
+The unit tests use Docling itself, but a stand-in tokenizer that counts words, so they need no network.
+
+### Step 4: Embed and save one chunk (done)
+
+This used Apple 2025 chunk 91, the iPhone paragraph on page 23.
 
 **Check:** the row has the right filing, page, section and text, 384 numbers and a filled `search_vector`. The embedding is closer to "Why did iPhone sales grow in 2025?" than to an unrelated question. Saving again still leaves one row.
 
+**Result on 2026-12-23:** passed. The similarity is 0.85 for that question, and 0.51 and 0.47 for two unrelated ones. The text was also found in the original HTML, on page 23.
+
 ### Step 5: One filing
 
-Save Apple 2025 and note the time taken. **Check:** the row count matches the dry run, and 5 random chunks match the filing's text and page.
+Save Apple 2025 and note the time taken. This is the first save of a whole filing, and it replaces the chunk 91 row.
+
+`--save` already does this, embedding 32 chunks at a time and inserting them in one statement. It prints nothing until the filing is saved, so first add progress messages to `embed_passages` or `build_embedded_rows`. Split the insert too, inside the same transaction, if one statement turns out to be too large or slow.
+
+**Check:** the table has 210 rows for Apple 2025, as in the dry run, and 5 random chunks match the text and page in the original HTML in `data/downloads/`.
 
 ### Step 6: All 25
 
-Estimate the time from step 5, tell the user, then run it. Add the commands to the backend README. **Check:** row counts match the dry run for every filing, and 10 random chunks, including 3 tables, match the original filing's text and page.
+Estimate the time from step 5, tell the user, then run it.
+
+**Check:** row counts match the dry run for every filing, and 10 random chunks, including 3 tables, match the original filing's text and page.
+
+## When you upgrade
+
+After any change below:
+
+1. Run `uv run pytest -m "not integration"` from `backend/`.
+2. Run the dry run on all filings, and compare it with the [chunk counts](#step-3-chunk-only-done). A difference is fine if you can explain it.
+3. Run the notebook. Its last section should say "all pass" for every filing.
+4. Read the split tables and the skipped parts of one filing per company.
+5. Save the chunks again with `--save`, and rerun the evaluation in the [retrieval plan](retrieval.md) once it exists.
+6. Update the numbers in this file.
+
+The advice on new companies, 10-Qs and other models comes from reading the code. None of it has been tried.
+
+| Change | What to do | Watch out for |
+| --- | --- | --- |
+| **The chunking rules** | Edit `chunking.py`, and add a test for the new case | Chunk numbers shift. From Phase 8, a chunk that a saved answer cites cannot be deleted, so settle the rules before then |
+| **A new fiscal year** | Download, convert to Markdown, run `load_documents.py`, parse, then chunk. A chunk needs its filing in `source_documents` | `data/download.py` deletes the existing downloads and picks its years relative to today. Change that first |
+| **A new company** | Add it to `TICKERS` in `data/download.py` and `COMPANIES` in `load_documents.py` | The parser knows five companies' styles: see `PAGE_NUMBER` and `heading_level` in `filing_structure.py`. The fiscal year is not the year of `report_date` for every company |
+| **10-Qs** | Add the quarter to the context line and metadata | The fiscal year is not always the year of `report_date`: Apple's quarter that ends in December belongs to the next fiscal year. Item numbers start again in Part II, so `item` alone is ambiguous. The exhibits are in Part II, but the skip rule only looks in Part IV |
+| **Another embedding model** | Change `EMBEDDING_MODEL` and `EMBEDDING_DIMENSIONS` in `.env`, then check `MODEL_LIMIT` and `SPECIAL_TOKENS`. The tokenizer follows the setting | Embed every chunk again, because vectors from two models cannot be compared. A different number of dimensions also needs a migration |
+| **A new Docling version** | Parse again, then follow the list above | `FilingChunker.segment` replaces a Docling method and expects a table as Markdown lines: header, separator, rows. Checked with docling 2.159.0 and docling-core 2.110.0 |
+| **A new column or metadata field** | Edit `build_row`, and add a migration for a column | A test in `test_load_chunks.py` fails if the table has a column that `build_row` does not fill |
+
+## Known limits
+
+- **Headings with nothing under them.** 136 headings have no text of their own, such as `Item 6. [Reserved]` and NVIDIA's `Risks Related to Our Industry and Markets`. They are in no chunk.
+- **Rows that belong to a row with amounts.** Only rows without amounts count as subheadings. Amazon's `Weighted average interest rate` (page 31, fiscal 2021 and 2022) can therefore start a part without the row it belongs to.
+- **Charts.** Alphabet's stock performance charts are images without a data table, so their figures are in no chunk.
 
 ## Things that can go wrong
 
-- **Text cut off without warning.** `fastembed` shortens anything over 512 tokens, and its `token_count` counts the shortened text, so it never reports more than 512. Count with the Docling tokenizer instead. As a test that both agree, that count plus 2 should equal `token_count` for every chunk.
-- **Tables split by column.** If one row is too wide for a chunk, Docling splits the table into groups of columns, and the later groups lose their row labels. No table needs this today. The lost-text check catches it, because the row is no longer whole.
-- **First run needs the internet.** The tokenizer files for `BAAI/bge-small-en-v1.5` are not downloaded yet. The embedding model is, but in the system's temporary folder, so it may need downloading again (67 MB).
-- **Chunks that are already cited.** From Phase 8, the database refuses to delete a chunk that a saved answer cites, so reloading a filing will fail. Settle the chunking rules before then.
+- **Text cut off without warning.** `fastembed` shortens anything over 512 tokens, and its `token_count` counts the shortened text, so it never reports more than 512. Our counts come from the Docling tokenizer instead. They match `fastembed`'s count for all 6,958 chunks, so nothing is cut off today.
+- **First run needs the internet.** On a new computer, the tokenizer files for `BAAI/bge-small-en-v1.5` are downloaded first. The embedding model is already on this one, but in the system's temporary folder, so it may need downloading again (67 MB).
 
 ## For Phase 6
 
-- A filter on Item 8 misses NVIDIA's financial statements, which are in Item 15.
+The [retrieval plan](retrieval.md) builds on this one.
+
+- Its section filter uses `item` in the metadata. A filter on Item 8 misses NVIDIA's financial statements, which are in Item 15.
+- `embed_question` takes the model as an argument. Load it once, when the app starts, and call `embed_question` in a worker thread.
 - `embed_question` adds nothing to the question, and neither does `fastembed`. The model's authors suggest an optional instruction in front of questions. Test it with the evaluation set. It does not affect the saved chunks.

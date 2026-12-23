@@ -14,6 +14,7 @@ from pathlib import Path
 
 from docling_core.transforms.serializer.markdown import (
     MarkdownDocSerializer,
+    MarkdownParams,
     MarkdownTableSerializer,
 )
 from docling_core.types.doc import DoclingDocument, TableCell, TableData, TableItem
@@ -87,7 +88,9 @@ class FilingTableSerializer(MarkdownTableSerializer):
 def compact_tables(document: DoclingDocument, tree: html.HtmlElement) -> None:
     """Replace every table in the document with its compact version."""
     tables = FilingTableSerializer(tree)
-    writer = MarkdownDocSerializer(doc=document)
+    # Escaping is for writing Markdown files; here it would turn "&" into "&amp;" for good.
+    params = MarkdownParams(escape_html=False, escape_underscores=False)
+    writer = MarkdownDocSerializer(doc=document, params=params)
     nested_items = []
     for item in document.tables:
         markdown = MarkdownTableSerializer().serialize(

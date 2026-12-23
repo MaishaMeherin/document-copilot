@@ -40,11 +40,12 @@ backend/
 │   ├── auth/            # Supabase JWT verification + current user dependency
 │   ├── chat/            # turn orchestration, AI SDK message conversion, streaming
 │   ├── assistant/       # PydanticAI agent, deps, outputs, instructions
-│   ├── retrieval/       # pgvector/full-text queries, RRF fusion, source passage lookup
+│   ├── retrieval/       # embedding model, pgvector/full-text queries, RRF fusion, source passage lookup
 │   ├── grounding/       # citation validation and answer grounding checks
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, typed query helpers
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
+├── notebooks/           # for reading results; chunking.ipynb shows and checks the chunks
 ├── tests/
 └── pyproject.toml
 ```

@@ -28,7 +28,7 @@ Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload autom
 
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
-uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users
+uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users, and rolls back test filings
 uv run ruff check .
 uv run ruff format .
 ```
@@ -40,6 +40,18 @@ uv run ingest/load_documents.py
 ```
 
 Saves the Markdown filings in `data/markdown/` to the `source_documents` table of the live database. Run it again after regenerating the Markdown: filings already there are updated, not duplicated. It never deletes a filing.
+
+## Chunk and embed the filings
+
+```bash
+uv run ingest/load_chunks.py                                          # dry run, all filings
+uv run ingest/load_chunks.py --ticker AAPL --year 2025                # dry run, one filing
+uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 91     # one chunk in full
+```
+
+Splits the parsed filings in `data/parsed/` into chunks. A dry run changes nothing. Add `--save` to any of these to embed the chunks and write them to the `document_chunks` table of the live database. That replaces the filing's old chunks, or with `--chunk` only that one. The filings must be loaded first.
+
+To read the chunks with their tables, open `notebooks/chunking.ipynb` with the `.venv` kernel. The rules and checks are in the [ingestion plan](../docs/plans/ingestion.md).
 
 ## Change the database
 
