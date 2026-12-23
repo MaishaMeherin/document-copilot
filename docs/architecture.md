@@ -225,8 +225,9 @@ Backend rules:
 - Verify `Authorization: Bearer <token>` at the FastAPI boundary.
 - Reject unauthenticated requests before retrieval or LLM work.
 - Derive `user_id` and email from the verified Supabase user.
-- Use user-scoped database operations wherever possible.
-- Use the service-role key only on the backend for privileged writes that cannot be safely performed with the anon key.
+- Reads of a user's own chats can use their token: RLS limits them to their own rows.
+- Every write needs the service role, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Filings and chunks are readable only by the service role.
+- Use the service-role key only on the backend. It bypasses RLS, so check ownership in code before using it on chat data.
 - Always attach persisted chat records to the authenticated `user_id`.
 
 The backend can verify the JWT by calling Supabase Auth's user endpoint or by validating the project's JWT signing keys. For the first implementation, calling Supabase Auth is simpler and avoids local JWT validation mistakes. If request volume grows, local JWT verification can be added behind the same `AuthService` interface.

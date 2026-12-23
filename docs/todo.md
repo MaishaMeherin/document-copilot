@@ -6,12 +6,14 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 2, the first migration (`vector` extension, tables and indexes).** Phases 0 and 1 are complete. In Phase 2, SQLAlchemy and Alembic both connect to Supabase, and all six models are written, but there are no migrations yet.
+**Next: Phase 3, first unticked item.** Phases 0, 1 and 2 are complete. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet.
 
-To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (30 tests should pass). Then read the notes under Phase 2. Day-to-day commands are in the [backend README](../backend/README.md).
+To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (30 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Then read the notes under Phase 3. Day-to-day commands are in the [backend README](../backend/README.md).
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
-- The database has no app tables, only Alembic's empty `alembic_version` (RLS already on, no policies), and `pgvector` is available but not enabled.
+- Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
+- Signed-in users can only read their own rows. All writes, and all reads of filings and chunks, go through the backend's service role.
+- A filing cannot be deleted while a saved answer cites one of its chunks.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
@@ -41,7 +43,7 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 
 ## Phase 2: Database
 
-Table contents are described under Data Model and Schema Management in [architecture.md](architecture.md). Notes before starting:
+Table contents are described under Data Model and Schema Management in [architecture.md](architecture.md). Notes for later migrations:
 
 - `DATABASE_URL` points at the live Supabase project; there is no local database. Show each migration to the user before running `alembic upgrade head`.
 - In `alembic/env.py`, build the engine directly from `app.config.settings`. Passing the URL through `config.set_main_option` breaks if the password contains `%`, which URL-encoded passwords do.
@@ -52,14 +54,20 @@ Table contents are described under Data Model and Schema Management in [architec
 - [x] Connect through SQLAlchemy. `.env` has a plain `postgresql://` URL, so convert it to `postgresql+psycopg://` in `app/config.py` to select the installed driver
 - [x] Models: `source_documents`, `document_chunks`
 - [x] Models: `users`, `chat_threads`, `chat_messages`, `message_citations`
-- [ ] Migration: `vector` extension, `vector(384)` column, generated `tsvector` column, HNSW and GIN indexes
-- [ ] Migration: enable RLS on **every** table, with policies so users only reach their own chats
+- [x] Migration: `vector` extension, `vector(384)` column, generated `tsvector` column, HNSW and GIN indexes
+- [x] Migration: enable RLS on **every** table, with policies so users only reach their own chats
 
 **Done when:** `alembic upgrade head` works on the empty database, and the anon key alone cannot read any table.
 
 ## Phase 3: Ingestion
 
-Start with one Apple filing. Run all 25 only when that one looks right.
+Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_0000320193-25-000079.htm`. Run all 25 only when that one looks right. Notes before starting:
+
+- `data/downloads/manifest.json` lists every filing with its ticker, form, dates, accession number, source URL and local path. It has no company name, which `source_documents.company` requires, so supply one for each ticker.
+- The manifest has no fiscal year either. For these five companies it is the year of `report_date`.
+- The target tables are described in `backend/app/database/models/source_document.py` and `document_chunk.py`. `search_vector` fills itself in; never write to it.
+- `document_chunks.page` allows null for pages with no printed number, but citations depend on it, so keep nulls rare.
+- First step: look at how the filing marks tables, page breaks and headings, then compare HTML parsers on it and recommend one to the user.
 
 - [ ] Choose an HTML parser and justify it in the commit message
 - [ ] Convert filing HTML to Markdown, keeping tables readable (most financial answers live in them)

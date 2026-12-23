@@ -29,13 +29,15 @@ uv add --dev pytest ruff ipykernel
 
 Alembic owns database schema changes for this project. SQLAlchemy models describe the app tables, and Alembic migrations apply those changes to Supabase Postgres.
 
-Initialize Alembic once from `backend/`:
+**Alembic is already set up in this repo.** Day-to-day steps are in the [backend README](../../backend/README.md#change-the-database).
+
+It was initialised once from `backend/` with:
 
 ```bash
 uv run alembic init alembic
 ```
 
-Configure `alembic/env.py` to import the app's SQLAlchemy metadata and read the direct database URL from `app.config.settings`. Use the direct/session Supabase database connection, not the transaction pooler URL, for migrations.
+`alembic/env.py` imports the app's SQLAlchemy metadata and reads the database URL from `app.config.settings`. Use the direct/session Supabase database connection, not the transaction pooler URL, for migrations.
 
 Create a migration after changing SQLAlchemy models:
 
@@ -50,6 +52,7 @@ Always review the generated migration. Add explicit operations for Supabase/Post
 - generated `tsvector` columns
 - HNSW and GIN indexes
 - RLS enablement and policies
+- `REVOKE ALL ... FROM anon, authenticated` on every new table, because Supabase grants those roles everything by default
 
 Apply migrations:
 

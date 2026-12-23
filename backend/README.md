@@ -26,9 +26,23 @@ Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload autom
 
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
+uv run pytest -m integration         # live tests against Supabase
 uv run ruff check .
 uv run ruff format .
 ```
+
+## Change the database
+
+`DATABASE_URL` points at the live Supabase project, so `upgrade head` changes the real database.
+
+1. Edit or add a model in `app/database/models/`. Import a new model in its `__init__.py`, or Alembic won't see it.
+2. Generate a migration: `uv run alembic revision --autogenerate -m "<change>"`
+3. Review the file in `alembic/versions/`. For a new table, also enable RLS and revoke the default grants, as in `0002_restrict_access.py`.
+4. Preview the SQL without running it: `uv run alembic upgrade head --sql`
+5. Apply it: `uv run alembic upgrade head`
+6. Run the live tests, which check that the anon key can't read any table.
+
+`uv run alembic current` shows the applied version, and `uv run alembic check` shows whether the models and database differ.
 
 ## Manage dependencies
 

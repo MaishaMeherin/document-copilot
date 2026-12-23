@@ -50,7 +50,9 @@ You also need accounts/keys for external services once the app is wired up. Star
 
 ## Running locally
 
-To be added during the build. Setup guides:
+The backend runs today; see the [backend README](backend/README.md). The frontend is not built yet. Progress is tracked in [docs/todo.md](docs/todo.md).
+
+Setup guides:
 
 - [Supabase](docs/guides/supabase-setup.md) — account, hosted project (dashboard or CLI)
 - [Backend](docs/guides/backend-setup.md)
