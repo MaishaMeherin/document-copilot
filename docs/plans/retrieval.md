@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **None of this code exists yet,** except `app/retrieval/embeddings.py` from Phase 5. Start at [step 1](#step-1-the-two-searches).
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Step 1 is built.** Continue at [step 2](#step-2-fusion-and-neighbours).
 
 ## Goal
 
@@ -109,7 +109,7 @@ Do not start a step until the check before it passes.
 
 Phases 6 and 7 in the [checklist](../todo.md) match this plan. Steps 1 to 4 are Phase 6, and steps 5 and 6 are the first part of Phase 7.
 
-### Step 1: The two searches
+### Step 1: The two searches (done)
 
 Write the engine, `SourcePassage`, `SearchFilters` and both queries. Each query returns up to 50 ranked chunk IDs.
 
@@ -119,6 +119,8 @@ Write the engine, `SourcePassage`, `SearchFilters` and both queries. Each query 
 **Check:** "Why did iPhone net sales increase in 2025?", filtered to Apple 2025, finds page 23 with both searches.
 
 ### Step 2: Fusion and neighbours
+
+`queries.py` already has `search_by_meaning`, `search_by_keywords` and `load_passages`. Each takes an open connection. A connection runs one query at a time, so running both searches at once needs two. Opening one takes almost 3 seconds and a search 0.2 to 0.5, so keep one engine for as long as the program runs.
 
 - `reciprocal_rank_fusion`. Unit tests: a chunk in both lists beats one that is first in a single list, empty lists work, and ties are stable.
 - `DocumentRetriever.search`: embed the question in a worker thread, run both searches, fuse them, and load the top 10 passages.

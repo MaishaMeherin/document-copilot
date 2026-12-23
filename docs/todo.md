@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: [Phase 6, step 1](#step-1-the-two-searches), the two searches (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions, and no search code exists yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+**Next: [Phase 6, step 2](#step-2-fusion-and-neighbours), fusion and neighbours (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Step 1, the two searches, is done and lives in `backend/app/retrieval/queries.py`; nothing in the app calls it yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
 - **Phases 0 to 5 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
 - **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
@@ -16,7 +16,7 @@ Finish each phase's **Done when** check before starting the next.
 To resume, check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 130 tests should pass
+2. `uv run pytest -m "not integration"`: 139 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -237,12 +237,15 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 
 ### Step 1: The two searches
 
-- [ ] Add `sqlalchemy[asyncio]` and the async engine (approved by the user on 2026-12-23; the commit message must justify the dependency)
-- [ ] `SourcePassage` and `SearchFilters`: company, fiscal year and section
-- [ ] Semantic search (pgvector) and full-text search, both with the filters and up to 50 results
-- [ ] Unit tests on the generated SQL, and live read-only tests
+- [x] Add `sqlalchemy[asyncio]` and the async engine (approved by the user on 2026-12-23; the commit message must justify the dependency)
+  - It adds one package, `greenlet`.
+- [x] `SourcePassage` and `SearchFilters`: company, fiscal year and section
+  - The section filter offers business, risk factors, management discussion and financial statements.
+- [x] Semantic search (pgvector) and full-text search, both with the filters and up to 50 results
+- [x] Unit tests on the generated SQL, and live read-only tests
+  - Each of 23 deliberate mistakes in the queries and filters made at least one unit test fail.
 
-**Check:** "Why did iPhone net sales increase in 2025?", filtered to Apple 2025, finds page 23 with both searches.
+**Check:** "Why did iPhone net sales increase in 2025?", filtered to Apple 2025, finds page 23 with both searches. Passed on 2026-12-23: both put the paragraph that answers it first.
 
 ### Step 2: Fusion and neighbours
 
