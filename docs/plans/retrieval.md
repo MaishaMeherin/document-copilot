@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **None of this code exists yet.**
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **None of this code exists yet,** except `app/retrieval/embeddings.py` from Phase 5. Start at [step 1](#step-1-the-two-searches).
 
 ## Goal
 
@@ -16,7 +16,7 @@ flowchart LR
     P --> A["Pydantic AI agent<br/>cited answer"]
 ```
 
-**Start when Phase 5 is finished and committed.** The [ingestion plan](ingestion.md) fills `document_chunks`, which has one row so far. It also created `app/retrieval/embeddings.py`, which step 1 needs: load the model once with `load_model`, and pass it to `embed_question`.
+Phase 5 is finished: `document_chunks` holds 6,958 chunks from all 25 filings, and the [ingestion plan](ingestion.md) describes [what each row contains](ingestion.md#what-each-row-contains). It also created `app/retrieval/embeddings.py`, which step 1 needs: load the model once with `load_model`, and pass it to `embed_question`.
 
 ## Decisions
 
@@ -49,7 +49,7 @@ That tutorial does not use Pydantic AI. The agent follows its sibling, [agentic-
 
 ## Where Postgres differs from BM25
 
-Checked on 2026-12-23 against the live database (read-only) and the parsed Apple 2025 filing.
+Checked on 2026-12-23 with read-only queries, and again once all 6,958 chunks were in the database.
 
 1. **Match any word, not every word.** Postgres's usual question parsers require every word. Four of five test questions then matched nothing, including "What were Apple's total net sales in fiscal 2025?". Join the words with OR instead, and let ranking sort the matches:
 
@@ -58,7 +58,24 @@ Checked on 2026-12-23 against the live database (read-only) and the parsed Apple
    ```
 
 2. **Ranking is weaker than BM25.** Postgres does not give rare words more weight. Start with `ts_rank(search_vector, query, 1)`, which adjusts for passage length. Of three options tried, only this one put the right passage first for "Why did iPhone net sales increase in 2025?". The evaluation decides whether it stays.
-3. **Filters can empty a vector search.** By default pgvector takes about 40 nearest chunks and only then applies filters, so a search of one filing could return almost nothing. Set `hnsw.iterative_scan = 'strict_order'` and `hnsw.ef_search = 100` in each search transaction. The installed version, 0.8.2, supports both.
+3. **A vector search can return too few chunks.** When Postgres uses the vector index, pgvector takes about 40 nearest chunks and only then applies filters. Set `hnsw.iterative_scan = 'strict_order'` and `hnsw.ef_search = 100` in each search transaction. The installed version, 0.8.2, supports both.
+
+   | Filter | Default settings | With both settings |
+   | --- | --- | --- |
+   | None | 40 | 50 |
+   | Two companies | 35 to 40 | 50 |
+   | One company, one year, one filing or one Item | 50 | 50 |
+
+   In the last row Postgres skips the index and compares every matching chunk, so nothing goes missing. It makes that choice itself, so always set both.
+
+**First results on the full data.** Two questions with a known page, before any fusion or tuning. The numbers are the position of the first chunk from the right page:
+
+| Question | Semantic, Apple 2025 | Keyword, Apple 2025 | Semantic, no filter | Keyword, no filter |
+| --- | --- | --- | --- | --- |
+| Why did iPhone net sales increase in 2025? (page 23) | 1 | 1 | 1 | 1 |
+| How much did Apple spend on R&D in fiscal 2025? (page 24) | 1 | 1 | 2 | 1 |
+
+A search took 0.2 to 0.5 seconds, and once 2.3. A question made only of common words, such as "what is it about", gives an empty keyword query, so that search must return nothing instead of failing.
 
 ## Files
 
@@ -88,9 +105,9 @@ Tests go in `tests/retrieval/`, `tests/evals/` and `tests/assistant/`. No migrat
 
 Do not start a step until the check before it passes.
 
-### Step 0: Update the checklist
+### Step 0: Update the checklist (done)
 
-Once Phase 5 is committed, update Phases 6 and 7 in the [checklist](../todo.md) to match this plan, and link to it.
+Phases 6 and 7 in the [checklist](../todo.md) match this plan. Steps 1 to 4 are Phase 6, and steps 5 and 6 are the first part of Phase 7.
 
 ### Step 1: The two searches
 
@@ -120,7 +137,7 @@ Write the engine, `SourcePassage`, `SearchFilters` and both queries. Each query 
 
 ### Step 4: Measure and tune
 
-The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. `--rerank` adds hybrid search with the reranker. It also lists each miss. Unit tests cover the scoring.
+The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. `--rerank` adds hybrid search with the reranker. It also lists each miss. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
 
 Score with the company and year filters that the agent would use, which is what the target applies to. Also score without filters, for comparison.
 

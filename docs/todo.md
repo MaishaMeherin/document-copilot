@@ -6,20 +6,21 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**In progress: Phase 5, Ingestion (video 1:34:49). Next: [step 5](#step-5-embed-and-save-one-filing), saving Apple 2025 in full.** Read the [ingestion plan](plans/ingestion.md) first: it explains how the code works, and [what to do when upgrading it](plans/ingestion.md#when-you-upgrade).
+**Next: [Phase 6, step 1](#step-1-the-two-searches), the two searches (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions, and no search code exists yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
-- **Phases 0 to 4 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
-- **Phase 5, steps 1 to 4 are done.** `backend/ingest/load_chunks.py` splits the 25 filings into 6,958 chunks, and with `--save` embeds and saves them.
-- **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and one row in `document_chunks`: Apple 2025 chunk 91. The test user has three test conversations.
+- **Phases 0 to 5 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
+- **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
 - **Sign-in:** public sign-up is off, and one confirmed user exists for testing.
 - **The frontend** type check, lint and build pass. Lint gives three harmless warnings about shadcn's own files.
 
 To resume, check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 125 tests should pass
+2. `uv run pytest -m "not integration"`: 130 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
+
+That does not look at the saved chunks. If you doubt them, run `notebooks/saved_chunks.ipynb` (about two minutes, read-only): every filing in section 5 should say "all pass".
 
 Day-to-day commands are in the [backend README](../backend/README.md). Good to know:
 
@@ -181,19 +182,25 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
 
 ### Step 5: Embed and save one filing
 
-- [ ] Embed and insert in batches, and print progress
-  - Already works: `--save` for a whole filing, embedding 32 chunks at a time. Still to do: progress messages while a filing is embedded, and a decision on whether one insert for the whole filing is good enough. A whole filing has never been saved.
-- [ ] Run Apple 2025 in full (210 chunks), and note how long it takes. This replaces the chunk 91 row from step 4
+- [x] Embed in batches, and print progress
+  - `--save` prints a line after every 32 chunks, then how long embedding and saving took.
+  - The filing's rows still go in together, in one transaction. A single multi-row statement was no faster in a test, so the insert stays as it was.
+- [x] Run Apple 2025 in full (210 chunks), and note how long it takes
+  - Embedding took 5.8 seconds and saving 8.4. It replaced the chunk 91 row from step 4.
+- [x] Notebook that checks a saved filing: `backend/notebooks/saved_chunks.ipynb`
 
-**Check:** the number of rows matches the dry run, and 5 random chunks match the filing's text and page.
+**Check:** the number of rows matches the dry run, and 5 random chunks match the filing's text and page. Passed on 2026-12-23, for all 210 chunks and not only 5: every line and table row is on its page in the original HTML.
 
 ### Step 6: Embed and save all 25 filings
 
-- [ ] Estimate the total time from step 5, then run all 25
-- [ ] Compare the row count for each filing with the dry run
+- [x] Fix the parser first: one amount in Microsoft 2024's goodwill table (page 78) was written twice
+  - Parsing all 25 again changed only that row. The Markdown had the same mistake, so `source_documents` was updated too. New tests are in `backend/tests/data/test_filing_tables.py`.
+- [x] Run all 25
+  - It took 4.5 minutes, with three companies at a time in separate processes.
+- [x] Compare the row count for each filing with the dry run: all 25 match, 6,958 rows in total
 - [x] Add the commands to the backend README
 
-**Done when:** 10 random chunks, including 3 tables, match the original filing's text and page number.
+**Done when:** 10 random chunks, including 3 tables, match the original filing's text and page number. Passed on 2026-12-23, for all 6,958 chunks: every line and table row is on its page in the original HTML.
 
 ### Notes for this phase
 
@@ -226,23 +233,58 @@ How the chunkers, skip rules and database rows work is in the [ingestion plan](p
 
 *Video: 1:59:52*
 
-- [ ] Semantic search (pgvector) with ticker, fiscal year and section filters
-- [ ] Full-text search with the same filters
-- [ ] Reciprocal Rank Fusion in Python, with unit tests
-- [ ] Fetch neighbouring chunks
-- [ ] Write an evaluation set: the brief's 10 questions plus about 15 simple lookups, each with its expected filing and page
-- [ ] Script that reports how often the expected page appears in the results
+Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files and details for each step. The step numbers match. Do the steps in order, and do not start one until the check before it passes.
 
-**Done when:** at least 90% of the simple lookups have the right page in the top 10. Fix chunking or search here, not later in the prompt.
+### Step 1: The two searches
+
+- [ ] Add `sqlalchemy[asyncio]` and the async engine (approved by the user on 2026-12-23; the commit message must justify the dependency)
+- [ ] `SourcePassage` and `SearchFilters`: company, fiscal year and section
+- [ ] Semantic search (pgvector) and full-text search, both with the filters and up to 50 results
+- [ ] Unit tests on the generated SQL, and live read-only tests
+
+**Check:** "Why did iPhone net sales increase in 2025?", filtered to Apple 2025, finds page 23 with both searches.
+
+### Step 2: Fusion and neighbours
+
+- [ ] Reciprocal Rank Fusion in Python, with unit tests
+- [ ] `DocumentRetriever.search`: both searches, fused, returning the top 10 passages
+- [ ] `DocumentRetriever.read_surrounding`: the chunks just before and after, in the same filing
+
+**Check:** the same question returns complete passages with company, year, page and URL.
+
+### Step 3: Evaluation set
+
+- [ ] 15 simple lookups, 3 per company, across all five years, each with its expected filing and pages
+- [ ] The brief's 10 questions, each with the filings and pages a full answer needs
+
+**Check:** the user has reviewed the questions and pages, before any tuning.
+
+### Step 4: Measure and tune
+
+- [ ] Script that reports Hit@10 and NDCG@10 for keyword, semantic and hybrid search, and lists the misses
+- [ ] Measure the local reranker, and decide whether the app should use it
+- [ ] Notebook for reading the scores and misses
+
+**Done when:** hybrid search has the right page in the top 10 for at least 14 of the 15 lookups. Fix chunking or search here, not later in the prompt.
 
 ## Phase 7: Grounded answers
 
 *Video: 1:59:52*
 
-- [ ] Typed outputs: `GroundedAnswer`, `Citation`, `SourcePassage`
-- [ ] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice
-- [ ] PydanticAI agent with `search_filings`, `read_chunk` and `read_surrounding_chunks`
-- [ ] Keep each run within Groq's tokens-per-minute limit, and show a clear error when it is hit
+### Basic agent (steps 5 and 6 of the [retrieval plan](plans/retrieval.md))
+
+- [ ] Typed outputs: `GroundedAnswer` and `Citation`, citing passages by short IDs such as `P3`
+- [ ] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice, and explain fiscal years
+- [ ] PydanticAI agent with `search_filings` and `read_surrounding_chunks`
+- [ ] Cap each run at 3 tool calls and 4 model requests, and show a clear error when Groq's limit is hit
+- [ ] `evals/ask.py`, to ask one question from the command line
+- [ ] Update the backend README and [architecture.md](architecture.md), which still describes three tools
+
+**Check:** of three live questions, a lookup and a "why" question cite the right page, and one that the filings cannot answer says so.
+
+### Grounding
+
+- [ ] **Decision for the user first:** the brief's multi-company questions need more than one search, which Groq's 8,000 tokens a minute barely allow. Either raise the Groq limit or build in waiting
 - [ ] Allow several searches per question, with a cap (the brief's questions span companies and years)
 - [ ] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure
 - [ ] Check that quoted text and figures appear in the cited passage (a valid citation can still sit beside a wrong number)

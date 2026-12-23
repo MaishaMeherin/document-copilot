@@ -6,8 +6,9 @@ The plan for Phase 5 of the [checklist](../todo.md), and a guide to the code tha
 | --- | --- |
 | 2. Find pages and sections in the filings | Built and tested |
 | 3. Split the filings into chunks | Built and tested. The user approved the Apple 2025 chunks |
-| 4. Embed and save one chunk | Built and tested. `document_chunks` holds one row, Apple 2025 chunk 91 |
-| 5 and 6. Save one filing, then all 25 | **Not run yet** |
+| 4. Embed and save one chunk | Built and tested |
+| 5. Save one filing | Done, with Apple 2025 |
+| 6. Save all 25 | Done. `document_chunks` holds all 6,958 chunks |
 
 **Changing something later?** Start with [When you upgrade](#when-you-upgrade).
 
@@ -51,6 +52,7 @@ flowchart LR
 | Separator lines, and lines with only the units, are skipped | They carry no information, or repeat the table below |
 | Microsoft page headers that name several Items, such as `Item 9, 9A`, count as page furniture | They ended up in the text (parser) |
 | `&` in tables is no longer written as `&amp;` | It would have been embedded and shown in citations (parser) |
+| An amount is never treated as a heading over two columns | Microsoft 2024's goodwill table (page 78) had `(28)` twice. The filing puts the `)` in the column that other rows use for the footnote `(a)` (parser) |
 
 ## Files
 
@@ -62,9 +64,10 @@ flowchart LR
 | [backend/ingest/chunking.py](../../backend/ingest/chunking.py) | `chunk_filing` turns one parsed filing into chunks. No network or database access | Built |
 | [backend/ingest/load_chunks.py](../../backend/ingest/load_chunks.py) | Command: the dry run, and with `--save` the embedding and saving | Built |
 | [backend/notebooks/chunking.ipynb](../../backend/notebooks/chunking.ipynb) | Shows a filing's chunks with real tables, what was skipped, and the checks for all 25 | Built |
+| [backend/notebooks/saved_chunks.ipynb](../../backend/notebooks/saved_chunks.ipynb) | Compares the saved rows of all 25 filings with a dry run and with the original HTML, and one filing in more detail. Reads the live database, but cannot change it | Built |
 | [backend/app/retrieval/embeddings.py](../../backend/app/retrieval/embeddings.py) | `load_model`, `embed_passages`, `embed_question`. In `app/` because Phase 6 embeds questions with it | Built |
 
-Tests are in `backend/tests/`: `data/test_filing_structure.py` for the parser, `ingest/test_chunking.py` and `ingest/test_load_chunks.py` for the chunks, and `retrieval/test_embeddings.py`. `ingest/test_save_chunks_live.py` saves to the live database and rolls everything back. The parser tests import the scripts in `data/` through `pythonpath` in pytest's settings.
+Tests are in `backend/tests/`: `data/test_filing_structure.py` and `data/test_filing_tables.py` for the parser, `ingest/test_chunking.py` and `ingest/test_load_chunks.py` for the chunks, and `retrieval/test_embeddings.py`. `ingest/test_save_chunks_live.py` saves to the live database and rolls everything back. The parser tests import the scripts in `data/` through `pythonpath` in pytest's settings.
 
 No new dependency was needed. Docling is a dev dependency, which is enough because ingestion only runs locally.
 
@@ -180,7 +183,7 @@ uv run ingest/load_chunks.py --save                                        # emb
 - Saving a filing deletes its old chunks and inserts the new ones in one transaction, so a rerun cannot leave duplicates and a failure changes nothing.
 - Saving a single chunk replaces only that chunk, so it cannot wipe a filing that is already loaded.
 - The filing must already be in `source_documents`, or the command stops with an error.
-- Embedding happens before the transaction opens, in batches of 32 to limit memory use.
+- Embedding happens before the transaction opens, in batches of 32 to limit memory use. A progress line follows each batch, and the last line says how long embedding and saving took.
 - With several filings, each one has its own transaction. After a failure, the filings before it are saved, and it is safe to run the command again.
 
 ## Build order
@@ -227,19 +230,29 @@ This used Apple 2025 chunk 91, the iPhone paragraph on page 23.
 
 **Result on 2026-12-23:** passed. The similarity is 0.85 for that question, and 0.51 and 0.47 for two unrelated ones. The text was also found in the original HTML, on page 23.
 
-### Step 5: One filing
+### Step 5: One filing (done)
 
-Save Apple 2025 and note the time taken. This is the first save of a whole filing, and it replaces the chunk 91 row.
-
-`--save` already does this, embedding 32 chunks at a time and inserting them in one statement. It prints nothing until the filing is saved, so first add progress messages to `embed_passages` or `build_embedded_rows`. Split the insert too, inside the same transaction, if one statement turns out to be too large or slow.
+This saved Apple 2025, the first whole filing, and replaced the chunk 91 row.
 
 **Check:** the table has 210 rows for Apple 2025, as in the dry run, and 5 random chunks match the text and page in the original HTML in `data/downloads/`.
 
-### Step 6: All 25
+**Result on 2026-12-23:** passed, for all 210 rows. `saved_chunks.ipynb` finds the pages in the HTML without using the parser's code, and every line and table row is on its page. The rows equal the dry run, and embedding the chunks again gives the same embeddings.
 
-Estimate the time from step 5, tell the user, then run it.
+Embedding took 5.8 seconds and saving 8.4. SQLAlchemy sends the rows with `executemany`, one set of values per chunk. In a test with 210 rows that took 2 to 15 seconds, and one multi-row statement took 3 to 4. The difference is mostly the connection, so the insert was left alone.
+
+### Step 6: All 25 (done)
 
 **Check:** row counts match the dry run for every filing, and 10 random chunks, including 3 tables, match the original filing's text and page.
+
+**Result on 2026-12-23:** passed, for all 6,958 rows. They equal the dry run, and every line and table row is on its page in the original HTML. 100 chunks, four per filing, were embedded again and matched.
+
+It took 4.5 minutes, with three companies at a time, each in its own process:
+
+```bash
+printf '%s\n' GOOGL MSFT NVDA AMZN AAPL | xargs -P 3 -I{} uv run ingest/load_chunks.py --ticker {} --save
+```
+
+Before this run, the parser was fixed so that it no longer writes an amount twice. Of all 25 filings, only one row of Microsoft 2024 changed, both here and in the Markdown.
 
 ## When you upgrade
 
@@ -249,7 +262,7 @@ After any change below:
 2. Run the dry run on all filings, and compare it with the [chunk counts](#step-3-chunk-only-done). A difference is fine if you can explain it.
 3. Run the notebook. Its last section should say "all pass" for every filing.
 4. Read the split tables and the skipped parts of one filing per company.
-5. Save the chunks again with `--save`, and rerun the evaluation in the [retrieval plan](retrieval.md) once it exists.
+5. Save the chunks again with `--save`, check them with `saved_chunks.ipynb`, and rerun the evaluation in the [retrieval plan](retrieval.md) once it exists.
 6. Update the numbers in this file.
 
 The advice on new companies, 10-Qs and other models comes from reading the code. None of it has been tried.
@@ -268,10 +281,12 @@ The advice on new companies, 10-Qs and other models comes from reading the code.
 
 - **Headings with nothing under them.** 136 headings have no text of their own, such as `Item 6. [Reserved]` and NVIDIA's `Risks Related to Our Industry and Markets`. They are in no chunk.
 - **Rows that belong to a row with amounts.** Only rows without amounts count as subheadings. Amazon's `Weighted average interest rate` (page 31, fiscal 2021 and 2022) can therefore start a part without the row it belongs to.
+- **Chunks that contain only `(a)`.** Microsoft's Item 15 starts with this list marker, in fiscal 2023 to 2025. These three rows have an empty `search_vector`, so keyword search never returns them.
 - **Charts.** Alphabet's stock performance charts are images without a data table, so their figures are in no chunk.
 
 ## Things that can go wrong
 
+- **Embeddings that differ slightly.** `fastembed` uses a compressed version of the model, whose numbers depend a little on the other texts in the batch. The same chunk can differ by up to 0.0004 per number, with a cosine similarity that still rounds to 1. Compare embeddings by similarity, not for equality.
 - **Text cut off without warning.** `fastembed` shortens anything over 512 tokens, and its `token_count` counts the shortened text, so it never reports more than 512. Our counts come from the Docling tokenizer instead. They match `fastembed`'s count for all 6,958 chunks, so nothing is cut off today.
 - **First run needs the internet.** On a new computer, the tokenizer files for `BAAI/bge-small-en-v1.5` are downloaded first. The embedding model is already on this one, but in the system's temporary folder, so it may need downloading again (67 MB).
 

@@ -24,6 +24,8 @@ from lxml import html
 
 PREFIX = re.compile(r"[$(]+")
 SUFFIX = re.compile(r"[)%]+")
+# A number with at least one symbol, because a bare "2023" can be a heading.
+AMOUNT = re.compile(r"[$(]+[\d,.]+[)%]*|[\d,.]+[)%]+")
 
 LENGTH = re.compile(r"(-?[\d.]+)(pt|%)?")
 # Microsoft indents by a percentage of the table width, which is about 540pt.
@@ -206,6 +208,9 @@ def is_group_heading(
     """
     covers_all_values = covered[0] <= 1 and covered[-1] == column_count - 1
     if len(covered) < 2 or covers_all_values or cell.start == 0:
+        return False
+    # An amount covers two columns when its ")" or "%" is in the column for footnotes.
+    if AMOUNT.fullmatch(cell.text):
         return False
 
     def is_split_by(row: list[Cell]) -> bool:

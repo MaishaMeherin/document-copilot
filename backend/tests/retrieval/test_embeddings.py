@@ -16,10 +16,18 @@ class StandInModel:
 
 
 def test_embeds_each_passage_in_order() -> None:
-    vectors = embed_passages(StandInModel(), ["four", "seventy"])
+    vectors = list(embed_passages(StandInModel(), ["four", "seventy"]))
     assert vectors == [[4.0, 0.0], [7.0, 0.0]]
     # The database driver takes plain floats, not NumPy's.
     assert type(vectors[0][0]) is float
+
+
+def test_yields_passages_before_all_are_embedded() -> None:
+    def texts() -> Iterable[str]:
+        yield "four"
+        raise AssertionError("asked for the next text too early")
+
+    assert next(embed_passages(StandInModel(), texts())) == [4.0, 0.0]
 
 
 def test_embeds_a_question_as_one_vector() -> None:

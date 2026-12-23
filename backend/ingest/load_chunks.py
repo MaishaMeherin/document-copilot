@@ -14,6 +14,7 @@ import json
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
@@ -25,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database.models import DocumentChunk, SourceDocument
-from app.retrieval.embeddings import embed_passages, load_model
+from app.retrieval.embeddings import BATCH_SIZE, embed_passages, load_model
 from ingest.chunking import SPECIAL_TOKENS, Chunk, ChunkedFiling, chunk_filing
 from ingest.load_documents import COMPANIES
 
@@ -69,11 +70,18 @@ def main() -> None:
             parser.error(f"--chunk must be from 0 to {len(chunks) - 1}")
 
         if args.save:
+            started = perf_counter()
             rows = build_embedded_rows(filing, chunks, model)
+            embedded = perf_counter()
             # One transaction, so a failure leaves the filing's old chunks in place.
             with Session(engine) as session, session.begin():
                 save_chunks(session, filing["accession_number"], rows, args.chunk)
-            print(f"Saved {len(rows)} chunk(s) of {filing['ticker']} {get_fiscal_year(filing)}")
+            print(
+                f"Saved {len(rows)} chunk(s) of {filing['ticker']} {get_fiscal_year(filing)}: "
+                f"embedding took {embedded - started:.1f} s, "
+                f"saving {perf_counter() - embedded:.1f} s",
+                flush=True,
+            )
         elif args.chunk is None and len(filings) == 1:
             print_details(filing, result.chunks)
         total += len(chunks)
@@ -135,10 +143,12 @@ def build_embedded_rows(
     filing: dict[str, str], chunks: dict[int, Chunk], model: TextEmbedding
 ) -> list[dict[str, Any]]:
     embeddings = embed_passages(model, [chunk.embedded_text for chunk in chunks.values()])
-    return [
-        build_row(filing, index, chunk) | {"embedding": embedding}
-        for (index, chunk), embedding in zip(chunks.items(), embeddings, strict=True)
-    ]
+    rows = []
+    for (index, chunk), embedding in zip(chunks.items(), embeddings, strict=True):
+        rows.append(build_row(filing, index, chunk) | {"embedding": embedding})
+        if len(rows) % BATCH_SIZE == 0 or len(rows) == len(chunks):
+            print(f"  embedded {len(rows)} of {len(chunks)}", flush=True)
+    return rows
 
 
 def save_chunks(

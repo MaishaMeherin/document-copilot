@@ -45,7 +45,7 @@ backend/
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, typed query helpers
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
-├── notebooks/           # for reading results; chunking.ipynb shows and checks the chunks
+├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows
 ├── tests/
 └── pyproject.toml
 ```

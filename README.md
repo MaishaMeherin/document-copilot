@@ -50,7 +50,7 @@ You also need accounts/keys for external services once the app is wired up. Star
 
 ## Running locally
 
-Run the backend and frontend in separate terminals; see the [backend README](backend/README.md) and [frontend README](frontend/README.md). You can sign in and chat, but every reply is placeholder text until retrieval is built. Progress is tracked in [docs/todo.md](docs/todo.md).
+Run the backend and frontend in separate terminals; see the [backend README](backend/README.md) and [frontend README](frontend/README.md). You can sign in and chat, but every reply is placeholder text until the assistant is connected to the chat (Phase 8). Progress is tracked in [docs/todo.md](docs/todo.md).
 
 Setup guides:
 

@@ -3,6 +3,8 @@
 Embedding is CPU-bound and synchronous: in a request, run it in a worker thread.
 """
 
+from collections.abc import Iterator
+
 from fastembed import TextEmbedding
 
 from app.config import settings
@@ -16,9 +18,13 @@ def load_model() -> TextEmbedding:
     return TextEmbedding(settings.embedding_model)
 
 
-def embed_passages(model: TextEmbedding, texts: list[str]) -> list[list[float]]:
-    """Embed each text, in order. The model silently cuts off texts over its token limit."""
-    return [vector.tolist() for vector in model.passage_embed(texts, batch_size=BATCH_SIZE)]
+def embed_passages(model: TextEmbedding, texts: list[str]) -> Iterator[list[float]]:
+    """Embed each text, in order, yielding a batch at a time so that callers can show progress.
+
+    The model silently cuts off texts over its token limit.
+    """
+    for vector in model.passage_embed(texts, batch_size=BATCH_SIZE):
+        yield vector.tolist()
 
 
 def embed_question(model: TextEmbedding, question: str) -> list[float]:

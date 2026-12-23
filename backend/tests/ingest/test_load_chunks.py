@@ -72,6 +72,19 @@ def test_embeds_the_context_and_headings_with_each_chunk(monkeypatch: pytest.Mon
     ]
 
 
+def test_prints_progress_after_each_batch_and_at_the_end(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(load_chunks, "embed_passages", lambda _, texts: [[t] for t in texts])
+    monkeypatch.setattr(load_chunks, "BATCH_SIZE", 2)
+    build_embedded_rows(FILING, dict.fromkeys(range(5), CHUNK), model=None)
+    assert capsys.readouterr().out.splitlines() == [
+        "  embedded 2 of 5",
+        "  embedded 4 of 5",
+        "  embedded 5 of 5",
+    ]
+
+
 def test_selects_filings_by_ticker_and_year() -> None:
     older = FILING | {"report_date": "2024-01-28"}
     apple = FILING | {"ticker": "AAPL", "report_date": "2025-09-27"}

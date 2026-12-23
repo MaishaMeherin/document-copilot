@@ -51,7 +51,13 @@ uv run ingest/load_chunks.py --ticker AAPL --year 2025 --chunk 91     # one chun
 
 Splits the parsed filings in `data/parsed/` into chunks. A dry run changes nothing. Add `--save` to any of these to embed the chunks and write them to the `document_chunks` table of the live database. That replaces the filing's old chunks, or with `--chunk` only that one. The filings must be loaded first.
 
-To read the chunks with their tables, open `notebooks/chunking.ipynb` with the `.venv` kernel. The rules and checks are in the [ingestion plan](../docs/plans/ingestion.md).
+To read the chunks with their tables, open `notebooks/chunking.ipynb` with the `.venv` kernel. To check a filing after saving it, use `notebooks/saved_chunks.ipynb`, which compares the live rows with the original HTML. It takes about two minutes and changes nothing in the database. To run it without an editor:
+
+```bash
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/saved_chunks.ipynb
+```
+
+The rules and checks are in the [ingestion plan](../docs/plans/ingestion.md).
 
 ## Change the database
 
