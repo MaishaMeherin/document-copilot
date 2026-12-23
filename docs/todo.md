@@ -6,11 +6,14 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 1, first unticked item.** Phase 0 is complete. No application code exists yet.
+**Next: Phase 2, first unticked item.** Phases 0 and 1 are complete. The backend has settings, logging, CORS and `/health`, but no database code yet.
+
+To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (22 tests should pass). Then read the notes under Phase 2. Day-to-day commands are in the [backend README](../backend/README.md).
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - The database is empty, and `pgvector` is available but not enabled.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
+- Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
 - Do not rerun `data/download.py` after 2026: its years are relative to today, and it deletes the existing downloads first.
 
@@ -28,15 +31,22 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Phase 1: Backend skeleton
 
-- [ ] Create `app/__init__.py` and add the `[build-system]` and hatch wheel sections to `pyproject.toml` (snippet in the [backend guide](guides/backend-setup.md))
-- [ ] Install the dependencies with the guide's `uv add` commands (tested in a scratch copy on Python 3.12)
-- [ ] `app/config.py`: typed settings for every variable in `backend/.env.example`, failing at startup if one is missing. `ALLOWED_ORIGINS` is comma-separated, but pydantic-settings expects JSON for list fields, so parse it explicitly
-- [ ] `app/main.py`: FastAPI app, CORS, structlog, `GET /health`
-- [ ] Set up pytest with an `integration` marker, and ruff
+- [x] Create `app/__init__.py` and add the `[build-system]` and hatch wheel sections to `pyproject.toml` (snippet in the [backend guide](guides/backend-setup.md))
+- [x] Install the dependencies with the guide's `uv add` commands (tested in a scratch copy on Python 3.12)
+- [x] `app/config.py`: typed settings for every variable in `backend/.env.example`, failing at startup if one is missing. `ALLOWED_ORIGINS` is comma-separated, but pydantic-settings expects JSON for list fields, so parse it explicitly
+- [x] `app/main.py`: FastAPI app, CORS, structlog, `GET /health`
+- [x] Set up pytest with an `integration` marker, and ruff
 
 **Done when:** `/health` returns 200, and removing a required env var stops the app from starting.
 
 ## Phase 2: Database
+
+Table contents are described under Data Model and Schema Management in [architecture.md](architecture.md). Notes before starting:
+
+- `DATABASE_URL` points at the live Supabase project; there is no local database. Show each migration to the user before running `alembic upgrade head`.
+- In `alembic/env.py`, build the engine directly from `app.config.settings`. Passing the URL through `config.set_main_option` breaks if the password contains `%`, which URL-encoded passwords do.
+- `profiles` references Supabase's `auth.users`, which our models don't define. Write that foreign key by hand in the migration.
+- Alembic's own `alembic_version` table is also in the `public` schema, so it needs RLS too.
 
 - [ ] Initialise Alembic and read the database URL from `app.config`
 - [ ] Connect through SQLAlchemy. `.env` has a plain `postgresql://` URL, so convert it to `postgresql+psycopg://` in `app/config.py` to select the installed driver

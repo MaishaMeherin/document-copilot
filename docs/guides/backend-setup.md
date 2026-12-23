@@ -4,6 +4,8 @@ This project uses a separate Python + FastAPI backend because the server is resp
 
 ## Init (from empty `backend/`)
 
+**Already done in this repo.** Run `uv sync` instead; repeating these steps would duplicate sections in `pyproject.toml`. They are kept as a record of the setup.
+
 Create an empty `app/__init__.py`, then add this to `pyproject.toml` so `app` installs as a package:
 
 ```toml
@@ -20,7 +22,7 @@ Then install the dependencies:
 ```bash
 cd backend
 uv add fastapi uvicorn pydantic pydantic-settings httpx structlog supabase "pydantic-ai-slim[groq]" fastembed sqlalchemy alembic "psycopg[binary]" pgvector
-uv add --dev pytest ruff
+uv add --dev pytest ruff ipykernel
 ```
 
 ## Database migrations
