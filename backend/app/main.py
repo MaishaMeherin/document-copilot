@@ -6,7 +6,10 @@ import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.chat import router as chat_router
+from app.api.errors import add_error_handlers
 from app.config import settings
+from app.database.supabase import create_admin_client
 
 
 def configure_logging() -> None:
@@ -33,6 +36,7 @@ log = structlog.get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("startup", groq_model=settings.groq_model, embedding_model=settings.embedding_model)
+    app.state.supabase = await create_admin_client()
     yield
     log.info("shutdown")
 
@@ -45,6 +49,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+add_error_handlers(app)
+app.include_router(chat_router)
 
 
 @app.get("/health")

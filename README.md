@@ -50,7 +50,7 @@ You also need accounts/keys for external services once the app is wired up. Star
 
 ## Running locally
 
-The backend runs today; see the [backend README](backend/README.md). The frontend is not built yet. Progress is tracked in [docs/todo.md](docs/todo.md).
+The backend runs today; see the [backend README](backend/README.md). The frontend is only a Vite starter page so far. Progress is tracked in [docs/todo.md](docs/todo.md).
 
 Setup guides:
 

@@ -1,25 +1,29 @@
 # Document Copilot: build checklist
 
-**Order: backend first, frontend once answers can be trusted.** The product succeeds or fails on correct, cited answers, so ingestion, retrieval and grounding are proven from the terminal before any UI is built. This moves ingestion and retrieval ahead of the chat UI compared with the sequence in [architecture.md](architecture.md).
+**Order: follows the tutorial.** The chat is built before ingestion and retrieval, so it gives a placeholder reply until Phase 8, never an uncited model answer.
 
 Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: Phase 3, first unticked item.** Phases 0, 1 and 2 are complete. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet.
+**Next: turn off public sign-up (the last Phase 3 item, done by hand in the Supabase dashboard), then Phase 4 (video 1:08:15).** Phases 0, 1 and 2 are complete, and the Phase 3 code is done and passes its **Done when** check. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend is an untouched Vite starter page; its type check and lint pass.
 
-To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (30 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Then read the notes under Phase 3. Day-to-day commands are in the [backend README](../backend/README.md).
+To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (57 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
 - Signed-in users can only read their own rows. All writes, and all reads of filings and chunks, go through the backend's service role.
 - A filing cannot be deleted while a saved answer cites one of its chunks.
+- The chat endpoints and stream format are described under Streaming Contract in [architecture.md](architecture.md#streaming-contract).
+- `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used. Do not offer "regenerate": it would save the question twice.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
 - Do not rerun `data/download.py` after 2026: its years are relative to today, and it deletes the existing downloads first.
 
 ## Phase 0: Accounts and tools
+
+*Video: 4:32 to 43:42*
 
 - [x] Download the sample corpus (25 10-Ks: 5 companies, 2021–2025)
 - [x] Commit the current `CLAUDE.md` rename
@@ -33,6 +37,8 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 
 ## Phase 1: Backend skeleton
 
+*Video: 43:42*
+
 - [x] Create `app/__init__.py` and add the `[build-system]` and hatch wheel sections to `pyproject.toml` (snippet in the [backend guide](guides/backend-setup.md))
 - [x] Install the dependencies with the guide's `uv add` commands (tested in a scratch copy on Python 3.12)
 - [x] `app/config.py`: typed settings for every variable in `backend/.env.example`, failing at startup if one is missing. `ALLOWED_ORIGINS` is comma-separated, but pydantic-settings expects JSON for list fields, so parse it explicitly
@@ -42,6 +48,8 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 **Done when:** `/health` returns 200, and removing a required env var stops the app from starting.
 
 ## Phase 2: Database
+
+*Video: 43:42*
 
 Table contents are described under Data Model and Schema Management in [architecture.md](architecture.md). Notes for later migrations:
 
@@ -59,7 +67,36 @@ Table contents are described under Data Model and Schema Management in [architec
 
 **Done when:** `alembic upgrade head` works on the empty database, and the anon key alone cannot read any table.
 
-## Phase 3: Ingestion
+## Phase 3: Chat API
+
+*Video: 1:08:15*
+
+- [x] Verify the Supabase JWT and expose `get_current_user`
+- [x] Create the user's row in `users` when they create their first thread (threads can't be saved without it)
+- [ ] Allow only Driftwood accounts: turn off public sign-up and invite users. **Remaining:** sign-up was still open on 2026-12-23. In the Supabase dashboard, open the Authentication settings and turn off "Allow new users to sign up", then add users from Authentication → Users
+- [x] Endpoints to create, list and read threads (another user's thread returns 403)
+- [x] `POST /chat/stream` in AI SDK format, with a placeholder reply until Phase 8
+- [x] Save messages after a successful run
+- [x] Return the error codes listed in the architecture doc
+
+**Done when:** `curl` with a real token streams the placeholder reply and saves it, and without a token gets 401.
+
+## Phase 4: Frontend
+
+*Video: 1:08:15*
+
+- [ ] Scaffold Vite, Tailwind and shadcn ([guide](guides/frontend-setup.md)). Vite is done (React, TypeScript, Oxlint). **Remaining:** Tailwind, shadcn, React Router, the Supabase client and the `@/*` alias; replace the starter page and the generated `frontend/README.md`
+- [ ] Install the AI SDK UI packages (not in the guide yet) and fill in `frontend/.env`
+- [ ] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
+- [ ] Sign-in page, protected routes, sign out
+- [ ] Sidebar with past conversations
+- [ ] Chat with `useChat` pointed at FastAPI
+
+**Done when:** you can sign in, send a message, refresh, and still see the chat. `pnpm tsc -b` and `pnpm lint` pass.
+
+## Phase 5: Ingestion
+
+*Video: 1:34:49*
 
 Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_0000320193-25-000079.htm`. Run all 25 only when that one looks right. Notes before starting:
 
@@ -82,7 +119,9 @@ Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_000032019
 
 **Done when:** 10 random chunks, including 3 tables, match the original filing's text and page number.
 
-## Phase 4: Retrieval
+## Phase 6: Retrieval
+
+*Video: 1:59:52*
 
 - [ ] Semantic search (pgvector) with ticker, fiscal year and section filters
 - [ ] Full-text search with the same filters
@@ -93,7 +132,9 @@ Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_000032019
 
 **Done when:** at least 90% of the simple lookups have the right page in the top 10. Fix chunking or search here, not later in the prompt.
 
-## Phase 5: Grounded answers
+## Phase 7: Grounded answers
+
+*Video: 1:59:52*
 
 - [ ] Typed outputs: `GroundedAnswer`, `Citation`, `SourcePassage`
 - [ ] `instructions.md`: answer only from passages, cite every claim, admit missing evidence, give no stock advice
@@ -107,43 +148,34 @@ Start with one Apple filing: `data/downloads/2025/aapl_10-k_2025-10-31_000032019
 
 **Done when:** you have checked all 10 brief questions by hand, with no invented facts and correct refusals.
 
-## Phase 6: Chat API
+## Phase 8: Cited answers in the chat
 
-- [ ] Verify the Supabase JWT and expose `get_current_user`
-- [ ] Allow only Driftwood accounts: turn off public sign-up and invite users
-- [ ] Endpoints to create, list and read threads (another user's thread returns 403)
-- [ ] `POST /chat/stream` in AI SDK format
+*Video: 2:20:05*
+
+- [ ] Replace the placeholder reply with the agent from Phase 7
 - [ ] Validate **before** sending answer text; stream progress such as "Searching filings…" meanwhile. Streaming raw model text would show claims that validation may then reject
-- [ ] Save messages, citations and token usage after a successful run
-- [ ] Return the error codes listed in the architecture doc
-
-**Done when:** `curl` with a real token streams a cited answer and saves it, and without a token gets 401.
-
-## Phase 7: Frontend
-
-- [ ] Scaffold Vite, Tailwind and shadcn ([guide](guides/frontend-setup.md)). The folder is not empty, so choose to **keep** existing files
-- [ ] Install the AI SDK UI packages (not in the guide yet) and fill in `frontend/.env`
-- [ ] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
-- [ ] Sign-in page, protected routes, sign out
-- [ ] Sidebar with past conversations
-- [ ] Chat with `useChat` pointed at FastAPI
+- [ ] Save citations and token usage with each answer
 - [ ] Clickable citations that open the passage with company, filing, date, page and a link to the SEC source
 - [ ] Empty, loading, error and "not enough evidence" states
 
-**Done when:** you can sign in, ask a question, verify a citation in one click, refresh, and still see the chat. `pnpm tsc --noEmit` and `pnpm lint` pass.
+**Done when:** you can ask a question, verify a citation in one click, refresh, and still see the cited answer.
 
-## Phase 8: Deploy
+## Phase 9: Deploy
+
+*Video: 2:50:17 to 3:45:00*
 
 - [ ] Deploy the backend and frontend services on Railway with their env vars
 - [ ] Give the backend enough memory for the embedding model (about 425 MB peak in a local test) and include the model in the build
-- [ ] Confirm Railway can reach the database (same IPv4 issue as Phase 2)
+- [ ] Confirm Railway can reach the database (on an IPv4-only network, use the session pooler)
 - [ ] Set production CORS origins and Supabase redirect URLs
 - [ ] Turn email confirmation back on
 - [ ] Fill in "Running locally" in the README
 
 **Done when:** a second person can sign in at the live URL, get a cited answer, and cannot see your chats.
 
-## Phase 9: Pilot
+## Phase 10: Pilot
+
+*Video: 3:45:00*
 
 - [ ] Thumbs up/down with an optional comment on each answer
 - [ ] Rerun the evaluation set and fix failures

@@ -44,7 +44,9 @@ This app uses email auth only — no Google/SSO.
 
 1. Dashboard → **Authentication** → **Providers**.
 2. Leave **Email** enabled.
-3. For local dev, you may want **Authentication** → **Email** → disable "Confirm email" so sign-up works without inbox access (re-enable for production).
+3. For local dev, you may want **Authentication** → **Email** → disable "Confirm email" so accounts work without inbox access (re-enable for production).
+4. In the **Authentication** settings, turn off "Allow new users to sign up". The app is for Driftwood staff only, and with this on, anyone can create an account.
+5. Add each person under **Authentication** → **Users**.
 
 ## 5. Database schema management
 

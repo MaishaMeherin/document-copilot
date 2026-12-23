@@ -86,13 +86,13 @@ The frontend is responsible for user interaction, local UI state, and sending th
 
 The backend is responsible for request authorization, retrieval, prompt construction, LLM execution, citation validation, streaming responses, and durable persistence. It owns all privileged credentials and is the only service allowed to use the Supabase service-role key.
 
-Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. Server access uses either the user's bearer token for user-scoped operations or the service-role key for privileged writes that must still be explicitly tied to the authenticated user.
+Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. The backend uses the service-role key for all reads and writes, so its code must tie every chat operation to the authenticated user.
 
 ## Request Flow
 
 1. The user signs in with Supabase email auth in the React SPA.
 2. The frontend stores the Supabase session through `@supabase/supabase-js`.
-3. When the user opens a chat, the frontend loads the thread and prior messages through FastAPI, which reads user-scoped records from Supabase.
+3. When the user opens a chat, the frontend loads the thread and prior messages through FastAPI, which checks that the user owns the thread.
 4. The chat UI uses the Vercel AI SDK React primitives to manage message state and submit new user messages to the FastAPI chat endpoint.
 5. The frontend sends the Supabase access token as `Authorization: Bearer <token>`.
 6. FastAPI verifies the token with Supabase Auth before doing any retrieval or LLM work.
@@ -126,6 +126,10 @@ const { messages, sendMessage, status, error } = useChat({
     api: `${apiBaseUrl}/chat/stream`,
     headers: async () => ({
       Authorization: `Bearer ${await getAccessToken()}`,
+    }),
+    // The default body sends the thread as `id`; the backend expects `threadId`.
+    prepareSendMessagesRequest: ({ id, messages }) => ({
+      body: { threadId: id, messages: messages.slice(-1) },
     }),
   }),
 });
@@ -225,17 +229,17 @@ Backend rules:
 - Verify `Authorization: Bearer <token>` at the FastAPI boundary.
 - Reject unauthenticated requests before retrieval or LLM work.
 - Derive `user_id` and email from the verified Supabase user.
-- Reads of a user's own chats can use their token: RLS limits them to their own rows.
+- Chat reads use the service role too. With the user's token, RLS would hide another user's thread, so the backend could not tell a 403 from a 404.
 - Every write needs the service role, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Filings and chunks are readable only by the service role.
 - Use the service-role key only on the backend. It bypasses RLS, so check ownership in code before using it on chat data.
 - Always attach persisted chat records to the authenticated `user_id`.
 
-The backend can verify the JWT by calling Supabase Auth's user endpoint or by validating the project's JWT signing keys. For the first implementation, calling Supabase Auth is simpler and avoids local JWT validation mistakes. If request volume grows, local JWT verification can be added behind the same `AuthService` interface.
+The backend can verify the JWT by calling Supabase Auth's user endpoint or by validating the project's JWT signing keys. For the first implementation, calling Supabase Auth is simpler and avoids local JWT validation mistakes. If request volume grows, local JWT verification can be added inside `get_current_user`, without changing the endpoints.
 
 Recommended backend units:
 
 - `app/auth/dependencies.py` validates bearer tokens and exposes `get_current_user`.
-- `app/database/supabase.py` creates user-scoped and admin Supabase clients.
+- `app/database/supabase.py` creates the service-role Supabase client, shared by all requests through `app.state`.
 - `app/database/chats.py` stores and reads chat threads, messages, and citation records.
 - `app/database/documents.py` stores and reads source documents, chunks, embeddings, and full-text search data.
 
@@ -260,13 +264,23 @@ Request body:
 }
 ```
 
-The `messages` payload should use the AI SDK UI message format at the frontend boundary. FastAPI can translate that wire format into internal Pydantic models before invoking the agent.
+The `messages` payload should use the AI SDK UI message format at the frontend boundary. `app/chat/messages.py` validates it: the last message must be a user message with text, at most 4,000 characters. Earlier messages are ignored, because a browser could forge them; history comes from the database.
+
+The other chat endpoints return JSON with camelCase fields:
+
+| Endpoint | Returns |
+| --- | --- |
+| `POST /chat/threads` | The new thread (201). Also saves the user's row, which threads reference |
+| `GET /chat/threads` | The user's threads, most recently used first |
+| `GET /chat/threads/{id}` | One thread with its `messages`, ready to pass to `useChat` |
 
 Streaming responsibilities:
 
 - Send text deltas as the answer is generated.
 - Send citation/source metadata as structured parts once available.
 - Send clear error events for authentication failures, missing threads, retrieval failures, and grounding failures.
+- Check the token, request body and thread before streaming starts, while an error status can still be sent. Later failures arrive as an `error` event with a generic message.
+- Save the turn after the run succeeds but before sending the answer, so nobody sees an answer that disappears on refresh.
 - Persist only after the assistant run completes successfully, unless a separate partial-message model is deliberately introduced later.
 
 ## Data Model

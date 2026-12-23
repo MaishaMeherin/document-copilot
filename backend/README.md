@@ -20,13 +20,15 @@ uv run uvicorn app.main:app --reload
 - Health check: http://localhost:8000/health
 - API docs: http://localhost:8000/docs
 
+Every `/chat` endpoint needs a Supabase access token as `Authorization: Bearer <token>`. The endpoints are described under Streaming Contract in [architecture.md](../docs/architecture.md#streaming-contract).
+
 Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload automatically.
 
 ## Test and lint
 
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
-uv run pytest -m integration         # live tests against Supabase
+uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users
 uv run ruff check .
 uv run ruff format .
 ```
