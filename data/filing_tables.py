@@ -1,4 +1,4 @@
-"""Write the tables of SEC filings as compact Markdown.
+"""Compact the tables of SEC filings.
 
 Filings lay out tables with merged cells and narrow spacer columns. Docling copies a merged
 cell into every column it covers, so one amount can appear three times next to rows of blanks.
@@ -12,7 +12,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
+from docling_core.transforms.serializer.markdown import (
+    MarkdownDocSerializer,
+    MarkdownTableSerializer,
+)
+from docling_core.types.doc import DoclingDocument, TableCell, TableData, TableItem
 
 # lxml is installed with Docling, which uses it to read the same HTML.
 from lxml import html
@@ -42,12 +46,23 @@ class Cell:
 
 
 class FilingTableSerializer(MarkdownTableSerializer):
-    def __init__(self, source: Path):
-        self.indents = read_indents(source)
+    """Writes compact tables, given the HTML tree the document was converted from."""
+
+    def __init__(self, tree: html.HtmlElement):
+        self.indents = read_indents(tree)
 
     def serialize(self, *, item, doc_serializer, doc, **kwargs):
         result = super().serialize(item=item, doc_serializer=doc_serializer, doc=doc, **kwargs)
-        lines = result.text.split("\n")
+        rows = self.compact_rows(item, result.text)
+        if rows:
+            separator = ["-"] * len(rows[0])
+            rows.insert(1, separator)
+        result.text = "\n".join("| " + " | ".join(row) + " |" for row in rows)
+        return result
+
+    def compact_rows(self, item: TableItem, markdown: str) -> list[list[str]]:
+        """Return the table's compact rows, given the Markdown that Docling writes for it."""
+        lines = markdown.split("\n")
         # Docling escapes pipes inside cells, so splitting on them is safe. Line 1 is the separator.
         rendered = [line[1:-1].split("|") for line in lines[:1] + lines[2:]]
         indents = self.indents[int(item.self_ref.rsplit("/", 1)[1])]
@@ -66,13 +81,44 @@ class FilingTableSerializer(MarkdownTableSerializer):
             )
             for cell in item.data.table_cells
         ]
-        result.text = compact_table([cell for cell in cells if cell.text], indents)
-        return result
+        return compact_table([cell for cell in cells if cell.text], indents)
 
 
-def compact_table(cells: list[Cell], indents: list[float]) -> str:
+def compact_tables(document: DoclingDocument, tree: html.HtmlElement) -> None:
+    """Replace every table in the document with its compact version."""
+    tables = FilingTableSerializer(tree)
+    writer = MarkdownDocSerializer(doc=document)
+    nested_items = []
+    for item in document.tables:
+        markdown = MarkdownTableSerializer().serialize(
+            item=item, doc_serializer=writer, doc=document
+        )
+        rows = tables.compact_rows(item, markdown.text)
+        item.data = TableData(
+            num_rows=len(rows),
+            num_cols=len(rows[0]) if rows else 0,
+            table_cells=[
+                TableCell(
+                    # Docling escapes pipes again whenever it writes the table.
+                    text=text.replace("&#124;", "|"),
+                    start_row_offset_idx=r,
+                    end_row_offset_idx=r + 1,
+                    start_col_offset_idx=c,
+                    end_col_offset_idx=c + 1,
+                )
+                for r, row in enumerate(rows)
+                for c, text in enumerate(row)
+            ],
+        )
+        # The cells now hold their own text, so the items they used to point to are left over.
+        nested_items += [child.resolve(document) for child in item.children]
+    if nested_items:
+        document.delete_items(node_items=nested_items)
+
+
+def compact_table(cells: list[Cell], indents: list[float]) -> list[list[str]]:
     if not cells:
-        return ""
+        return []
     add_indentation(cells, indents)
 
     rows: list[list[Cell]] = [[] for _ in indents]
@@ -92,11 +138,7 @@ def compact_table(cells: list[Cell], indents: list[float]) -> str:
                     raise ValueError(f"{cell.text!r} and {grid[r][c].text!r} share a table column")
                 grid[r][c] = cell
 
-    lines = [
-        "| " + " | ".join(cell.text if cell else "" for cell in row) + " |"
-        for row in drop_redundant_rows(grid)
-    ]
-    return "\n".join([lines[0], "| " + " | ".join("-" for _ in columns) + " |", *lines[1:]])
+    return [[cell.text if cell else "" for cell in row] for row in drop_redundant_rows(grid)]
 
 
 def add_indentation(cells: list[Cell], indents: list[float]) -> None:
@@ -185,10 +227,13 @@ def drop_redundant_rows(grid: list[list[Cell | None]]) -> list[list[Cell | None]
     return [grid[r] for r in kept]
 
 
-def read_indents(source: Path) -> list[list[float]]:
-    """Return the indentation in points of each row's first cell, for every table."""
+def read_html(source: Path) -> html.HtmlElement:
     parser = html.HTMLParser(encoding="utf-8", huge_tree=True)
-    tree = html.fromstring(source.read_bytes(), parser=parser)
+    return html.fromstring(source.read_bytes(), parser=parser)
+
+
+def read_indents(tree: html.HtmlElement) -> list[list[float]]:
+    """Return the indentation in points of each row's first cell, for every table."""
     return [[first_cell_indent(row) for row in table.iter("tr")] for table in tree.iter("table")]
 
 

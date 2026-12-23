@@ -294,17 +294,17 @@ Supabase tables should be small and product-oriented:
 - `source_documents`: original document records with filing metadata, source URL, and normalized Markdown content.
 - `document_chunks`: chunk text, chunk metadata, embeddings, and generated full-text search vectors.
 
-`source_documents` stores the normalized Markdown version of each filing so the application can re-chunk, inspect, and cite the original extracted text without reaching back into downloaded HTML files. `document_chunks` stores retrieval-ready passages:
+`source_documents` stores the normalized Markdown version of each filing, so the full text can be read without the downloaded HTML files. Chunks are not made from it, because it has no page numbers or section headings that a program can rely on. They come from the HTML, parsed into `data/parsed/` with both (see the [ingestion plan](plans/ingestion.md)). `document_chunks` stores retrieval-ready passages:
 
 - chunk ID
 - document ID
 - chunk index
-- page or section metadata
-- chunk text
+- printed page number and section headings
+- chunk text, in the filing's own words
 - embedding vector
 - generated `tsvector` for full-text search
 - token count
-- metadata JSON for ticker, company, filing type, filing date, year, accession number, page, section, and source offsets
+- metadata JSON for ticker, company, filing type, filing date, fiscal year, accession number, source URL, and Item number
 
 Hybrid retrieval runs two bounded queries against `document_chunks`: a semantic `pgvector` query and a Postgres full-text query. The backend fuses those ranked lists with Reciprocal Rank Fusion, then fetches the selected chunks and neighboring context for grounding.
 
@@ -401,7 +401,7 @@ Supabase remains hosted and stores the durable retrieval data. The Railway backe
 5. Add the shared frontend API client with automatic bearer-token injection.
 6. Add the chat streaming endpoint with a stubbed assistant response.
 7. Add AI SDK chat UI on the frontend pointed at FastAPI.
-8. Add Markdown ingestion, chunking, embeddings, and Supabase writes.
+8. Add ingestion: Markdown, parsing, chunking, embeddings, and Supabase writes.
 9. Add semantic search with `pgvector`.
 10. Add Postgres full-text search and Python RRF fusion.
 11. Add PydanticAI document agent with typed dependencies and typed answer output.

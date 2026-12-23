@@ -28,7 +28,7 @@ Full brief: [docs/client-brief.md](docs/client-brief.md)
 document-copilot/
 ├── CLAUDE.md           # agent instructions (read first)
 ├── README.md           # this file
-├── data/               # local corpus + download and Markdown conversion scripts (payloads gitignored)
+├── data/               # local corpus + download, conversion and parsing scripts (payloads gitignored)
 ├── docs/
 │   └── client-brief.md # the client one-pager
 ├── backend/            # FastAPI service
@@ -77,4 +77,12 @@ uv run --project backend data/convert_to_markdown.py
 
 This writes `data/markdown/` with the same year folders and its own `manifest.json`.
 
-Downloaded and converted files are gitignored; the `data/` folder itself stays in git for the scripts and notes.
+To parse them with page numbers and section headings, for chunking, run:
+
+```bash
+uv run --project backend data/parse_filings.py
+```
+
+This writes `data/parsed/`. The next steps are in the [ingestion plan](docs/plans/ingestion.md).
+
+Downloaded, converted and parsed files are gitignored; the `data/` folder itself stays in git for the scripts and notes.

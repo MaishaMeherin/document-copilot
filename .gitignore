@@ -29,6 +29,7 @@ pnpm-debug.log*
 /data/downloads/*
 !/data/downloads/.gitkeep
 /data/markdown/
+/data/parsed/
 *.parquet
 
 # IDE / OS

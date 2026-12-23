@@ -12,7 +12,7 @@ from docling.datamodel.base_models import ConversionStatus, InputFormat
 from docling.document_converter import DocumentConverter
 from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
 from docling_core.types.doc import DoclingDocument
-from filing_tables import FilingTableSerializer
+from filing_tables import FilingTableSerializer, read_html
 
 DATA_DIR = Path(__file__).resolve().parent
 INPUT_DIR = DATA_DIR / "downloads"
@@ -27,7 +27,7 @@ def to_markdown(document: DoclingDocument, source: Path) -> str:
 
     serializer = MarkdownDocSerializer(
         doc=document,
-        table_serializer=FilingTableSerializer(source),
+        table_serializer=FilingTableSerializer(read_html(source)),
         # Escaping is off so that text such as "S&P 500" stays searchable as written.
         params=MarkdownParams(compact_tables=True, escape_html=False, escape_underscores=False),
     )

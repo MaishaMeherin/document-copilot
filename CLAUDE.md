@@ -22,8 +22,8 @@ Stack is locked unless explicitly changed. Don't propose alternatives without a 
 document-copilot/
 ├── CLAUDE.md           # this file
 ├── README.md
-├── data/               # local corpus + download and Markdown conversion scripts (payloads gitignored)
-├── docs/               # specs, briefs, design notes
+├── data/               # local corpus + download, conversion and parsing scripts (payloads gitignored)
+├── docs/               # specs, briefs, design notes, plans
 ├── backend/            # FastAPI service (see backend/CLAUDE.md)
 └── frontend/           # React SPA (see frontend/CLAUDE.md)
 ```
