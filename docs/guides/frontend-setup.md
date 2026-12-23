@@ -24,6 +24,8 @@ pnpm dev
 ## Check
 
 ```bash
-pnpm tsc --noEmit
+pnpm tsc -b
 pnpm lint
 ```
+
+Use `tsc -b`, not `tsc --noEmit`: the root `tsconfig.json` only points to other configs, so `--noEmit` alone checks no files and always passes.
