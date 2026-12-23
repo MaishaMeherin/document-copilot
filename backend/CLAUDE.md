@@ -9,7 +9,8 @@ This is the FastAPI service for Document Copilot. Read [../CLAUDE.md](../CLAUDE.
 - Pydantic v2 + pydantic-settings
 - `httpx` for outbound HTTP
 - `pytest` for tests
-- Supabase Python client (DB + auth)
+- Supabase Python client for auth and chat data
+- SQLAlchemy (async) for searching the filings, through `app/database/engine.py`
 - SQLAlchemy models + Alembic migrations for database schema changes
 - PydanticAI with its Groq integration (`pydantic-ai-slim[groq]`) for the LLM
 - `fastembed` for local embeddings. It is CPU-bound and synchronous, so run it in a worker thread in request-path code
@@ -42,7 +43,7 @@ backend/
 │   ├── assistant/       # PydanticAI agent, deps, outputs, instructions
 │   ├── retrieval/       # embedding model, pgvector/full-text queries, RRF fusion, source passage lookup
 │   ├── grounding/       # citation validation and answer grounding checks
-│   ├── database/        # SQLAlchemy models, Supabase client wrapper, typed query helpers
+│   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search, chat queries
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
 ├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows

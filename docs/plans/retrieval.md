@@ -1,6 +1,6 @@
 # Retrieval plan: hybrid search and a basic agent
 
-Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Step 1 is built.** Continue at [step 2](#step-2-fusion-and-neighbours).
+Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic part of Phase 7. The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built.** Continue at [step 3](#step-3-evaluation-set).
 
 ## Goal
 
@@ -16,7 +16,7 @@ flowchart LR
     P --> A["Pydantic AI agent<br/>cited answer"]
 ```
 
-Phase 5 is finished: `document_chunks` holds 6,958 chunks from all 25 filings, and the [ingestion plan](ingestion.md) describes [what each row contains](ingestion.md#what-each-row-contains). It also created `app/retrieval/embeddings.py`, which step 1 needs: load the model once with `load_model`, and pass it to `embed_question`.
+Phase 5 is finished: `document_chunks` holds 6,958 chunks from all 25 filings, and the [ingestion plan](ingestion.md) describes [what each row contains](ingestion.md#what-each-row-contains). It also created `app/retrieval/embeddings.py`, which embeds the questions too.
 
 ## Decisions
 
@@ -81,24 +81,24 @@ A search took 0.2 to 0.5 seconds, and once 2.3. A question made only of common w
 
 All paths are in `backend/`.
 
-| File | Contents |
-| --- | --- |
-| `app/database/engine.py` | Async SQLAlchemy engine from `settings.database_url` |
-| `app/retrieval/passages.py` | `SourcePassage` (text, company, fiscal year, page, section, filing date, URL) and `SearchFilters` |
-| `app/retrieval/queries.py` | The SQL: semantic search, full-text search, load passages by ID, load neighbours |
-| `app/retrieval/fusion.py` | `reciprocal_rank_fusion` |
-| `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` |
-| `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent |
-| `evals/retrieval_questions.json` | Questions with their expected filings and pages |
-| `evals/evaluate_retrieval.py` | Prints the scores |
-| `evals/ask.py` | Asks the agent one question |
+| File | Contents | Status |
+| --- | --- | --- |
+| `app/database/engine.py` | `create_search_engine`: async SQLAlchemy engine from `settings.database_url` | Built |
+| `app/retrieval/passages.py` | `SourcePassage` (chunk ID, ticker, company, fiscal year, filing date, page, section, text, URL), `SearchFilters` and `Section` | Built |
+| `app/retrieval/queries.py` | The SQL: `search_by_meaning`, `search_by_keywords`, `load_passages`, `load_neighbours` | Built |
+| `app/retrieval/fusion.py` | `reciprocal_rank_fusion` | Built |
+| `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` | Built |
+| `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Step 5 |
+| `evals/retrieval_questions.json` | Questions with their expected filings and pages | Step 3 |
+| `evals/evaluate_retrieval.py` | Prints the scores | Step 4 |
+| `evals/ask.py` | Asks the agent one question | Step 5 |
 
 Tests go in `tests/retrieval/`, `tests/evals/` and `tests/assistant/`. No migration is needed, because the columns and indexes already exist.
 
 ### Filters
 
 - **Company and fiscal year** use `source_documents`, which is joined anyway for the citation details.
-- **Section** uses `metadata->>'item'`.
+- **Section** uses `metadata->>'item'`. The choices are business (Item 1), risk factors (1A), management discussion (7) and financial statements. Search without a section to reach any other Item.
 - **"Financial statements" means Items 8 and 15,** because NVIDIA's statements are in Item 15.
 
 ## Build order
@@ -118,13 +118,13 @@ Write the engine, `SourcePassage`, `SearchFilters` and both queries. Each query 
 
 **Check:** "Why did iPhone net sales increase in 2025?", filtered to Apple 2025, finds page 23 with both searches.
 
-### Step 2: Fusion and neighbours
+### Step 2: Fusion and neighbours (done)
 
-`queries.py` already has `search_by_meaning`, `search_by_keywords` and `load_passages`. Each takes an open connection. A connection runs one query at a time, so running both searches at once needs two. Opening one takes almost 3 seconds and a search 0.2 to 0.5, so keep one engine for as long as the program runs.
+The two searches run at the same time, each on its own connection, because a connection runs one query at a time. Opening a connection takes almost 3 seconds, so keep one engine, and one `DocumentRetriever`, for as long as the program runs.
 
 - `reciprocal_rank_fusion`. Unit tests: a chunk in both lists beats one that is first in a single list, empty lists work, and ties are stable.
-- `DocumentRetriever.search`: embed the question in a worker thread, run both searches, fuse them, and load the top 10 passages.
-- `DocumentRetriever.read_surrounding`: the chunks just before and after, within the same filing.
+- `DocumentRetriever.search(question, filters, limit=10)`: embed the question in a worker thread, run both searches, fuse them, and load the best passages.
+- `DocumentRetriever.read_surrounding(chunk_id)`: the chunks just before and after, within the same filing. The chunk itself is not included, because the caller already has it.
 
 **Check:** the same question returns complete passages with company, year, page and URL.
 
@@ -133,13 +133,17 @@ Write the engine, `SourcePassage`, `SearchFilters` and both queries. Each query 
 - 15 simple lookups, 3 per company, across all five years. Mix table figures, explanations and risk factors. For example: Apple's R&D expense in fiscal 2025 (page 24).
 - The [brief's](../client-brief.md) 10 questions, each with the filings and pages that a full answer needs.
 - Find the expected pages by reading the filings, never from search results. List every page that answers the question.
+- Read the filings in `data/markdown/`, where each page ends with its printed number. The [checklist's notes](../todo.md#notes-for-this-phase) show how that line looks for each company. These are the same page numbers as in `document_chunks`.
 - Store expected results as filing and page, not chunk ID, so they survive re-chunking.
+- Add a notebook for the user's review, with the text of each expected page next to its question.
 
 **Check:** the user reviews the questions and pages before any tuning.
 
 ### Step 4: Measure and tune
 
 The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. `--rerank` adds hybrid search with the reranker. It also lists each miss. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
+
+`DocumentRetriever` only returns fused results. For the keyword and semantic rows, call `search_by_keywords` and `search_by_meaning` directly.
 
 Score with the company and year filters that the agent would use, which is what the target applies to. Also score without filters, for comparison.
 
@@ -187,7 +191,7 @@ class GroundedAnswer(BaseModel):
 ### Step 6: Wrap up
 
 - Add the commands to the [backend README](../../backend/README.md).
-- Update [architecture.md](../architecture.md): SQLAlchemy for search, the output types, and two tools instead of three.
+- Update [architecture.md](../architecture.md): the output types, and two tools instead of three. Its description of search is already up to date.
 - Record the scores and the reranker decision in the [checklist](../todo.md).
 
 ## Commands

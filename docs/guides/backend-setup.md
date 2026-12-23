@@ -21,7 +21,7 @@ Then install the dependencies:
 
 ```bash
 cd backend
-uv add fastapi uvicorn pydantic pydantic-settings httpx structlog supabase "pydantic-ai-slim[groq]" fastembed sqlalchemy alembic "psycopg[binary]" pgvector
+uv add fastapi uvicorn pydantic pydantic-settings httpx structlog supabase "pydantic-ai-slim[groq]" fastembed "sqlalchemy[asyncio]" alembic "psycopg[binary]" pgvector
 uv add --dev pytest ruff ipykernel
 ```
 

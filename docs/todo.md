@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: [Phase 6, step 2](#step-2-fusion-and-neighbours), fusion and neighbours (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Step 1, the two searches, is done and lives in `backend/app/retrieval/queries.py`; nothing in the app calls it yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+**Next: [Phase 6, step 3](#step-3-evaluation-set), the evaluation set (video 1:59:52).** Read the [retrieval plan](plans/retrieval.md) first. The user has approved its decisions. Steps 1 and 2 are done: `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. Nothing in the app calls it yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
 - **Phases 0 to 5 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
 - **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
@@ -16,7 +16,7 @@ Finish each phase's **Done when** check before starting the next.
 To resume, check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 139 tests should pass
+2. `uv run pytest -m "not integration"`: 150 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -26,13 +26,13 @@ Day-to-day commands are in the [backend README](../backend/README.md). Good to k
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
-- Signed-in users can only read their own rows. All writes, and all reads of filings and chunks, go through the backend's service role.
+- Signed-in users can only read their own rows. Everything else goes through the backend: chats with the service role, and searches of the filings with `DATABASE_URL`, whose `postgres` role also bypasses RLS.
 - A filing cannot be deleted while a saved answer cites one of its chunks.
 - The chat endpoints and stream format are described under Streaming Contract in [architecture.md](architecture.md#streaming-contract).
 - `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used. Do not offer "regenerate": it would save the question twice.
 - The frontend has AI SDK 7 while the backend encodes for version 6 (`AI_SDK_VERSION` in `streaming.py`). Text and error events were tested and work together; test again when Phase 8 adds citation parts.
 - `retryAnswer` in `frontend/src/lib/chat.ts` checks whether an answer was already saved before asking again. Keep that check when the real agent arrives.
-- `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
+- `DATABASE_URL` uses Supabase's session pooler (port 5432). Migrations, the scripts in `backend/ingest/` and the search all use it.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
 - `data/markdown/` and `data/parsed/` are gitignored. Recreate them from the repo root with `uv run --project backend data/convert_to_markdown.py` (about 30 seconds) and `uv run --project backend data/parse_filings.py` (about 10 seconds). Docling is a backend dev dependency. After regenerating the Markdown, run `uv run ingest/load_documents.py` from `backend/` to update the database.
@@ -249,16 +249,19 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 
 ### Step 2: Fusion and neighbours
 
-- [ ] Reciprocal Rank Fusion in Python, with unit tests
-- [ ] `DocumentRetriever.search`: both searches, fused, returning the top 10 passages
-- [ ] `DocumentRetriever.read_surrounding`: the chunks just before and after, in the same filing
+- [x] Reciprocal Rank Fusion in Python, with unit tests
+- [x] `DocumentRetriever.search`: both searches, fused, returning the top 10 passages
+  - It takes about 1.6 seconds from this computer, mostly waiting on the network, and longer the first time because it opens the connections.
+- [x] `DocumentRetriever.read_surrounding`: the chunks just before and after, in the same filing
+  - Each of 16 more deliberate mistakes, in this step's code, made at least one unit test fail.
 
-**Check:** the same question returns complete passages with company, year, page and URL.
+**Check:** the same question returns complete passages with company, year, page and URL. Passed on 2026-12-23: the paragraph on page 23 comes first, with or without filters.
 
 ### Step 3: Evaluation set
 
 - [ ] 15 simple lookups, 3 per company, across all five years, each with its expected filing and pages
 - [ ] The brief's 10 questions, each with the filings and pages a full answer needs
+- [ ] Notebook for reviewing them, with the text of each expected page next to its question
 
 **Check:** the user has reviewed the questions and pages, before any tuning.
 
@@ -281,7 +284,7 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 - [ ] PydanticAI agent with `search_filings` and `read_surrounding_chunks`
 - [ ] Cap each run at 3 tool calls and 4 model requests, and show a clear error when Groq's limit is hit
 - [ ] `evals/ask.py`, to ask one question from the command line
-- [ ] Update the backend README and [architecture.md](architecture.md), which still describes three tools
+- [ ] Update the backend README and [architecture.md](architecture.md), which still describes three tools and older output types
 
 **Check:** of three live questions, a lookup and a "why" question cite the right page, and one that the filings cannot answer says so.
 

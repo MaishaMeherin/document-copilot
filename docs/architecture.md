@@ -68,7 +68,8 @@ Backend:
 - PydanticAI for typed LLM orchestration
 - Groq for generation, through PydanticAI
 - `fastembed` for local embeddings (`BAAI/bge-small-en-v1.5`, 384 dimensions, 512-token input limit)
-- Supabase Python client for server-side database access
+- Supabase Python client for auth and for reading and writing chats
+- SQLAlchemy for searching the filings and loading them, because the Supabase client cannot sort by vector distance
 - SQLAlchemy models + Alembic migrations for schema management
 - Supabase `pgvector` for semantic search
 - Postgres full-text search for lexical retrieval
@@ -86,7 +87,7 @@ The frontend is responsible for user interaction, local UI state, and sending th
 
 The backend is responsible for request authorization, retrieval, prompt construction, LLM execution, citation validation, streaming responses, and durable persistence. It owns all privileged credentials and is the only service allowed to use the Supabase service-role key.
 
-Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. The backend uses the service-role key for all reads and writes, so its code must tie every chat operation to the authenticated user.
+Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. The backend uses the service-role key for all chat reads and writes, so its code must tie every chat operation to the authenticated user. It searches the filings over a direct Postgres connection (`DATABASE_URL`).
 
 ## Request Flow
 
@@ -156,10 +157,11 @@ backend/app/
 ├── assistant/
 │   ├── agent.py                # PydanticAI agent definition
 │   ├── deps.py                 # Runtime dependency dataclass for the agent
-│   ├── outputs.py              # GroundedAnswer, Citation, and SourcePassage
+│   ├── outputs.py              # GroundedAnswer and Citation
 │   └── instructions.md         # System instructions and product contract
 ├── retrieval/
 │   ├── embeddings.py           # Local embedding model for passages and questions
+│   ├── passages.py             # SourcePassage, and the filters a search accepts
 │   ├── queries.py              # pgvector and full-text SQL queries
 │   ├── fusion.py               # Reciprocal Rank Fusion for hybrid search
 │   └── retriever.py            # Query-to-source-passage retrieval logic
@@ -167,9 +169,9 @@ backend/app/
 │   └── validator.py            # Ensures citations map to retrieved passages
 └── database/
     ├── supabase.py             # Supabase client construction
+    ├── engine.py               # Async SQLAlchemy engine for search
     ├── models/                 # SQLAlchemy models, one file per table, used by Alembic autogenerate
-    ├── chats.py                # Chat, thread, message, and citation persistence
-    └── documents.py            # Source document, chunk, embedding, and search queries
+    └── chats.py                # Chat, thread, message, and citation persistence
 ```
 
 These names should follow the product workflow rather than a generic service layer. `chat/orchestrator.py` owns the full turn lifecycle, `assistant/agent.py` owns the LLM boundary, `retrieval/` owns hybrid source-passage search, and `grounding/` owns the trust contract that answers must cite retrieved evidence.
@@ -231,7 +233,7 @@ Backend rules:
 - Reject unauthenticated requests before retrieval or LLM work.
 - Derive `user_id` and email from the verified Supabase user.
 - Chat reads use the service role too. With the user's token, RLS would hide another user's thread, so the backend could not tell a 403 from a 404.
-- Every write needs the service role, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Filings and chunks are readable only by the service role.
+- Every write needs the service role, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Only the backend can read filings and chunks.
 - Use the service-role key only on the backend. It bypasses RLS, so check ownership in code before using it on chat data.
 - Always attach persisted chat records to the authenticated `user_id`.
 
@@ -242,7 +244,7 @@ Recommended backend units:
 - `app/auth/dependencies.py` validates bearer tokens and exposes `get_current_user`.
 - `app/database/supabase.py` creates the service-role Supabase client, shared by all requests through `app.state`.
 - `app/database/chats.py` stores and reads chat threads, messages, and citation records.
-- `app/database/documents.py` stores and reads source documents, chunks, embeddings, and full-text search data.
+- `app/database/engine.py` creates the direct Postgres connection that `app/retrieval/` searches with. It bypasses RLS too, which is safe because filings are the same for every user.
 
 ## Streaming Contract
 
@@ -376,7 +378,7 @@ Backend settings:
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `DATABASE_URL` for Alembic and direct Postgres access
+- `DATABASE_URL` for Alembic, ingestion and search
 - `GROQ_API_KEY`
 - `GROQ_MODEL`
 - `ALLOWED_ORIGINS`

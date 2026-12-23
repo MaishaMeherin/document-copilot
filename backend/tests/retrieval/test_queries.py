@@ -1,10 +1,12 @@
+from uuid import UUID
+
 import pytest
 from sqlalchemy import Select
 from sqlalchemy.dialects.postgresql.base import PGDialect
 
 from app.config import settings
 from app.retrieval.passages import SearchFilters, Section
-from app.retrieval.queries import build_keyword_search, build_semantic_search
+from app.retrieval.queries import build_keyword_search, build_neighbours, build_semantic_search
 
 EMBEDDING = [0.5] * settings.embedding_dimensions
 
@@ -89,4 +91,16 @@ def test_keyword_search_matches_any_word_and_ranks_by_length() -> None:
     assert " ".join(order.split()) == (
         f"ts_rank(document_chunks.search_vector, {any_word}, 1) DESC, "
         "document_chunks.document_id, document_chunks.chunk_index LIMIT 50"
+    )
+
+
+def test_neighbours_are_one_chunk_away_in_the_same_filing() -> None:
+    chunk_id = UUID(int=1)
+    sql = " ".join(write_sql(build_neighbours(chunk_id)).split())
+    assert sql.endswith(
+        "JOIN document_chunks AS document_chunks_1 "
+        "ON document_chunks_1.document_id = document_chunks.document_id "
+        f"WHERE document_chunks_1.id = {chunk_id!r}::UUID AND document_chunks.chunk_index IN "
+        "(document_chunks_1.chunk_index - 1, document_chunks_1.chunk_index + 1) "
+        "ORDER BY document_chunks.chunk_index"
     )

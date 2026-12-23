@@ -1,4 +1,4 @@
-"""The SQL behind retrieval. Each search returns chunk IDs, best match first."""
+"""The SQL behind retrieval. The searches return chunk IDs, best match first."""
 
 from collections.abc import Sequence
 from uuid import UUID
@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import Select, Text, cast, func, select
 from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.ext.asyncio import AsyncConnection
+from sqlalchemy.orm import aliased
 
 from app.database.models import DocumentChunk, SourceDocument
 from app.retrieval.passages import SECTION_ITEMS, SearchFilters, SourcePassage
@@ -41,24 +42,18 @@ async def load_passages(
     connection: AsyncConnection, chunk_ids: Sequence[UUID]
 ) -> list[SourcePassage]:
     """Load the passages in the order of their IDs."""
-    query = (
-        select(
-            DocumentChunk.id.label("chunk_id"),
-            SourceDocument.ticker,
-            SourceDocument.company,
-            SourceDocument.fiscal_year,
-            SourceDocument.filing_date,
-            DocumentChunk.page,
-            DocumentChunk.section,
-            DocumentChunk.content.label("text"),
-            SourceDocument.source_url,
-        )
-        .join(SourceDocument, SourceDocument.id == DocumentChunk.document_id)
-        .where(DocumentChunk.id.in_(chunk_ids))
-    )
-    rows = (await connection.execute(query)).mappings()
-    passages = {row["chunk_id"]: SourcePassage(**row) for row in rows}
+    query = select_passages().where(DocumentChunk.id.in_(chunk_ids))
+    passages = {passage.chunk_id: passage for passage in await read_passages(connection, query)}
     return [passages[chunk_id] for chunk_id in chunk_ids]
+
+
+async def load_neighbours(connection: AsyncConnection, chunk_id: UUID) -> list[SourcePassage]:
+    """Load the passages just before and after this one, in reading order."""
+    return await read_passages(connection, build_neighbours(chunk_id))
+
+
+async def read_passages(connection: AsyncConnection, query: Select) -> list[SourcePassage]:
+    return [SourcePassage(**row) for row in (await connection.execute(query)).mappings()]
 
 
 def build_semantic_search(embedding: list[float], filters: SearchFilters) -> Select[tuple[UUID]]:
@@ -94,3 +89,31 @@ def select_chunk_ids(filters: SearchFilters) -> Select[tuple[UUID]]:
         item = DocumentChunk.chunk_metadata["item"].astext
         query = query.where(item.in_(SECTION_ITEMS[filters.section]))
     return query
+
+
+def build_neighbours(chunk_id: UUID) -> Select:
+    chunk = aliased(DocumentChunk)
+    return (
+        select_passages()
+        .join(chunk, chunk.document_id == DocumentChunk.document_id)
+        .where(
+            chunk.id == chunk_id,
+            DocumentChunk.chunk_index.in_([chunk.chunk_index - 1, chunk.chunk_index + 1]),
+        )
+        .order_by(DocumentChunk.chunk_index)
+    )
+
+
+def select_passages() -> Select:
+    """Select the fields of SourcePassage."""
+    return select(
+        DocumentChunk.id.label("chunk_id"),
+        SourceDocument.ticker,
+        SourceDocument.company,
+        SourceDocument.fiscal_year,
+        SourceDocument.filing_date,
+        DocumentChunk.page,
+        DocumentChunk.section,
+        DocumentChunk.content.label("text"),
+        SourceDocument.source_url,
+    ).join(SourceDocument, SourceDocument.id == DocumentChunk.document_id)

@@ -29,6 +29,7 @@ Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload autom
 ```bash
 uv run pytest -m "not integration"   # fast tests, no network
 uv run pytest -m integration         # live tests; creates and deletes temporary Supabase users, and rolls back test filings
+uv run pytest -m integration tests/retrieval   # only the live searches, which change nothing
 uv run ruff check .
 uv run ruff format .
 ```
