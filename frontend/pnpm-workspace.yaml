@@ -1,0 +1,5 @@
+# Block packages younger than 7 days (10080 minutes). Defends against
+# the typosquat / compromised-release window where a newly published
+# version of a popular package turns out to be malicious or yanked.
+# This lives here because pnpm no longer reads the setting from .npmrc.
+minimumReleaseAge: 10080

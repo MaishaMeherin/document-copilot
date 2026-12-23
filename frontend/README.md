@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Document Copilot frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React single-page app built with Vite and TypeScript. Requires Node 22+ and [pnpm](https://pnpm.io/). Run every command from `frontend/`.
 
-Currently, two official plugins are available:
+## Set up
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install
+cp .env.example .env   # first time only, then fill in every value
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Only public values belong in `.env`: everything prefixed `VITE_` is visible in the browser. Never put the Supabase service role key there.
+
+## Run
+
+```bash
+pnpm dev
+```
+
+Opens at http://localhost:5173. The backend must also be running (see the [backend README](../backend/README.md)), and its `ALLOWED_ORIGINS` must include that address.
+
+Press `Ctrl+C` to stop. Vite allows one dev server per project.
+
+## Check
+
+```bash
+pnpm tsc -b
+pnpm lint
+pnpm build
+```
+
+There are no automated frontend tests; check changes in the browser. Lint gives one harmless warning about shadcn's `button.tsx`.
+
+## Add a component or package
+
+```bash
+pnpm dlx shadcn@latest add <name>   # UI components, saved in src/components/ui/
+pnpm add <package>
+```
+
+pnpm refuses versions published less than 7 days ago (`minimumReleaseAge` in `pnpm-workspace.yaml`). Read the dependency policy in [CLAUDE.md](CLAUDE.md) before adding a package.
+
+How the project was set up from scratch is in the [setup guide](../docs/guides/frontend-setup.md).

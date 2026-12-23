@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next.
 
 ## Current status
 
-**Next: turn off public sign-up (the last Phase 3 item, done by hand in the Supabase dashboard), then Phase 4 (video 1:08:15).** Phases 0, 1 and 2 are complete, and the Phase 3 code is done and passes its **Done when** check. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend is an untouched Vite starter page; its type check and lint pass.
+**Next: Phase 4, first unticked item (video 1:08:15).** Phases 0 to 3 are complete. Public sign-up is off, and one confirmed user exists for testing sign-in. The Supabase database has all six tables, their indexes and access rules (migration `0002`), but no data yet. The frontend has its setup and `src/lib/` files (settings, Supabase client, backend calls) but only a holding page so far; its type check, lint and build pass (lint gives one harmless warning about shadcn's `button.tsx`).
 
 To resume, check the starting point from `backend/`: `uv sync`, then `uv run pytest -m "not integration"` (57 tests should pass) and `uv run alembic current` (should print `0002 (head)`). Day-to-day commands are in the [backend README](../backend/README.md).
 
@@ -16,6 +16,7 @@ To resume, check the starting point from `backend/`: `uv sync`, then `uv run pyt
 - A filing cannot be deleted while a saved answer cites one of its chunks.
 - The chat endpoints and stream format are described under Streaming Contract in [architecture.md](architecture.md#streaming-contract).
 - `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used. Do not offer "regenerate": it would save the question twice.
+- The frontend has AI SDK 7 while the backend encodes for version 6 (`AI_SDK_VERSION` in `streaming.py`). Text and error events were tested and work together; test again when Phase 8 adds citation parts.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432), which is fine for migrations.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
@@ -73,7 +74,7 @@ Table contents are described under Data Model and Schema Management in [architec
 
 - [x] Verify the Supabase JWT and expose `get_current_user`
 - [x] Create the user's row in `users` when they create their first thread (threads can't be saved without it)
-- [ ] Allow only Driftwood accounts: turn off public sign-up and invite users. **Remaining:** sign-up was still open on 2026-12-23. In the Supabase dashboard, open the Authentication settings and turn off "Allow new users to sign up", then add users from Authentication → Users
+- [x] Allow only Driftwood accounts: turn off public sign-up and invite users (add them in the Supabase dashboard under Authentication → Users)
 - [x] Endpoints to create, list and read threads (another user's thread returns 403)
 - [x] `POST /chat/stream` in AI SDK format, with a placeholder reply until Phase 8
 - [x] Save messages after a successful run
@@ -85,9 +86,9 @@ Table contents are described under Data Model and Schema Management in [architec
 
 *Video: 1:08:15*
 
-- [ ] Scaffold Vite, Tailwind and shadcn ([guide](guides/frontend-setup.md)). Vite is done (React, TypeScript, Oxlint). **Remaining:** Tailwind, shadcn, React Router, the Supabase client and the `@/*` alias; replace the starter page and the generated `frontend/README.md`
-- [ ] Install the AI SDK UI packages (not in the guide yet) and fill in `frontend/.env`
-- [ ] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
+- [x] Scaffold Vite, Tailwind and shadcn, plus React Router and the Supabase client ([guide](guides/frontend-setup.md))
+- [x] Install the AI SDK UI packages (`ai`, `@ai-sdk/react`) and fill in `frontend/.env`
+- [x] `lib/env.ts`, `lib/supabase.ts`, `lib/http.ts`, `lib/api.ts`
 - [ ] Sign-in page, protected routes, sign out
 - [ ] Sidebar with past conversations
 - [ ] Chat with `useChat` pointed at FastAPI

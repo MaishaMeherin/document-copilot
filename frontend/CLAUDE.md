@@ -14,7 +14,7 @@ This is the React SPA for Document Copilot. Read [../CLAUDE.md](../CLAUDE.md) fi
 
 **`pnpm` only.** Do not use `npm install` or `yarn add`. The lockfile is `pnpm-lock.yaml`. If you see `package-lock.json` or `yarn.lock` appear, that's a bug — delete it.
 
-**Minimum release age: 7 days.** Configured via `.npmrc` (`minimum-release-age=10080` minutes). pnpm will refuse to install any package version published less than 7 days ago. This defends against typosquat / compromised-release attacks where a malicious version of a popular package goes live and gets pulled within hours.
+**Minimum release age: 7 days.** Configured in `pnpm-workspace.yaml` (`minimumReleaseAge: 10080` minutes); pnpm ignores this setting in `.npmrc`. pnpm will refuse to install any package version published less than 7 days ago. This defends against typosquat / compromised-release attacks where a malicious version of a popular package goes live and gets pulled within hours.
 
 If a fresh package is genuinely required (e.g. urgent security fix in a dep we already use), override per-install and justify in the commit message — don't lower the global threshold.
 
@@ -72,7 +72,7 @@ Keep imports consistent with the `@/*` alias (e.g. `@/lib/api`, `@/components/ui
 ## Backend integration
 
 - Talks to a separate Python backend over JSON. URL comes from `VITE_API_BASE_URL`.
-- Always use `api.get/post/put/patch/delete` from `@/lib/api` — it handles base URL, JSON, Supabase bearer token, timeouts, and typed `ApiError`s (including the `isNetworkError` flag that distinguishes CORS/network from HTTP errors).
+- Call the backend through the named functions in `api` from `@/lib/api` (e.g. `api.listThreads()`); add one there for each new endpoint. They use `request` from `@/lib/http`, which handles base URL, JSON, Supabase bearer token, timeouts, and typed `ApiError`s (including the `isNetworkError` flag that distinguishes CORS/network from HTTP errors). Chat streaming is the exception: `useChat` calls the backend itself, with the token from `getAccessToken()`.
 - Auth is Supabase email. The bearer token is injected automatically via the `api` client; never thread tokens through component props.
 
 ## Testing
