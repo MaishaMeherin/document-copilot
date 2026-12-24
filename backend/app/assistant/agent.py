@@ -109,6 +109,12 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
     """Let only an answer through that its passages support. The model may correct it once."""
     problems = find_problems(answer, ctx.deps.passages)
     if not problems:
+        log.info(
+            "answer_passed_check",
+            answered=answer.answered,
+            citations=len(answer.citations),
+            calculations=len(answer.calculations),
+        )
         return answer
     log.info(
         "answer_failed_check",

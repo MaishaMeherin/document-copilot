@@ -39,6 +39,22 @@ ATTEMPTS = 4
 waiting = Hooks()
 
 
+@waiting.on.before_model_request
+async def log_request(ctx: RunContext, request_context: ModelRequestContext) -> ModelRequestContext:
+    log.info("asking_groq", request=ctx.usage.requests + 1, at_most=LIMITS.request_limit)
+    return request_context
+
+
+@waiting.on.after_model_request
+async def log_response(
+    ctx: RunContext, *, request_context: ModelRequestContext, response: ModelResponse
+) -> ModelResponse:
+    # What it called is logged by the tool, or by the check of the answer.
+    usage = response.usage
+    log.info("groq_replied", tokens_in=usage.input_tokens, tokens_out=usage.output_tokens)
+    return response
+
+
 @waiting.on.model_request_error
 async def wait_for_groq(
     ctx: RunContext, *, request_context: ModelRequestContext, error: Exception

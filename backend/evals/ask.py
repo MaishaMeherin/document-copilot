@@ -4,14 +4,19 @@ It only reads the database. Each question makes 2 to 9 Groq requests, and Groq a
 It also allows 8,000 tokens a minute. When they are used up, the agent waits, for up to a minute
 at a time, and prints that it does. Run from backend/ with:
     uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
+or in a notebook, where the steps appear below the cell as they happen:
+    from evals.ask import ask
+    await ask("How much did Apple spend on R&D in fiscal 2025?")
 """
 
 import argparse
 import asyncio
 import sys
 import textwrap
+import time
 from collections.abc import Sequence
 
+import structlog
 from pydantic_ai import capture_run_messages
 from pydantic_ai.messages import ModelMessage, ModelResponse
 
@@ -22,6 +27,8 @@ from app.database.engine import create_search_engine
 from app.retrieval.embeddings import load_model
 from app.retrieval.passages import SourcePassage
 from app.retrieval.retriever import DocumentRetriever
+
+log = structlog.get_logger()
 
 # How many characters of each cited passage are printed.
 PASSAGE_START = 200
@@ -35,6 +42,8 @@ def main() -> None:
 
 async def ask(question: str) -> str | None:
     """Print the answer, or return what went wrong. The agent logs its tool calls as it runs."""
+    started = time.perf_counter()
+    log.info("question_asked", question=question)
     engine = create_search_engine().execution_options(postgresql_readonly=True)
     deps = DocumentAgentDeps(DocumentRetriever(engine, load_model()))
     # Unlike the result, the messages are also there when the run fails.
@@ -44,6 +53,7 @@ async def ask(question: str) -> str | None:
         except AssistantError as error:
             return str(error)
         finally:
+            log.info("finished", seconds=round(time.perf_counter() - started, 1))
             print_usage(messages)
             await engine.dispose()
     print_answer(result.output, deps.passages)

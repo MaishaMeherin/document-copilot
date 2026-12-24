@@ -22,6 +22,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.groq import GroqModel
 from pydantic_ai.providers.groq import GroqProvider
+from structlog.testing import capture_logs
 
 from app.assistant import groq_limits
 from app.assistant.agent import (
@@ -364,6 +365,28 @@ def test_waits_when_groq_is_busy(groq_requests: list[httpx.Request], waits: list
     assert ask_groq(groq_requests, *replies, found=[ONE]) == ANSWER
     assert waits == [13, 2, 1]
     assert len({request.content for request in groq_requests[1:5]}) == 1
+
+
+def test_logs_each_step(groq_requests: list[httpx.Request], waits: list[float]) -> None:
+    busy = make_refusal(429, **{"retry-after": "13"})
+    replies = [make_reply(search()), busy, make_reply(give(UNSUPPORTED)), make_reply(give())]
+    with capture_logs() as logs:
+        ask_groq(groq_requests, *replies, found=[ONE])
+    assert [each["event"] for each in logs] == [
+        "asking_groq",
+        "groq_replied",
+        "search_filings",
+        "passages_shown",
+        "asking_groq",
+        "waiting_for_groq",
+        "groq_replied",
+        "answer_failed_check",
+        "asking_groq",
+        "groq_replied",
+        "answer_passed_check",
+    ]
+    assert [each["request"] for each in logs if each["event"] == "asking_groq"] == [1, 2, 3]
+    assert logs[1]["tokens_in"] == 1000
 
 
 def test_does_not_wait_for_ever(groq_requests: list[httpx.Request], waits: list[float]) -> None:
