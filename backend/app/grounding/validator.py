@@ -88,7 +88,8 @@ def check_figure(
         return None
     return (
         f"{figure.text} is not in {' or '.join(known)}, which you cite for it. Check the digits, "
-        "the unit, the minus sign and the passage ID."
+        "the unit, the minus sign and the passage ID. If you calculated it, write (calculated) "
+        "after it."
     )
 
 

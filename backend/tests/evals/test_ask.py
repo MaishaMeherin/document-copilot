@@ -17,33 +17,30 @@ PASSAGE = SourcePassage(
     filing_date=date(2025, 10, 31),
     page=24,
     section=None,
-    text="Research and development | $34,550",
+    text="| Research and development | $34,550 |\n" + "| Net sales | $416,161 |\n" * 20,
     source_url="https://www.sec.gov/aapl.htm",
 )
 
 
 def cite(*passage_ids: str) -> GroundedAnswer:
-    citations = [Citation(passage_id=passage_id, quote="$34,550") for passage_id in passage_ids]
+    citations = [Citation(passage_id=passage_id) for passage_id in passage_ids]
     return GroundedAnswer(answer="It was $34,550 million [P1].", citations=citations)
 
 
 def test_prints_the_source_of_each_citation(capsys: pytest.CaptureFixture[str]) -> None:
-    assert print_answer(cite("P1"), {"P1": PASSAGE}) is None
+    print_answer(cite("P1"), {"P1": PASSAGE})
     printed = capsys.readouterr().out
     assert "It was $34,550 million [P1]." in printed
     assert "[P1] Apple Inc., fiscal year 2025, page 24" in printed
-    assert "“$34,550”" in printed
+    # Only the start of the passage, on one line.
+    assert "    | Research and development | $34,550 | | Net sales | $416,161 |" in printed
+    assert "[...]" in printed and len(printed) < 500
     assert "https://www.sec.gov/aapl.htm" in printed
 
 
 def test_prints_an_answer_without_citations(capsys: pytest.CaptureFixture[str]) -> None:
-    assert print_answer(cite(), {"P1": PASSAGE}) is None
+    print_answer(cite(), {"P1": PASSAGE})
     assert "=== Citations ===\nNone" in capsys.readouterr().out
-
-
-def test_reports_citations_of_passages_that_were_never_shown() -> None:
-    problem = print_answer(cite("P1", "P7", "P9"), {"P1": PASSAGE})
-    assert problem == "The answer cites passages it was never shown: P7, P9"
 
 
 def test_adds_up_the_tokens_of_each_request(capsys: pytest.CaptureFixture[str]) -> None:

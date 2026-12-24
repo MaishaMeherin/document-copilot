@@ -1,6 +1,6 @@
 """Which passages the model sees, so that the conversation fits in one request to Groq."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import replace
 
 import structlog
@@ -31,7 +31,7 @@ def show_passages(
     ids = {passage.chunk_id: passage_id for passage_id, passage in deps.passages.items()}
     repeated = {ids.get(passage.chunk_id) for passage in found}.intersection(deps.visible)
     removable = [each for each in deps.visible if each not in keep and each not in repeated]
-    room = REQUEST_TOKENS - count_conversation(ctx) - TOKENS_PER_CALL * count_calls_left(ctx)
+    room = count_room(ctx)
 
     blocks = []
     new = []
@@ -45,10 +45,8 @@ def show_passages(
         block = write_out(passage_id, passage)
         size = estimate_tokens(block)
         while size > room and removable:
-            oldest = removable.pop(0)
-            room += estimate_tokens(write_out(oldest, deps.passages[oldest]))
-            deps.visible.remove(oldest)
-            removed.append(oldest)
+            removed.append(removable.pop(0))
+            room += hide(deps, removed[-1])
         if size > room:
             left_out.append(f"{passage.ticker} {passage.fiscal_year}")
             continue
@@ -67,11 +65,37 @@ def show_passages(
     return "\n\n".join(blocks)
 
 
+def make_room(ctx: RunContext[DocumentAgentDeps], message: str, keep: Collection[str]) -> None:
+    """Remove passages that are not in keep, oldest first, until this message to the model fits."""
+    removable = [each for each in ctx.deps.visible if each not in keep]
+    room = count_room(ctx) - estimate_tokens(message)
+    removed = []
+    while room < 0 and removable:
+        removed.append(removable.pop(0))
+        room += hide(ctx.deps, removed[-1])
+    if removed:
+        log.info("made_room", removed=removed)
+
+
+def hide(deps: DocumentAgentDeps, passage_id: str) -> int:
+    """Take a passage out of what the model sees, and return how many tokens that frees."""
+    deps.visible.remove(passage_id)
+    return estimate_tokens(write_out(passage_id, deps.passages[passage_id]))
+
+
+def count_room(ctx: RunContext[DocumentAgentDeps]) -> int:
+    """Return the tokens that can be added now, with some kept for the tool calls that are left."""
+    return REQUEST_TOKENS - count_conversation(ctx) - TOKENS_PER_CALL * count_calls_left(ctx)
+
+
 def count_conversation(ctx: RunContext[DocumentAgentDeps]) -> int:
     """Return the tokens of the conversation so far, as Groq counted them for its last response."""
-    usage = ctx.messages[-1].usage
-    # Groq gives no count with a response that it rejected. Then assume that there is no room.
-    return usage.input_tokens + usage.output_tokens or REQUEST_TOKENS
+    response = ctx.messages[-1]
+    if response.usage.total_tokens:
+        return response.usage.total_tokens
+    # Groq gives no count with a response that it rejected. Then assume that the request was full.
+    calls = "".join(call.args_as_json_str() for call in response.tool_calls)
+    return REQUEST_TOKENS + estimate_tokens(calls)
 
 
 def remove_passages(

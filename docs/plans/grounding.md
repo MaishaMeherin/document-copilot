@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Step 1 is built and tested.** It is not connected to the agent yet, which is step 2.
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested,** with a stand-in model. Step 3, trying it with Groq, is next.
 
 ## Goal
 
@@ -27,7 +27,8 @@ The check is ordinary Python code. It uses no LLM, network or database.
 | When may an answer leave out the minus sign or brackets? | When its words give the direction: "a loss of $924 million", "spent $131.8 billion". Filings also put ordinary spending in brackets, so a stricter rule would reject correct answers about capital expenditures |
 | What happens when an answer fails? | Tell the model what is wrong and let it correct the answer once. If that fails too, the user gets an `AssistantError`. Three requests are kept for the answer instead of two, so at most 9 per question |
 | When may an answer have no citations? | Only if it has no figures and the model sets the new field `answered` to false, because the filings do not answer the question or it must decline |
-| What does the `quote` field become? | It is removed in step 2. In the Amazon answer, the quotes were about a third of the output tokens |
+| What does the `quote` field become? | It was removed in step 2. In the Amazon answer, the quotes were about a third of the output tokens |
+| How is there room for a correction? | Passages that the answer does not cite are removed, oldest first, and only if needed ([below](#room-for-a-correction)) |
 
 ## What the live answers showed
 
@@ -57,22 +58,25 @@ From the brief's Amazon question, answered on 2026-12-24:
 - In the saved answer, all 1,386 ways to change one digit of a cited figure were found, and so were all 30 removed citations. Of 150 wrong IDs, 135 were found. The other 15 are not mistakes, because the figure is in that passage too.
 - 1,282 figures from the tables of the filings, each written as an answer, were all accepted. After changing one digit, 16 of them (1.2%) still passed, because the passage had that number somewhere else.
 
-### Step 2: Connect it to the agent
+### Step 2: Connect it to the agent (done on 2026-12-24)
 
-**This is next.** It needs no Groq calls: use a stand-in model, as in `backend/tests/assistant/test_agent.py`. Do the parts in this order, so that the tests pass after each one.
+- **The check runs on every answer:** `check_answer` in `backend/app/assistant/agent.py`, an `output_validator`. It sends the problems back to the model as the result of its `final_result` call.
+- **One correction, and a spare for Groq:** `ANSWER_REQUESTS` is 3 and the request limit 9, in `backend/app/assistant/groq_limits.py`. `retries={"output": 2}` alone would allow two corrections, so `has_failed_check` in `DocumentAgentDeps` allows only one.
+- **A clear message** when the corrected answer fails too: it did not match the filings, so it is not shown.
+- **Room for the correction:** `make_room` in `backend/app/assistant/context.py` ([below](#room-for-a-correction)).
+- **The model is told the rules** in `instructions.md`, `outputs.py` and the problems themselves: when to write "(calculated)", and when to set `answered` to false.
+- **`quote` is gone.** `ask.py` prints the start of the passage instead, and no longer checks the IDs itself.
 
-1. **Run the check on every answer** in `backend/app/assistant/agent.py`. A Pydantic AI `output_validator` that raises `ModelRetry` with the problems sends them back to the model as the result of its `final_result` call.
-2. **Allow one correction, and keep a spare for Groq:**
-   - In `backend/app/assistant/groq_limits.py`, raise `ANSWER_REQUESTS` to 3 and the request limit to 9. The searches stay at 6.
-   - Set `retries={"output": 2}` on the agent. The default of 1 is shared by failed checks and by malformed `final_result` calls, so one of each would end the run.
-   - With 2, a model that Groq never rejects would get two corrections. The decision is one, so count the failed checks, for example in `DocumentAgentDeps`.
-3. **Give the user a clear message** when the corrected answer fails too. Today it would be "The model gave no usable answer, after at most 6 searches", which is not what happened.
-4. **Make room for the correction** ([below](#room-for-a-correction)).
-5. **Tell the model the rules** in `instructions.md` and in the descriptions in `outputs.py`: write "(calculated)" after a calculated figure or in its heading, and set `answered` to false when the filings do not answer or it must decline. The problem for a figure that is not in its cited passage should mention the mark too. Now it does not, and in a sentence a calculated figure often stands beside a citation.
-6. **Remove `quote`** from `outputs.py`, `instructions.md`, `ask.py`, the tests and [architecture.md](../architecture.md). Let `ask.py` print the start of the passage instead.
-7. **Let `ask.py` use the check.** `print_answer` has its own test for unknown passage IDs, which `find_problems` replaces.
+If tool calls are left, the model may also search again before it corrects its answer.
 
-**Check:** with a stand-in model, a wrong answer is corrected on the second try, one that stays wrong gives an `AssistantError`, and a rejection by Groq in between does not use up the correction. No request is over 8,000 tokens.
+**Result:** passed, in `backend/tests/assistant/`:
+
+- A wrong answer is corrected on the second try, and one that stays wrong gives an `AssistantError`.
+- A rejection by Groq, or a malformed answer, does not use up the correction, in either order.
+- The saved Amazon answer, after six searches, is corrected with no request over 8,000 tokens.
+- The code was also broken on purpose in 22 ways, and each made at least one test fail.
+
+`ask.py` was also run on the live filings with a stand-in model. A wrong digit was corrected, and a wrong passage ID in the correction gave the message.
 
 How the retries work was tried with a stand-in model on 2026-12-24:
 
@@ -95,7 +99,15 @@ Groq refuses a request over 8,000 tokens. The request for a correction holds the
 | New answer | 747 |
 | Total | 8,753 |
 
-So a correction does not always fit, even without quotes. Suggestion, not decided or tried: before asking for one, remove passages that the answer does not cite, oldest first, until it fits. `remove_passages` in `backend/app/assistant/context.py` already takes everything out that is not in `deps.visible`. The six passages that the Amazon answer cites take only 2,759 tokens. The risk is a wrong passage ID, because the right passage may then be gone.
+So a correction does not always fit, even without quotes. The user decided on 2026-12-24: before asking for one, remove passages that the answer does not cite, oldest first, until it fits. If there is room, nothing is removed.
+
+With the saved Amazon answer after six searches, four passages, together 993 tokens, were removed, and the six that it cites stayed. By our estimate, the request for the correction was 6,891 tokens, and 7,647 with the new answer.
+
+What can still go wrong:
+
+- **The right passage may be gone,** if the answer cited a wrong one. The model can only search for it again if it has tool calls left.
+- **Everything may be cited.** Then nothing can be removed. If Groq refuses the request, the user is told to ask a narrower question.
+- **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,681 tokens, and 8,437 with the new answer. We do not know whether Groq refuses that, because the request itself is under 8,000.
 
 ### Step 3: Try it with Groq, with the user's permission
 

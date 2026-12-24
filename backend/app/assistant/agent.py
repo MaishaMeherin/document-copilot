@@ -12,7 +12,7 @@ from pydantic_ai.providers.groq import GroqProvider
 from pydantic_ai.run import AgentRunResult
 from pydantic_ai.settings import ModelSettings
 
-from app.assistant.context import remove_passages, show_passages
+from app.assistant.context import make_room, remove_passages, show_passages
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import (
     LIMITS,
@@ -23,6 +23,8 @@ from app.assistant.groq_limits import (
 )
 from app.assistant.outputs import GroundedAnswer
 from app.config import settings
+from app.grounding.figures import find_passage_ids
+from app.grounding.validator import find_problems
 from app.retrieval.passages import SearchFilters, Section
 
 log = structlog.get_logger()
@@ -48,6 +50,12 @@ LAST_CALL = (
     "the question, say that you did not find it in the filings."
 )
 
+CORRECTION = (
+    "This answer was not accepted, because the passages do not support all of it:\n{problems}\n"
+    "Correct these and call `final_result` once more, with the whole answer. Leave out what the "
+    "passages do not support."
+)
+
 
 class AssistantError(Exception):
     """No answer could be given. The message is written for the user."""
@@ -70,6 +78,9 @@ agent = Agent(
     output_type=GroundedAnswer,
     instructions=INSTRUCTIONS,
     model_settings=choose_settings,
+    # Malformed answers and those that fail check_answer share this. The default is 1, which would
+    # leave no correction after a malformed one.
+    retries={"output": 2},
     capabilities=[waiting, ProcessHistory(remove_passages)],
 )
 
@@ -92,6 +103,26 @@ async def answer_question(question: str, deps: DocumentAgentDeps) -> AgentRunRes
                 "such as one about a single company and year."
             ) from error
         raise
+
+
+@agent.output_validator
+def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> GroundedAnswer:
+    """Let only an answer through that its passages support. The model may correct it once."""
+    problems = find_problems(answer, ctx.deps.passages)
+    if not problems:
+        return answer
+    log.info("answer_failed_check", problems=problems, answer=answer.answer)
+    if ctx.deps.has_failed_check:
+        raise AssistantError(
+            "The model's answer did not match the filings, even after a correction, so it is not "
+            "shown. Ask again, or try a narrower question, such as one about a single company and "
+            "year."
+        )
+    ctx.deps.has_failed_check = True
+    correction = CORRECTION.format(problems="\n".join(f"- {problem}" for problem in problems))
+    cited = [citation.passage_id for citation in answer.citations]
+    make_room(ctx, correction, keep=cited + find_passage_ids(answer.answer))
+    raise ModelRetry(correction)
 
 
 @agent.tool

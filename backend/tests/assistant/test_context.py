@@ -3,11 +3,11 @@ from uuid import UUID
 
 import pytest
 from pydantic_ai import RunContext
-from pydantic_ai.messages import ModelResponse
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RequestUsage, RunUsage
 
-from app.assistant.context import show_passages, write_out
+from app.assistant.context import make_room, show_passages, write_out
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import MOST_CALLS, REQUEST_TOKENS, TOKENS_PER_CALL, estimate_tokens
 from app.retrieval.passages import SourcePassage
@@ -36,8 +36,8 @@ def deps() -> DocumentAgentDeps:
     return DocumentAgentDeps(retriever=None)
 
 
-def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room: int = 5) -> str:
-    """Show the passages when there is room for this many, before removing any."""
+def make_context(deps: DocumentAgentDeps, room: int) -> RunContext[DocumentAgentDeps]:
+    """A conversation with room for this many passages, before removing any."""
     # Three more tool calls are left, and each needs some room too.
     free = room * SIZE + 3 * TOKENS_PER_CALL
     # The last response is sent back too, so its tokens count.
@@ -45,8 +45,11 @@ def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room:
     used = RequestUsage(input_tokens=REQUEST_TOKENS - free - written, output_tokens=written)
     usage = RunUsage(requests=MOST_CALLS - 3)
     messages = [ModelResponse(parts=[], usage=used)]
-    ctx = RunContext(deps=deps, model=TestModel(), usage=usage, messages=messages)
-    return show_passages(ctx, found, keep)
+    return RunContext(deps=deps, model=TestModel(), usage=usage, messages=messages)
+
+
+def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room: int = 5) -> str:
+    return show_passages(make_context(deps, room), found, keep)
 
 
 def test_shows_only_what_fits_and_says_what_does_not(deps: DocumentAgentDeps) -> None:
@@ -119,3 +122,39 @@ def test_without_a_token_count_new_passages_only_replace_others(deps: DocumentAg
     )
     show_passages(ctx, [TWO, THREE], [])
     assert deps.visible == ["P2"]
+
+
+# As long as one of the passages, by the estimate.
+MESSAGE = "word " * SIZE
+
+
+@pytest.mark.parametrize(
+    ("room", "left"),
+    [(1, ["P1", "P2", "P3", "P4"]), (0, ["P1", "P3", "P4"]), (-1, ["P1", "P4"])],
+)
+def test_a_message_only_removes_as_many_passages_as_it_needs(
+    deps: DocumentAgentDeps, room: int, left: list[str]
+) -> None:
+    show(deps, ONE, TWO, THREE, make_passage(4))
+    make_room(make_context(deps, room), MESSAGE, keep=["P1"])
+    assert deps.visible == left
+    # A citation of a removed passage can still be checked.
+    assert list(deps.passages) == ["P1", "P2", "P3", "P4"]
+
+
+def test_a_message_never_removes_a_kept_passage(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO, THREE)
+    # P9 was never shown: the model can make up an ID.
+    make_room(make_context(deps, room=-5), MESSAGE, keep=["P3", "P1", "P9"])
+    assert deps.visible == ["P1", "P3"]
+
+
+def test_without_a_token_count_the_rejected_answer_is_estimated(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO, THREE)
+    answer = ToolCallPart("final_result", {"answer": "word " * SIZE})
+    ctx = make_context(deps, room=0)
+    ctx.usage.requests = MOST_CALLS
+    ctx.messages[:] = [ModelResponse(parts=[answer], usage=RequestUsage())]
+    # The answer and the message each need the room of one passage, and a few tokens more.
+    make_room(ctx, "word " * (SIZE - 20), keep=[])
+    assert deps.visible == ["P3"]

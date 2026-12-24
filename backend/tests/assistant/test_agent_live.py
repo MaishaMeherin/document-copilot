@@ -26,7 +26,7 @@ def test_tools_find_the_answer_in_the_live_filings() -> None:
                 {"query": QUESTION, "keep": [], "tickers": ["AAPL"], "fiscal_years": [2025]},
             ),
             ToolCallPart("read_surrounding_chunks", {"passage_id": "P1", "keep": ["P1"]}),
-            ToolCallPart("final_result", {"answer": "", "citations": []}),
+            ToolCallPart("final_result", {"answer": "", "citations": [], "answered": False}),
         ]
     )
 

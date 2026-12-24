@@ -50,7 +50,7 @@ PASSAGES = {"P1": make_passage(TABLE), "P2": make_passage("Demand was strong in 
 
 
 def check(text: str, *listed: str, answered: bool = True) -> list[str]:
-    citations = [Citation(passage_id=passage_id, quote="") for passage_id in listed]
+    citations = [Citation(passage_id=passage_id) for passage_id in listed]
     return find_problems(
         GroundedAnswer(answer=text, citations=citations, answered=answered), PASSAGES
     )
@@ -185,7 +185,7 @@ def test_reports_a_figure_that_the_passage_does_not_support(text: str) -> None:
 
 def test_needs_the_unit_of_a_table_that_is_in_millions() -> None:
     passages = {"P1": make_passage("| (in millions) | 2025 |\n| - | - |\n| R&D | $34,550 |")}
-    citations = [Citation(passage_id="P1", quote="")]
+    citations = [Citation(passage_id="P1")]
     for text, count in [("$34,550 million", 0), ("$34,550", 1)]:
         answer = GroundedAnswer(answer=f"R&D was {text} [P1].", citations=citations)
         assert len(find_problems(answer, passages)) == count

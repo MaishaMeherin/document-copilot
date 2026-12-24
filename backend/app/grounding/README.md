@@ -1,6 +1,6 @@
 # Grounding
 
-Compares a finished answer with the passages that the agent was shown, and lists what they do not support. It is ordinary Python: no LLM, network or database. **It is not connected to the agent yet**, so nothing runs it outside the tests. That is [step 2 of the plan](../../../docs/plans/grounding.md#step-2-connect-it-to-the-agent).
+Compares a finished answer with the passages that the agent was shown, and lists what they do not support. It is ordinary Python: no LLM, network or database. The agent runs it on every answer, before anyone sees it.
 
 - [`validator.py`](validator.py): `find_problems` compares the answer with the passages.
 - [`figures.py`](figures.py): finds the numbers in a text, each with its unit, sign, citation and mark.
@@ -26,6 +26,15 @@ flowchart TD
 `find_problems` returns one sentence for each problem, written for the model. An empty list means that the answer passes.
 
 An answer without any citation passes only if `answered` is false and it has no figures. A mark does not help there, because a calculation needs figures from the filings.
+
+## When an answer fails
+
+`check_answer` in [`agent.py`](../assistant/agent.py) runs the check:
+
+1. The model gets the list of problems, and may correct its answer once. If there is no room for that in Groq's 8,000 tokens, passages that the answer does not cite are removed first, oldest first.
+2. If the corrected answer fails too, the user gets an `AssistantError` with a clear message, and never the answer.
+
+Each failure is logged as `answer_failed_check`, with the answer and its problems.
 
 ## The rules
 
@@ -85,13 +94,15 @@ The [plan](../../../docs/plans/grounding.md#known-limits) has the full list, and
 
 ## In your own code
 
+An answer from `answer_question` has already passed. To check another one:
+
 ```python
 from app.grounding.validator import find_problems
 
-problems = find_problems(result.output, deps.passages)
+problems = find_problems(answer, deps.passages)
 ```
 
-`result` is what `answer_question` returns, and `deps` is the `DocumentAgentDeps` made for that question. `deps.passages` also holds the passages that were removed to make room, so those can still be cited.
+`answer` is a `GroundedAnswer`, and `deps` is the `DocumentAgentDeps` made for that question. `deps.passages` also holds the passages that were removed to make room, so those can still be cited.
 
 ## More detail
 

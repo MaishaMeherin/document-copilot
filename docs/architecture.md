@@ -141,7 +141,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator is built but not connected to the agent yet (Phase 7), and the agent is not connected to the chat (Phase 8).
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks every answer. The agent is not connected to the chat yet (Phase 8).
 
 Recommended backend modules:
 
@@ -188,11 +188,11 @@ class DocumentAgentDeps:
     retriever: DocumentRetriever
     passages: dict[str, SourcePassage]  # every passage shown to the model, by short ID
     visible: list[str]  # the IDs of those that it still sees, oldest first
+    has_failed_check: bool  # whether an answer already failed the check: only one correction
 
 
 class Citation(BaseModel):
     passage_id: str  # "P3"
-    quote: str
 
 
 class GroundedAnswer(BaseModel):
@@ -214,9 +214,10 @@ The agent has two tools:
 
 `answer_question` in `agent.py` is the only way to run the agent, because it applies the limits:
 
-- **At most 6 tool calls and 8 model requests per question.** Groq allows 100 requests a day.
+- **At most 6 tool calls and 9 model requests per question.** Groq allows 100 requests a day.
 - **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left.
-- **The last two requests are for the answer.** Each tool result says how many calls are left, and after the sixth, Groq is told to call the answer tool by name. Without this, the model used its last request for another search and gave no answer. The second one is a spare, because Groq sometimes rejects an answer whose tool call is malformed.
+- **The last three requests are for the answer.** Each tool result says how many calls are left, and after the sixth, Groq is told to call the answer tool by name. Without this, the model used its last request for another search and gave no answer. One is to give it, one to correct it, and one is a spare, because Groq sometimes rejects an answer whose tool call is malformed.
+- **It only returns an answer that passed the [grounding check](../backend/app/grounding/README.md).** The model may correct a failed one once. If that fails too, the user gets a message instead of the answer.
 - **It waits for the limit per minute.** When Groq says to wait up to a minute, the agent does, logs `waiting_for_groq`, and sends the same request again, up to three times. The Groq library's own waiting is turned off, because it is silent. For a longer wait, which means the daily limit, the user gets a message instead.
 
 The instructions, in `instructions.md`, encode the product contract:
@@ -377,7 +378,7 @@ The backend should enforce these invariants:
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-None of this is enforced yet: so far it is only asked for in the agent's instructions. `find_problems` in `grounding/validator.py` compares an answer with the `passages` in the agent's dependencies, and connecting it to the agent is the next step of Phase 7. Quotes are not compared, because the model shortens them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
+`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the `passages` in the agent's dependencies. The model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model gives no quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 

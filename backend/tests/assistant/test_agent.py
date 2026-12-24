@@ -3,6 +3,7 @@ import json
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
 
@@ -54,10 +55,17 @@ def make_passage(number: int, **details: object) -> SourcePassage:
 
 
 ONE, TWO, THREE = (make_passage(number) for number in (1, 2, 3))
-ANSWER = GroundedAnswer(
-    answer="R&D expense was $34,550 million [P1].",
-    citations=[Citation(passage_id="P1", quote="Research and development | $34,550")],
-)
+
+
+def write_answer(text: str, *cited: str, answered: bool = True) -> GroundedAnswer:
+    citations = [Citation(passage_id=passage_id) for passage_id in cited]
+    return GroundedAnswer(answer=text, citations=citations, answered=answered)
+
+
+ANSWER = write_answer("R&D expense grew [P1].", "P1")
+# None of the passages above has this figure.
+UNSUPPORTED = write_answer("R&D expense was $34,550 million [P1].", "P1")
+NOT_FOUND = write_answer("I did not find this in the filings.", answered=False)
 
 
 class StandInRetriever:
@@ -147,8 +155,8 @@ def test_filters_are_optional_and_may_be_null() -> None:
 
 
 def test_says_what_there_is_when_no_filing_matches() -> None:
-    model = StandInModel(search(tickers=["TSLA"]), give())
-    run(model, DocumentAgentDeps(StandInRetriever([])))
+    model = StandInModel(search(tickers=["TSLA"]), give(NOT_FOUND))
+    assert run(model, DocumentAgentDeps(StandInRetriever([]))) == NOT_FOUND
     assert model.told[0].content.startswith(NOTHING_FOUND)
     for ticker in ("AAPL", "AMZN", "GOOGL", "MSFT", "NVDA"):
         assert ticker in NOTHING_FOUND
@@ -214,7 +222,41 @@ def test_a_model_that_never_answers_is_stopped() -> None:
     model = StandInModel(*[search()] * 9)
     with pytest.raises(AssistantError, match="no usable answer, after at most 6 searches"):
         run(model, DocumentAgentDeps(retriever))
-    assert model.requests == 8
+    assert model.requests == 9
+
+
+def test_the_model_can_correct_an_answer_that_fails_the_check() -> None:
+    model = StandInModel(search(), give(UNSUPPORTED), give())
+    assert run(model, DocumentAgentDeps(StandInRetriever([ONE]))) == ANSWER
+    told = model.told[-1]
+    assert (told.tool_name, told.outcome) == ("final_result", "retried")
+    assert "- $34,550 million is not in P1, which you cite for it." in told.content
+
+
+def test_an_answer_that_stays_wrong_is_not_given() -> None:
+    model = StandInModel(search(), *[give(UNSUPPORTED)] * 2, give())
+    with pytest.raises(AssistantError, match="did not match the filings, even after a correction"):
+        run(model, DocumentAgentDeps(StandInRetriever([ONE])))
+    # The good answer after it is never asked for, because there is only one correction.
+    assert model.requests == 3
+
+
+def test_the_model_may_search_again_to_correct_its_answer() -> None:
+    supported = make_passage(2, text="R&D expense was $34,550 million.")
+    corrected = write_answer("R&D expense was $34,550 million [P2].", "P2")
+    model = StandInModel(search(), give(UNSUPPORTED), search("total"), give(corrected))
+    assert run(model, DocumentAgentDeps(StandInRetriever([ONE], [supported]))) == corrected
+
+
+def test_the_instructions_name_what_the_check_needs() -> None:
+    assert 'write "(calculated)" right after it' in INSTRUCTIONS
+    assert INSTRUCTIONS.count("set `answered` to false") == 2
+
+
+def test_every_question_can_be_corrected_once() -> None:
+    for _ in range(2):
+        model = StandInModel(search(), give(UNSUPPORTED), give())
+        assert run(model, DocumentAgentDeps(StandInRetriever([ONE]))) == ANSWER
 
 
 @pytest.mark.parametrize("call", [search("research", ["P1"]), read_around("P2", ["P1"])])
@@ -278,7 +320,9 @@ def make_reply(call: ToolCallPart, tokens: int = 1000) -> httpx.Response:
     }
     choice = {"index": 0, "finish_reason": "tool_calls", "message": message}
     details = {"id": "1", "object": "chat.completion", "created": 1, "model": "stand-in"}
-    usage = {"prompt_tokens": tokens, "completion_tokens": 50, "total_tokens": tokens + 50}
+    written = 50 + estimate_tokens(call.args_as_json_str())
+    usage = {"prompt_tokens": tokens, "completion_tokens": written}
+    usage["total_tokens"] = tokens + written
     return httpx.Response(200, json={**details, "choices": [choice], "usage": usage})
 
 
@@ -307,12 +351,12 @@ def waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 def test_waits_when_groq_is_busy(groq_requests: list[httpx.Request], waits: list[float]) -> None:
-    busy = [make_refusal(429, **{"retry-after": seconds}) for seconds in ("13", "2")]
+    busy = [make_refusal(429, **{"retry-after": seconds}) for seconds in ("13", "2", "1")]
     replies = [make_reply(search()), *busy, *[make_reply(search())] * 5, make_reply(give())]
-    # The refused requests do not count towards the limit of 8 for each question.
+    # The refused requests do not count towards the limit of 9 for each question.
     assert ask_groq(groq_requests, *replies, found=[ONE]) == ANSWER
-    assert waits == [13, 2]
-    assert groq_requests[1].content == groq_requests[2].content == groq_requests[3].content
+    assert waits == [13, 2, 1]
+    assert len({request.content for request in groq_requests[1:5]}) == 1
 
 
 def test_does_not_wait_for_ever(groq_requests: list[httpx.Request], waits: list[float]) -> None:
@@ -388,6 +432,68 @@ def test_a_rejected_answer_gets_another_try(groq_requests: list[httpx.Request]) 
     assert last["tool_choice"]["function"]["name"] == "final_result"
 
 
+# One without its citations, which Pydantic AI refuses itself if Groq lets it through.
+MALFORMED = ToolCallPart("final_result", {"answer": "R&D expense grew [P1]."})
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        [make_reply(give(UNSUPPORTED)), make_rejection(WRONG_ANSWER)],
+        [make_rejection(WRONG_ANSWER), make_reply(give(UNSUPPORTED))],
+        [make_reply(give(UNSUPPORTED)), make_reply(MALFORMED)],
+        [make_reply(MALFORMED), make_reply(give(UNSUPPORTED))],
+        # Groq can also reject one that Pydantic AI accepts, and then gives no token count.
+        [make_rejection(give(UNSUPPORTED)), make_rejection(WRONG_ANSWER)],
+    ],
+)
+def test_a_rejection_does_not_use_up_the_correction(
+    groq_requests: list[httpx.Request], answers: list[httpx.Response]
+) -> None:
+    replies = [*[make_reply(search())] * 6, *answers, make_reply(give())]
+    assert ask_groq(groq_requests, *replies, found=[ONE]) == ANSWER
+
+
+SAVED = json.loads(
+    (Path(__file__).parents[1] / "grounding" / "amazon_answer.json").read_text(encoding="utf-8")
+)
+
+
+def test_a_long_answer_can_be_corrected_within_the_limit(
+    groq_requests: list[httpx.Request],
+) -> None:
+    """The real Amazon answer, whose margins are not marked as calculated."""
+    found = [SourcePassage(**passage) for passage in SAVED["passages"].values()]
+    cited = [citation["passage_id"] for citation in SAVED["citations"]]
+    # P5 is only cited in the list, and P1 only in the text. Neither may make room.
+    first = write_answer(SAVED["answer"].replace(" [P5]", ""), *[c for c in cited if c != "P1"])
+    marked = SAVED["answer"].replace("Operating Margin |", "Operating Margin (calculated) |")
+    corrected = write_answer(marked, *cited)
+    rejected = ToolCallPart("json", corrected.model_dump())
+    calls = [*[search(keep=cited)] * 6, give(first), rejected, give(corrected)]
+    deps = DocumentAgentDeps(StandInRetriever(*[found[i : i + 4] for i in range(0, 24, 4)]))
+    sizes = []
+    visible = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        sizes.append(count_tokens(json.loads(request.content)))
+        visible.append([*deps.visible])
+        call = calls[len(sizes) - 1]
+        return make_rejection(call) if call is rejected else make_reply(call, tokens=sizes[-1])
+
+    with use_groq(handle):
+        assert asyncio.run(answer_question(SAVED["question"], deps)).output == corrected
+    assert list(deps.passages.values()) == found
+    written = estimate_tokens(give(corrected).args_as_json_str())
+    # The conversation, the first answer, its problems and the new answer.
+    assert sizes[7] + written < 8000
+    # Also when Groq rejects the correction, and the model has to write it again.
+    assert max(sizes) < 8000
+    # Only the oldest passages that the answer does not cite made room.
+    removed = [each for each in visible[6] if each not in visible[7]]
+    assert removed and removed == [each for each in visible[6] if each not in cited][: len(removed)]
+
+
 def test_says_so_when_every_answer_is_rejected(groq_requests: list[httpx.Request]) -> None:
     replies = [make_reply(search()), *[make_rejection(WRONG_ANSWER)] * 8]
     with pytest.raises(AssistantError, match="no usable answer"):
@@ -436,7 +542,7 @@ def test_groq_gets_complete_tool_descriptions(groq_requests: list[httpx.Request]
     # The model does not see definitions that are only referred to, so it would have to guess.
     assert "$ref" not in json.dumps(tools)
     citation = tools["final_result"]["parameters"]["properties"]["citations"]["items"]
-    assert set(citation["properties"]) == {"passage_id", "quote"}
+    assert set(citation["properties"]) == {"passage_id"}
     filters = tools["search_filings"]["parameters"]["properties"]
     assert set(Section) <= set(filters["section"]["anyOf"][0]["enum"])
     assert all(description["description"] for description in filters.values())

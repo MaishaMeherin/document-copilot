@@ -14,11 +14,12 @@ from pydantic_ai.usage import UsageLimits
 
 log = structlog.get_logger()
 
-# At least 12 questions a day. A simple one needs only 2 requests.
-LIMITS = UsageLimits(request_limit=8)
-# The last requests are only for the answer. Groq sometimes rejects one, because the model called
-# a tool that does not exist or left something out. It then gets one more try.
-ANSWER_REQUESTS = 2
+# At least 11 questions a day. A simple one needs only 2 requests.
+LIMITS = UsageLimits(request_limit=9)
+# The last requests are only for the answer: one to give it, one to correct it if it fails the
+# grounding check, and a spare. Groq sometimes rejects one, because the model called a tool that
+# does not exist or left something out.
+ANSWER_REQUESTS = 3
 MOST_CALLS = LIMITS.request_limit - ANSWER_REQUESTS
 
 # Groq refuses a request over 8,000 tokens, however long we wait. The rest is for the answer, and

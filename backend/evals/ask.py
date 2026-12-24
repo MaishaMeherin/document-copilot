@@ -1,6 +1,6 @@
 """Ask the agent one question, and print its tool calls, answer, citations and token usage.
 
-It only reads the database. Each question makes 2 to 8 Groq requests, and Groq allows 100 a day.
+It only reads the database. Each question makes 2 to 9 Groq requests, and Groq allows 100 a day.
 It also allows 8,000 tokens a minute. When they are used up, the agent waits, for up to a minute
 at a time, and prints that it does. Run from backend/ with:
     uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
@@ -9,6 +9,7 @@ at a time, and prints that it does. Run from backend/ with:
 import argparse
 import asyncio
 import sys
+import textwrap
 from collections.abc import Sequence
 
 from pydantic_ai import capture_run_messages
@@ -21,6 +22,9 @@ from app.database.engine import create_search_engine
 from app.retrieval.embeddings import load_model
 from app.retrieval.passages import SourcePassage
 from app.retrieval.retriever import DocumentRetriever
+
+# How many characters of each cited passage are printed.
+PASSAGE_START = 200
 
 
 def main() -> None:
@@ -42,7 +46,8 @@ async def ask(question: str) -> str | None:
         finally:
             print_usage(messages)
             await engine.dispose()
-    return print_answer(result.output, deps.passages)
+    print_answer(result.output, deps.passages)
+    return None
 
 
 def print_usage(messages: Sequence[ModelMessage]) -> None:
@@ -60,25 +65,18 @@ def print_usage(messages: Sequence[ModelMessage]) -> None:
     print(f"Total: {total:,}, or {total - cached:,} without the cached ones")
 
 
-def print_answer(answer: GroundedAnswer, passages: dict[str, SourcePassage]) -> str | None:
-    """Print the answer and its citations, or return which cited passages do not exist."""
+def print_answer(answer: GroundedAnswer, passages: dict[str, SourcePassage]) -> None:
+    """Print the answer, and where each citation is from. The agent has already checked them."""
     print(f"\n=== Answer ===\n{answer.answer}\n\n=== Citations ===")
-    unknown = []
     for citation in answer.citations:
-        passage = passages.get(citation.passage_id)
-        if passage is None:
-            unknown.append(citation.passage_id)
-            continue
+        passage = passages[citation.passage_id]
         print(
             f"[{citation.passage_id}] {passage.company}, fiscal year {passage.fiscal_year}, "
             f"page {passage.page or 'not numbered'}\n"
-            f"    “{citation.quote}”\n    {passage.source_url}"
+            f"    {textwrap.shorten(passage.text, PASSAGE_START)}\n    {passage.source_url}"
         )
     if not answer.citations:
         print("None")
-    return (
-        f"The answer cites passages it was never shown: {', '.join(unknown)}" if unknown else None
-    )
 
 
 if __name__ == "__main__":
