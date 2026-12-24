@@ -37,14 +37,13 @@ backend/
 ├── app/
 │   ├── main.py          # FastAPI entrypoint
 │   ├── config.py        # Pydantic settings — single source of truth for env
-│   ├── api/             # FastAPI routers (chat, ingest, auth)
+│   ├── api/             # FastAPI routes for the chat, and the error responses
 │   ├── auth/            # Supabase JWT verification + current user dependency
 │   ├── chat/            # turn orchestration, AI SDK message conversion, streaming
 │   ├── assistant/       # PydanticAI agent, deps, outputs, instructions (its README.md explains the whole pipeline, with diagrams)
 │   ├── retrieval/       # embedding model, pgvector/full-text queries, RRF fusion, source passage lookup
 │   ├── grounding/       # citation validation and answer grounding checks, including repeating its calculations, looking up its quotes and repairing three small slips, run on every answer by check_answer in assistant/agent.py (see its README.md)
-│   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search and saving answers, chat queries
-│   └── prompts/         # prompt/instruction templates if not colocated with assistant
+│   └── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search and saving answers, chat queries
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)
 ├── evals/               # questions with their expected pages, the script that scores the search against them, ask.py to ask the agent one question, chat_without_groq.py to run the app with a stand-in model, and in answers/ the saved results of the brief's 10 questions
 ├── notebooks/           # for reading results; chunking.ipynb checks the chunks, saved_chunks.ipynb the saved rows, evaluation_questions.ipynb the expected pages, search_scores.ipynb the search's scores and misses, research_pipeline.ipynb one question through search, agent and grounding check, with live Groq calls, brief_questions.ipynb the answers to the brief's 10 questions with a verdict for each

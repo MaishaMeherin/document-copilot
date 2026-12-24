@@ -15,7 +15,7 @@ It covers two parts of the retrieval system:
 
 **How this was checked:** by reading the code, running the fast tests, read-only database queries, and reproducing failures in memory with the stand-in model from the tests. No Groq calls were made. Findings are marked Verified (seen in the code or measured) or Inferred.
 
-**The code was changing at the time.** Another session was adding a retry for requests that Groq refuses as too large. This plan therefore names functions, not line numbers. Check them before building.
+**The code was changing at the time,** so this plan names functions, not line numbers. Check them before building.
 
 ## Step 1: How it works today
 
@@ -30,7 +30,7 @@ All Verified.
 5. The model searches again, reads neighbours, or answers.
 6. `check_answer` checks citations, figures and calculations, and allows one correction.
 
-The chat does not use the agent yet. It returns a placeholder ([`orchestrator.py`](../../backend/app/chat/orchestrator.py)).
+The chat runs the agent through `run_turn` in [`orchestrator.py`](../../backend/app/chat/orchestrator.py).
 
 ### Findings
 
@@ -187,7 +187,7 @@ Build them in this order. Do not start one until the one before it is done.
 
 #### Phase 0: Baseline (Required)
 
-- **Goal:** let the other session's work land, then save today's numbers.
+- **Goal:** save today's numbers.
 - **Files:** new `backend/evals/evaluate_neighbours.py` and a test for it.
 - **Risk:** measuring code that is still changing.
 - **Tests:** counting and window logic on made-up chunks.
@@ -233,9 +233,9 @@ Build them in this order. Do not start one until the one before it is done.
 - **Roll back:** restore the old wording.
 - **Done when:** the model uses it, or the user decides to remove it.
 
-#### Later
+#### Already built
 
-Show reading progress in the chat, in Phase 8 of the [checklist](../todo.md).
+The chat shows reading progress since Phase 8 of the [checklist](../todo.md): `READING_AROUND` in [`progress.py`](../../backend/app/assistant/progress.py).
 
 ### 6. Proving that it is better
 
@@ -281,6 +281,6 @@ The thresholds are suggestions. Ten questions can show a large effect, not a sma
 
 For the user:
 
-1. **When should this happen?** The checklist says to finish Phase 7 first, and wrong claims without figures are [still open there](grounding.md#what-is-left-to-decide). Recommended: phases 0 and 1 of this plan now, and phase 2 after Phase 7 closes.
+1. **When should this happen?** The checklist puts Phase 9 and then the rest of Phase 7 first, and wrong claims without figures are [still open there](grounding.md#what-is-left-to-decide). Recommended: phases 0 and 1 of this plan now, and phase 2 after Phase 7 closes.
 2. **Does the project stay on Groq's free plan?** A larger limit would make automatic neighbours (option C) worth another look.
 3. **May phase 3 use up to 180 Groq requests over two days?**

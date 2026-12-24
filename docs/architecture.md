@@ -97,7 +97,7 @@ Supabase is responsible for authentication and durable product state. Browser ac
 4. The chat UI uses the Vercel AI SDK React primitives to manage message state and submit new user messages to the FastAPI chat endpoint.
 5. The frontend sends the Supabase access token as `Authorization: Bearer <token>`.
 6. FastAPI verifies the token with Supabase Auth before doing any retrieval or LLM work.
-7. FastAPI creates a request-scoped context containing the authenticated user, chat thread, Supabase client, retrieval service, citation policy, and LLM settings.
+7. FastAPI creates the context for this question (`DocumentAgentDeps`): the shared search, a function that reports progress, and the passages that the model has been shown.
 8. A PydanticAI agent retrieves relevant document chunks, generates a grounded answer, and returns typed output containing answer text and citations. Meanwhile, FastAPI streams its progress to the browser.
 9. The grounding check compares the answer with those chunks. Three small slips are repaired. Any other answer that fails is corrected once, or replaced by an error message.
 10. FastAPI saves the user message, assistant message, cited chunks, and token usage in Supabase, in one transaction.
@@ -330,7 +330,7 @@ Streaming responsibilities:
 - Send progress while the agent works, as `data-progress` parts, and repeat the last one after 15 quiet seconds, so that the connection stays open. The texts never contain anything that the model wrote. Send the answer's text only after it passed the grounding check. The model's raw text could show a claim that the check then refuses.
 - Stop the run when the browser disconnects, so that it uses up no more of Groq's limit. Nothing is saved then.
 - Send the citations and calculations as one `data-evidence` part, right before the text. The message's `parts` are saved exactly as they are sent, so a reload cannot look different. The [chat plan](plans/chat.md#what-the-backend-sends) has the format.
-- Send clear error events for authentication failures, missing threads, retrieval failures, and grounding failures.
+- Send clear error events for retrieval failures and grounding failures.
 - Check the token, request body and thread before streaming starts, while an error status can still be sent. Later failures arrive as an `error` event: the message of an `AssistantError` as it is, and a generic one for anything else.
 - Save the turn after the run succeeds but before sending the answer, so nobody sees an answer that disappears on refresh.
 - Persist only after the assistant run completes successfully, unless a separate partial-message model is deliberately introduced later.
@@ -414,7 +414,7 @@ Expected error classes:
 - `403 Forbidden`: authenticated user tries to access another user's thread.
 - `404 Not Found`: thread or source document does not exist.
 - `422 Unprocessable Entity`: invalid request payload.
-- `502 Bad Gateway`: upstream LLM or Supabase failure.
+- `502 Bad Gateway`: Supabase failed or could not be reached. A failure of the LLM arrives as an `error` event instead, because the stream has already started.
 - `500 Internal Server Error`: unexpected backend failure.
 
 `answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, Groq rejected its answers, or an answer did not pass the grounding check, even after a correction. Its message is written for the user, so the chat shows it as it is. Other errors, such as a wrong API key, are not turned into messages.

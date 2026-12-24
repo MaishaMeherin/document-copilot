@@ -262,7 +262,7 @@ After any change below:
 2. Run the dry run on all filings, and compare it with the [chunk counts](#step-3-chunk-only-done). A difference is fine if you can explain it.
 3. Run the notebook. Its last section should say "all pass" for every filing.
 4. Read the split tables and the skipped parts of one filing per company.
-5. Save the chunks again with `--save`, and check them with `saved_chunks.ipynb`. Then run `evaluation_questions.ipynb`: the "pages without evidence" column in its overview should be empty. Rerun the search scores too, once [step 4 of the retrieval plan](retrieval.md#step-4-measure-and-tune) has built them.
+5. Save the chunks again with `--save`, and check them with `saved_chunks.ipynb`. Then run `evaluation_questions.ipynb`: the "pages without evidence" column in its overview should be empty. Rerun the search scores too ([step 4 of the retrieval plan](retrieval.md#step-4-measure-and-tune)).
 6. Update the numbers in this file.
 
 The advice on new companies, 10-Qs and other models comes from reading the code. None of it has been tried.

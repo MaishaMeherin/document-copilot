@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested, and so are the [repairs of small slips](#what-was-built-to-finish-this-phase) and [making a refused request smaller](#what-was-built-for-the-second-round).** Step 3, asking the brief's questions, **stopped at question 10 three times on 2026-12-24.** The [newest answer](#round-3-the-fixes-and-the-check-of-quotes) says that a filing links generative AI to better margins, which it does not. The other questions were not asked again. Later that day, two questions from the chat led to [more fixes](#two-questions-about-nvidia-from-the-chat). **The rest of the work is paused:** the user first builds the frontend (Phase 8) and deploys (Phase 9), and then comes back to [what is left](#what-is-left-to-decide).
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested, and so are the [repairs of small slips](#what-was-built-to-finish-this-phase) and [making a refused request smaller](#what-was-built-for-the-second-round).** Step 3, asking the brief's questions, **stopped at question 10 three times on 2026-12-24.** The [newest answer](#round-3-the-fixes-and-the-check-of-quotes) says that a filing links generative AI to better margins, which it does not. The other questions were not asked again. Later that day, two questions from the chat led to [more fixes](#two-questions-about-nvidia-from-the-chat). **The rest of the work is paused:** the frontend (Phase 8) is finished, so only the deploy (Phase 9) comes before [what is left](#what-is-left-to-decide).
 
 ## Goal
 
@@ -47,7 +47,7 @@ From the brief's Amazon question, answered on 2026-12-24:
 
 - `backend/app/grounding/validator.py`: `find_problems` takes the answer and the passages, and returns a list of problems. It must not import Pydantic AI.
 - `backend/app/grounding/figures.py`: finds the numbers in a text, with their unit, sign, citation and mark.
-- `answered` in `backend/app/assistant/outputs.py`. It is true unless the model says otherwise. The model already sees its description, but this is not tested live.
+- `answered` in `backend/app/assistant/outputs.py`. It is true unless the model says otherwise. Seen to work with Groq since: a question about buying a stock was [declined with it set to false](#the-two-rule-changes).
 - `backend/app/grounding/README.md`: how the check works, its rules, and examples.
 - Problems it finds: an ID that was never shown, an ID in the text that is missing from `citations` or the other way round, a figure that is not in its cited passage, a figure with neither a citation nor a mark, and an answer with no citations that does not say so.
 
@@ -299,7 +299,7 @@ Groq refused eight requests that were below our own limit of 7,000 tokens (`REQU
 
 - **Our estimate is right for the text itself.** For requests that Groq accepted, it is close to the count that Groq gives afterwards.
 - **What Groq adds is not known.** It is between 1,900 and 3,100 tokens here. It is not simply a fixed amount, because requests of 5,492 to 6,019 tokens were accepted. Nor is it the number of characters: one with about 26,000 was accepted, and one with about 22,000 refused.
-- **So this is a limit of the free plan for now:** a question that needed more than one or two searches usually ended in a message. Since then, [a refused request is made smaller](#what-was-built-for-the-second-round), which is not tried live yet.
+- **So this is a limit of the free plan for now:** a question that needed more than one or two searches usually ended in a message. Since then, [a refused request is made smaller](#what-was-built-for-the-second-round), which was seen to work live four times on 2026-12-24.
 
 #### What was built for the second round
 
@@ -314,7 +314,7 @@ Decided by the user on 2026-12-24, and built the same day without Groq:
 - The log line `request_made_smaller` has `over_by` and `removed`. Groq did not count the refused requests towards the 100 a day.
 - `REQUEST_TOKENS` stays at 7,000. At 5,000, only about 1,500 tokens would be left for passages in the first search.
 
-**Tested** with the real passages and Groq's own sizes of questions 3 to 9. One or two passages are enough for five of them, three for question 5, and five for question 8. None of these was in `keep`. The new code was broken on purpose in 16 ways, and each made a test fail. **It is not seen live yet:** no request was refused in the second round.
+**Tested** with the real passages and Groq's own sizes of questions 3 to 9. One or two passages are enough for five of them, three for question 5, and five for question 8. None of these was in `keep`. The new code was broken on purpose in 16 ways, and each made a test fail. **Seen to work live** four times on 2026-12-24, with the [questions about NVIDIA](#two-questions-about-nvidia-from-the-chat). No request was refused in the second round.
 
 **Stricter instructions** (`instructions.md`): keep a passage's conditions, never say "the only filing" or "no other filing", do not turn a statement about cloud or several factors into one about AI, and search the latest year before a conclusion about several years.
 
@@ -413,14 +413,14 @@ After that, `instructions.md` got two small changes: the example search is also 
 
 #### What is left to decide
 
-Phase 7 cannot be closed yet, and is paused until after Phases 8 and 9 (decided by the user on 2026-12-24). The [checklist](../todo.md#open-from-phase-7) has the same open points as a list to tick off. These need the user:
+Phase 7 cannot be closed yet, and is paused, because Phases 8 and 9 come first (decided by the user on 2026-12-24). Phase 8 is finished, so only Phase 9 is left before it. The [checklist](../todo.md#open-from-phase-7) has the same open points as a list to tick off. These need the user:
 
 1. **Claims in words.** Question 10 went wrong three times out of three, twice in the same way. Options:
    - **A second request that compares each claim with its passage (recommended).** The user decided against it before round 3, so this asks to look at that again. It would get only the answer and the passages that it cites, so it is small. It costs one more of the 100 requests a day for each answer, some waiting, and can be wrong too. It would first be tried on the three saved answers to question 10, in which every wrong claim is known, and on the right answer to question 2, which it must not refuse.
    - **Two cheap rules in Python.** Refuse "the only filing" and "no other filing", and refuse "generative AI" if no cited passage has these words. They would have caught this answer, but only this kind of mistake.
-   - **Accept it as a limit,** and warn analysts in the chat that claims without figures are not checked. The client's rule is that a confident wrong answer is worse than no answer, and the phase's "Done when" asks for no invented facts, so this would mean changing that.
+   - **Accept it as a limit.** The chat already warns analysts that claims without figures are not checked. The client's rule is that a confident wrong answer is worse than no answer, and the phase's "Done when" asks for no invented facts, so this would mean changing that.
 2. **Then ask again:** question 10, then 4, 1, 3 and 5 to 9, and one that the filings cannot answer. That also shows whether smaller requests help.
-3. **What the chat says meanwhile,** and who may use the live site. Recommended: a short note with each answer that claims in words are not checked, and no pilot before this is solved.
+3. **Who may use the live site meanwhile.** Recommended: no pilot before this is solved. What the chat says is settled: since Phase 8, a short note under each answer with citations says that claims in words are not checked.
 
 Other ideas, not built:
 

@@ -19,7 +19,7 @@ We use Supabase for **Postgres** (users, chats, source documents, chunks, embedd
 
 ## 3. Collect credentials
 
-You need these values in backend and frontend env config (exact variable names will live in each service's settings module once the app is built).
+You need these values in backend and frontend env config (the exact variable names are in each service's `.env.example`).
 
 | Value | Where to find it | Used by |
 | ----- | ---------------- | ------- |

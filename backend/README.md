@@ -125,7 +125,7 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 ```
 
-Prints each step as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat does not use the agent yet.
+Prints each step as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat uses the agent too, through the same `answer_question`.
 
 Add `--save answer.json` to keep the result, with all the passages that the model was shown. The file is also written when there is no answer.
 

@@ -6,7 +6,7 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 
 ## Current status
 
-**Phase 7 is paused, not finished.** The user decided on 2026-12-24 to build the frontend (Phase 8) and deploy (Phase 9) first, and then come back to it. What is left is under [Open from Phase 7](#open-from-phase-7).
+**Phase 7 is paused, not finished.** The user decided on 2026-12-24 to do Phases 8 and 9 first. Phase 8 is finished, so only the deploy (Phase 9) comes before the rest of Phase 7. What is left is under [Open from Phase 7](#open-from-phase-7).
 
 **[Phase 8](#phase-8-cited-answers-in-the-chat) is finished** (2026-12-24). The chat shows what the agent is doing, and then its checked answer with tables, numbered citations, sources and calculations. A click on a number opens the passage next to the answer. It was checked with the stand-in model, the live tests and one real question. The [chat plan](plans/chat.md) explains how it works, and why.
 
@@ -34,7 +34,7 @@ Work, after those decisions:
 - [ ] Ask question 10 again, then 4, 1, 3 and 5 to 9, with the user's permission. Compare every figure and claim with the passages, and stop at a wrong one.
 - [ ] Ask one question that the filings cannot answer. This was never done.
 - [x] See a request that was [made smaller](plans/grounding.md#what-was-built-for-the-second-round) succeed with Groq. Seen four times on 2026-12-24, with the questions about NVIDIA.
-- [ ] See the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) get a right answer in the chat. The five fixes are built and tested (2026-12-24). With Groq, the summary was right but refused for its brackets, which is fixed. The investments got a right but incomplete answer. Left: ask both once more after the last changes, with the user's permission.
+- [ ] See the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) get a right answer in the chat. The five fixes are built and tested (2026-12-24). With Groq, the summary was right but refused for its brackets, which is fixed. For the investments, the figures were right, but the answer used net cash flow from investing instead of capital expenditures and acquisitions. Left: ask both once more after the last changes, with the user's permission.
 - [ ] The user reads `backend/notebooks/brief_questions.ipynb`, which has all three answers to question 10 with a verdict for each claim.
 
 Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
@@ -58,7 +58,7 @@ Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
 ### What to know about the agent and the search
 
 - **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-cases). Asked again after step 2 of the grounding plan, it took 2 requests and 8,609 tokens, and 2 of the 15 margins were wrong.
-- **Quotes were not exact when the model had to give them.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So they are no longer asked for, and analysts will see the passage itself. If an answer has quotation marks anyway, the words are now checked.
+- **Quotes were not exact when the model had to give them.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So they are no longer asked for, and analysts see the passage itself. If an answer has quotation marks anyway, the words are now checked.
 - **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool now accepts. The other kind is an empty response, which came back twice for the Amazon question.
 - **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15. The mark alone is no longer enough: each needs its calculation.
 - **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. The chat uses the same function, in `backend/app/chat/orchestrator.py`.
