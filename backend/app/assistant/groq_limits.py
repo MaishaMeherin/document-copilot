@@ -25,6 +25,9 @@ MOST_CALLS = LIMITS.request_limit - ANSWER_REQUESTS
 # Groq refuses a request over 8,000 tokens, however long we wait. The rest is for the answer, and
 # because estimate_tokens can be 7% too low for a conversation.
 REQUEST_TOKENS = 7000
+# When the model must correct its answer, more is left for the new one. A long answer took 1,726
+# tokens with its reasoning, and calculations add about 20 each.
+CORRECTION_TOKENS = 6000
 # What each further tool call adds besides passages: the model's reasoning, the call and the notes.
 TOKENS_PER_CALL = 300
 

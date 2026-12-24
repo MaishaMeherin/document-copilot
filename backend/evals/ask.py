@@ -1,4 +1,4 @@
-"""Ask the agent one question, and print its tool calls, answer, citations and token usage.
+"""Ask the agent one question, and print its tool calls, answer, sources and token usage.
 
 It only reads the database. Each question makes 2 to 9 Groq requests, and Groq allows 100 a day.
 It also allows 8,000 tokens a minute. When they are used up, the agent waits, for up to a minute
@@ -66,7 +66,7 @@ def print_usage(messages: Sequence[ModelMessage]) -> None:
 
 
 def print_answer(answer: GroundedAnswer, passages: dict[str, SourcePassage]) -> None:
-    """Print the answer, and where each citation is from. The agent has already checked them."""
+    """Print the answer, its citations and its calculations. The agent has already checked them."""
     print(f"\n=== Answer ===\n{answer.answer}\n\n=== Citations ===")
     for citation in answer.citations:
         passage = passages[citation.passage_id]
@@ -77,6 +77,8 @@ def print_answer(answer: GroundedAnswer, passages: dict[str, SourcePassage]) -> 
         )
     if not answer.citations:
         print("None")
+    if answer.calculations:
+        print("\n=== Calculations ===", *answer.calculations, sep="\n")
 
 
 if __name__ == "__main__":

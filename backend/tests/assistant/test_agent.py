@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date
@@ -34,6 +35,8 @@ from app.assistant.agent import (
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import MOST_CALLS, estimate_tokens
 from app.assistant.outputs import Citation, GroundedAnswer
+from app.grounding.calculations import check_calculations
+from app.grounding.figures import read_passage
 from app.retrieval.passages import SearchFilters, Section, SourcePassage
 
 
@@ -251,6 +254,10 @@ def test_the_model_may_search_again_to_correct_its_answer() -> None:
 def test_the_instructions_name_what_the_check_needs() -> None:
     assert 'write "(calculated)" right after it' in INSTRUCTIONS
     assert INSTRUCTIONS.count("set `answered` to false") == 2
+    # The example has the form that the check can read.
+    (example,) = re.findall(r'in `calculations`.*?"(.*? = .*?)"', INSTRUCTIONS)
+    passage = read_passage("| (in millions) | 2023 |\n| Net sales | 90,757 |\n| Income | 24,631 |")
+    assert [each.problem for each in check_calculations([example], {"P5": passage})] == [None]
 
 
 def test_every_question_can_be_corrected_once() -> None:
@@ -462,13 +469,14 @@ SAVED = json.loads(
 def test_a_long_answer_can_be_corrected_within_the_limit(
     groq_requests: list[httpx.Request],
 ) -> None:
-    """The real Amazon answer, whose margins are not marked as calculated."""
+    """The real Amazon answer, whose margins are neither marked nor explained."""
     found = [SourcePassage(**passage) for passage in SAVED["passages"].values()]
     cited = [citation["passage_id"] for citation in SAVED["citations"]]
     # P5 is only cited in the list, and P1 only in the text. Neither may make room.
     first = write_answer(SAVED["answer"].replace(" [P5]", ""), *[c for c in cited if c != "P1"])
     marked = SAVED["answer"].replace("Operating Margin |", "Operating Margin (calculated) |")
     corrected = write_answer(marked, *cited)
+    corrected.calculations = SAVED["calculations"]
     rejected = ToolCallPart("json", corrected.model_dump())
     calls = [*[search(keep=cited)] * 6, give(first), rejected, give(corrected)]
     deps = DocumentAgentDeps(StandInRetriever(*[found[i : i + 4] for i in range(0, 24, 4)]))

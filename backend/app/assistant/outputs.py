@@ -10,6 +10,12 @@ class Citation(BaseModel):
 class GroundedAnswer(BaseModel):
     """The answer to the analyst's question."""
 
+    # First, so that the model works them out before it writes the answer.
+    calculations: list[str] = Field(
+        default=[],
+        description="One for each figure that you calculated, with the figures exactly as the "
+        'passages have them, and their IDs: "24,631 / 90,757 = 27.1% [P5]"',
+    )
     answer: str = Field(
         description="The answer, with a passage ID such as [P3] after each claim, and (calculated) "
         "after each figure that you calculated"

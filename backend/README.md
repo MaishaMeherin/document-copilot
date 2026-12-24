@@ -97,18 +97,18 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 ```
 
-Prints each tool call as it happens, then the tokens per Groq request, the answer, and its citations with the page, the start of the passage and the SEC link. It changes nothing in the database. The chat does not use the agent yet.
+Prints each tool call as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat does not use the agent yet.
 
 - **This calls Groq.** A question takes 2 to 9 requests of the 100 a day.
 - **`waiting_for_groq`**: the 8,000 tokens for this minute are used up. The agent waits as long as Groq asks, at most a minute at a time, and then goes on by itself. A question about several companies or years can take several minutes.
 - **"Groq's daily limit was reached"**: it does not wait for that one. The message says when to try again.
 - **"The model gave no usable answer"**: it ran out of requests, or Groq rejected its answers. Ask again, or about fewer companies or years.
 - **"Groq rejected this response"**, in the token list: the model called a tool wrongly. The line shows what it wrote. It usually gets another try.
-- **`answer_failed_check`**: the answer had a figure or citation that its passages do not support. The line lists the problems. The model may correct it once.
+- **`answer_failed_check`**: the answer had a figure or citation that its passages do not support, or a wrong calculation. The line lists the problems. The model may correct it once.
 - **`made_room`**: passages that the answer does not cite were removed, so that the correction fits.
 - **"The model's answer did not match the filings, even after a correction"**: the second try failed too, so there is no answer. The `answer_failed_check` lines show both tries.
 
-Every figure in an answer is in the passage cited for it, or marked as calculated. The [check](app/grounding/README.md) does not prove that it is the right year or segment, or that a calculation is right, so compare those with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
+Every figure in an answer is in the passage cited for it, or is the result of a calculation that was repeated. The [check](app/grounding/README.md) does not prove that a figure is from the right year or segment, so compare that with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 
 ## Change the database
 

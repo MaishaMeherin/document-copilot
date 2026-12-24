@@ -40,7 +40,19 @@ def test_prints_the_source_of_each_citation(capsys: pytest.CaptureFixture[str]) 
 
 def test_prints_an_answer_without_citations(capsys: pytest.CaptureFixture[str]) -> None:
     print_answer(cite(), {"P1": PASSAGE})
-    assert "=== Citations ===\nNone" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "=== Citations ===\nNone" in printed
+    assert "Calculations" not in printed
+
+
+def test_prints_the_calculations(capsys: pytest.CaptureFixture[str]) -> None:
+    answer = cite("P1")
+    answer.calculations = ["1 + 34,550 = 34,551 [P1]", "2 + 34,550 = 34,552 [P1]"]
+    print_answer(answer, {"P1": PASSAGE})
+    printed = capsys.readouterr().out
+    assert printed.endswith(
+        "\n=== Calculations ===\n1 + 34,550 = 34,551 [P1]\n2 + 34,550 = 34,552 [P1]\n"
+    )
 
 
 def test_adds_up_the_tokens_of_each_request(capsys: pytest.CaptureFixture[str]) -> None:

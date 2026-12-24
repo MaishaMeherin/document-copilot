@@ -3,10 +3,13 @@
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 SCALES = {"k": 10**3, "thousand": 10**3, "m": 10**6, "mm": 10**6, "mn": 10**6, "million": 10**6}
 SCALES |= {"b": 10**9, "bn": 10**9, "billion": 10**9, "t": 10**12, "trillion": 10**12}
+ANY_SCALE = frozenset([1, 10**3, 10**6, 10**9])
+# Whole numbers up to this one, without a unit, are not checked: "in 2 of the 5 years".
+SMALL = 10
 
 # The model writes some dashes and brackets as other characters. An em dash is never a minus.
 SAME_CHARACTERS = str.maketrans(
@@ -110,6 +113,15 @@ class Figure:
     passage_ids: tuple[str, ...]
     is_marked_calculated: bool
 
+    @property
+    def may_be_percent(self) -> bool:
+        # Tables often have a percent sign in the first row only.
+        return self.is_percent or (self.in_table and self.is_plain)
+
+
+# A figure of a passage, with what it may be counted in.
+type Source = tuple[Figure, frozenset[int]]
+
 
 @dataclass(frozen=True)
 class Span:
@@ -132,6 +144,22 @@ def find_figures(text: str) -> list[Figure]:
         for match in NUMBER.finditer(blank_dates(span.text))
         if not is_name(span.text, match)
     ]
+
+
+def read_passage(text: str) -> list[Source]:
+    """Return the passage's figures, each with what it may be counted in."""
+    text = normalise(text)
+    # A few tables do not give their unit, so any will do there.
+    table_scales = read_scales(text) or ANY_SCALE
+    return [
+        (figure, figure.scales or (table_scales if figure.in_table else frozenset([1])))
+        for figure in find_figures(text)
+    ]
+
+
+def round_like(value: Decimal, example: Decimal) -> Decimal:
+    """Round to as many decimals as the example has."""
+    return value.quantize(example, ROUND_HALF_UP)
 
 
 def find_passage_ids(text: str) -> list[str]:

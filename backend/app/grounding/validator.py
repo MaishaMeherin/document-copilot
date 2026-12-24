@@ -1,30 +1,31 @@
 """Compare an answer with the passages that the agent was shown, before anyone sees it.
 
 This is ordinary Python: it uses no LLM, network or database. It proves that a figure is in the
-passage cited for it, and not that it is the right year or segment.
+passage cited for it, or is the result of a calculation that calculations.py repeated. It does not
+prove that it is the right year or segment.
 """
 
-from collections.abc import Mapping
-from decimal import ROUND_HALF_UP, Decimal
+from collections.abc import Mapping, Sequence
 
 from app.assistant.outputs import GroundedAnswer
+from app.grounding.calculations import Calculation, check_calculations, get_units, gives
 from app.grounding.figures import (
+    SMALL,
     Figure,
+    Source,
     find_figures,
     find_passage_ids,
     normalise,
+    read_passage,
     read_scales,
+    round_like,
 )
 from app.retrieval.passages import SourcePassage
-
-ANY_SCALE = frozenset([1, 10**3, 10**6, 10**9])
-# Whole numbers up to this one, without a unit, are not checked: "in 2 of the 5 years".
-SMALL = 10
 
 
 def find_problems(answer: GroundedAnswer, passages: Mapping[str, SourcePassage]) -> list[str]:
     """Return what is wrong with the answer, in words for the model. Empty if it passes."""
-    in_text = find_passage_ids(answer.answer)
+    in_text = find_cited_ids(answer)
     listed = list(dict.fromkeys(citation.passage_id for citation in answer.citations))
     problems = [
         f"{passage_id} was never shown to you."
@@ -52,14 +53,21 @@ def find_problems(answer: GroundedAnswer, passages: Mapping[str, SourcePassage])
         for passage_id in in_text
         if passage_id in passages
     }
+    calculations = check_calculations(answer.calculations, found)
+    problems += [each.problem for each in calculations if each.problem]
     # Without a unit of its own, a figure may have one that the answer gives for the whole table.
     answer_scales = read_scales(normalise(answer.answer)) | {1}
     for figure in find_figures(answer.answer):
         if is_checked(figure):
             scales = figure.scales or answer_scales
-            problem = check_figure(figure, scales, found, has_citations=bool(in_text))
+            problem = check_figure(figure, scales, found, calculations)
             problems += [problem] if problem else []
     return list(dict.fromkeys(problems))
+
+
+def find_cited_ids(answer: GroundedAnswer) -> list[str]:
+    """Return the passages cited in the answer's text and its calculations."""
+    return find_passage_ids("\n".join([answer.answer, *answer.calculations]))
 
 
 def is_checked(figure: Figure) -> bool:
@@ -71,37 +79,31 @@ def is_checked(figure: Figure) -> bool:
 def check_figure(
     figure: Figure,
     scales: frozenset[int],
-    found: Mapping[str, list[tuple[Figure, frozenset[int]]]],
-    has_citations: bool,
+    found: Mapping[str, Sequence[Source]],
+    calculations: Sequence[Calculation],
 ) -> str | None:
-    # A calculation needs figures from the filings, so an answer without citations has none.
-    if figure.is_marked_calculated and has_citations:
+    if figure.is_marked_calculated and any(
+        gives(value, figure, get_units(figure, scales))
+        for calculation in calculations
+        for value in calculation.values
+    ):
         return None
-    if not figure.passage_ids:
+    if not figure.passage_ids and not figure.is_marked_calculated:
         return f"{figure.text} has no citation, and is not marked as (calculated)."
     known = [passage_id for passage_id in figure.passage_ids if passage_id in found]
     for passage_id in known:
         if any(supports(source, units, figure, scales) for source, units in found[passage_id]):
             return None
+    if figure.is_marked_calculated:
+        return f"{figure.text} is marked as calculated, but nothing in `calculations` gives it."
     # A passage that was never shown is already reported.
     if not known:
         return None
     return (
         f"{figure.text} is not in {' or '.join(known)}, which you cite for it. Check the digits, "
         "the unit, the minus sign and the passage ID. If you calculated it, write (calculated) "
-        "after it."
+        "after it, and add the calculation to `calculations`."
     )
-
-
-def read_passage(text: str) -> list[tuple[Figure, frozenset[int]]]:
-    """Return the passage's figures, each with what it may be counted in."""
-    text = normalise(text)
-    # A few tables do not give their unit, so any will do there.
-    table_scales = read_scales(text) or ANY_SCALE
-    return [
-        (figure, figure.scales or (table_scales if figure.in_table else frozenset([1])))
-        for figure in find_figures(text)
-    ]
 
 
 def supports(
@@ -109,8 +111,7 @@ def supports(
 ) -> bool:
     """Whether the passage's figure is the answer's figure, or rounds to exactly that."""
     if figure.is_percent:
-        # Tables often have a percent sign in the first row only.
-        if not (source.is_percent or (source.in_table and source.is_plain)):
+        if not source.may_be_percent:
             return False
         source_scales = scales = frozenset([1])
     elif source.is_percent:
@@ -131,8 +132,3 @@ def has_same_sign(source: Figure, figure: Figure) -> bool:
         return True
     # One has a minus sign or brackets. The other must then say it in words, such as "a loss of".
     return figure.has_negative_words if source.is_negative else source.has_negative_words
-
-
-def round_like(value: Decimal, example: Decimal) -> Decimal:
-    """Round to as many decimals as the example has."""
-    return value.quantize(example, ROUND_HALF_UP)

@@ -9,6 +9,7 @@ from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart
 
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import (
+    CORRECTION_TOKENS,
     REQUEST_TOKENS,
     TOKENS_PER_CALL,
     count_calls_left,
@@ -31,7 +32,7 @@ def show_passages(
     ids = {passage.chunk_id: passage_id for passage_id, passage in deps.passages.items()}
     repeated = {ids.get(passage.chunk_id) for passage in found}.intersection(deps.visible)
     removable = [each for each in deps.visible if each not in keep and each not in repeated]
-    room = count_room(ctx)
+    room = REQUEST_TOKENS - count_conversation(ctx) - TOKENS_PER_CALL * count_calls_left(ctx)
 
     blocks = []
     new = []
@@ -66,9 +67,12 @@ def show_passages(
 
 
 def make_room(ctx: RunContext[DocumentAgentDeps], message: str, keep: Collection[str]) -> None:
-    """Remove passages that are not in keep, oldest first, until this message to the model fits."""
+    """Remove passages that are not in keep, oldest first, until this message to the model fits.
+
+    The message asks for a correction, so the room is for that and for the new answer.
+    """
     removable = [each for each in ctx.deps.visible if each not in keep]
-    room = count_room(ctx) - estimate_tokens(message)
+    room = CORRECTION_TOKENS - count_conversation(ctx) - estimate_tokens(message)
     removed = []
     while room < 0 and removable:
         removed.append(removable.pop(0))
@@ -81,11 +85,6 @@ def hide(deps: DocumentAgentDeps, passage_id: str) -> int:
     """Take a passage out of what the model sees, and return how many tokens that frees."""
     deps.visible.remove(passage_id)
     return estimate_tokens(write_out(passage_id, deps.passages[passage_id]))
-
-
-def count_room(ctx: RunContext[DocumentAgentDeps]) -> int:
-    """Return the tokens that can be added now, with some kept for the tool calls that are left."""
-    return REQUEST_TOKENS - count_conversation(ctx) - TOKENS_PER_CALL * count_calls_left(ctx)
 
 
 def count_conversation(ctx: RunContext[DocumentAgentDeps]) -> int:

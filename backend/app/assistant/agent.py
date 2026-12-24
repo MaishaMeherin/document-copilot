@@ -23,8 +23,7 @@ from app.assistant.groq_limits import (
 )
 from app.assistant.outputs import GroundedAnswer
 from app.config import settings
-from app.grounding.figures import find_passage_ids
-from app.grounding.validator import find_problems
+from app.grounding.validator import find_cited_ids, find_problems
 from app.retrieval.passages import SearchFilters, Section
 
 log = structlog.get_logger()
@@ -111,7 +110,12 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
     problems = find_problems(answer, ctx.deps.passages)
     if not problems:
         return answer
-    log.info("answer_failed_check", problems=problems, answer=answer.answer)
+    log.info(
+        "answer_failed_check",
+        problems=problems,
+        answer=answer.answer,
+        calculations=answer.calculations,
+    )
     if ctx.deps.has_failed_check:
         raise AssistantError(
             "The model's answer did not match the filings, even after a correction, so it is not "
@@ -121,7 +125,7 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
     ctx.deps.has_failed_check = True
     correction = CORRECTION.format(problems="\n".join(f"- {problem}" for problem in problems))
     cited = [citation.passage_id for citation in answer.citations]
-    make_room(ctx, correction, keep=cited + find_passage_ids(answer.answer))
+    make_room(ctx, correction, keep=cited + find_cited_ids(answer))
     raise ModelRetry(correction)
 
 

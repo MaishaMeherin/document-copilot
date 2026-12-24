@@ -11,26 +11,27 @@ Finish each phase's **Done when** check before starting the next.
 **Next: try it with Groq.** This is [step 3 of the grounding plan](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission). **Ask the user before sending any live question.**
 
 1. Run the four checks under [To resume](#to-resume).
-2. Settle with the user how to check calculations, because two of the Amazon answer's margins were wrong ([details](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission)).
+2. Ask the Amazon question once more, to see whether the model gives its calculations in the form that the [new check](plans/grounding.md#the-check-of-calculations) can read.
 3. Agree with the user on the questions that must be refused, and on the order of the live questions.
 4. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
 
 Where the grounding work stands:
 
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
-- **Step 3 has started:** the Amazon question was asked once, and passed the check on the first try in 2 requests. All 15 margins are marked as calculated, but two are 0.1 points too high, which the check cannot see.
-- **Still only tried with a stand-in model:** the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer and its problems.
-- **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed.
+- **Step 3 has started:** the Amazon question was asked once, and passed the check on the first try in 2 requests. All 15 margins were marked as calculated, but two were 0.1 points too high, which the check could not see then.
+- **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values.
+- **Still only tried with a stand-in model:** the calculations, the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
+- **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed. This leaves 2,000 tokens for the new answer.
 - **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
 
 What to know about the agent and the search:
 
-- **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-case). Asked again after step 2 of the grounding plan, it took 2 requests and 8,609 tokens, and 2 of the 15 margins were wrong.
+- **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-cases). Asked again after step 2 of the grounding plan, it took 2 requests and 8,609 tokens, and 2 of the 15 margins were wrong.
 - **Quotes are not exact.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So quotes are not compared, and analysts will see the passage itself.
 - **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool's description now warns about (not tested live). The other was empty.
-- **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15.
+- **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15. The mark alone is no longer enough: each needs its calculation.
 - **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. It is not connected to the chat.
-- **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and has only been tried on one of the brief's questions.
+- **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and has only been tried on one of the brief's questions, twice.
 - **One request must stay under 8,000 tokens**, however long the agent waits. With each tool call the model lists the passages to `keep`, and the others are removed when room is needed (`backend/app/assistant/context.py`). The model does not always keep the right ones: in the Amazon question it let go of the 2021 and 2022 net sales, and was only saved by a later passage that covers three years.
 - **Tokens, measured live:** about 3,600 to 5,100 for a question answered with one search, 6,300 to 9,000 for one with four requests, and 28,914 for the Amazon question with seven. Cached tokens seem to be given back shortly after each request, but only some requests had any.
 - **Weak spots seen live, for the Grounding part:** asked for iPhone unit sales, the agent searched only the business section and then said the filing "does not disclose" them. That is true, but it had not checked enough to say so. The instructions now ask it to search once more first, which is not tested live. Its answers about NVIDIA also leave out when the fiscal year ended, although the instructions ask for it.
@@ -53,7 +54,7 @@ The chat does not call the agent yet. The [ingestion plan](plans/ingestion.md) e
 Check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 295 tests should pass
+2. `uv run pytest -m "not integration"`: 362 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -347,10 +348,11 @@ No tuning is needed, because the target is met.
   - Built on 2026-12-24: at most 6 tool calls and 8 requests, waiting for Groq, one search per filing, and removing passages that are no longer needed. The tests pass, and each deliberate mistake made at least one fail.
   - Tried with Groq on 2026-12-24: the brief's Amazon question got a cited answer, and every figure was checked against the filings.
 - [x] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure ([plan](plans/grounding.md))
-  - Runs on every answer since 2026-12-24, with one correction and then an `AssistantError`. Tested with a stand-in model, and not yet with Groq (step 3).
+  - Runs on every answer since 2026-12-24, with one correction and then an `AssistantError`. Tested with a stand-in model. With Groq, one answer passed on the first try, so the correction is untried there (step 3).
 - [x] Check that every figure appears in the cited passage or is marked as calculated (a valid citation can still sit beside a wrong number)
   - Decided by the user on 2026-12-24: quotes are not compared. Analysts see the passage's own text instead.
-  - Built and tested with the item above. The instructions ask for the mark, and whether the model gives it is for step 3 to show.
+  - Built and tested with the item above. The model marked all 15 margins of its next live answer.
+  - Two of those margins were wrong, so since 2026-12-24 the model also gives each calculation, and the check repeats it. Tested with a stand-in model, and not yet with Groq (step 3).
 - [x] Unit tests for citation extraction and grounding
 - [ ] Add questions that must be refused: outside the corpus, stock picks, "did AI improve margins?"
 
@@ -362,8 +364,9 @@ No tuning is needed, because the target is met.
 
 - [ ] Replace the placeholder reply with the agent from Phase 7: `answer_question`, whose `AssistantError` messages are written for the user
 - [ ] Validate **before** sending answer text; stream progress such as "Searching filings…" meanwhile. Streaming raw model text would show claims that validation may then reject
-- [ ] Save citations and token usage with each answer
+- [ ] Save citations, calculations and token usage with each answer
 - [ ] Clickable citations that open the passage, in the filing's own words and not the model's quote, with company, filing, date, page and a link to the SEC source
+- [ ] Show the calculation behind each figure marked "(calculated)", from the answer's `calculations`
 - [ ] Empty, loading, error and "not enough evidence" states
 
 **Done when:** you can ask a question, verify a citation in one click, refresh, and still see the cited answer.

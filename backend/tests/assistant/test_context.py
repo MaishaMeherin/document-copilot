@@ -7,9 +7,16 @@ from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RequestUsage, RunUsage
 
+from app.assistant import context
 from app.assistant.context import make_room, show_passages, write_out
 from app.assistant.deps import DocumentAgentDeps
-from app.assistant.groq_limits import MOST_CALLS, REQUEST_TOKENS, TOKENS_PER_CALL, estimate_tokens
+from app.assistant.groq_limits import (
+    CORRECTION_TOKENS,
+    MOST_CALLS,
+    REQUEST_TOKENS,
+    TOKENS_PER_CALL,
+    estimate_tokens,
+)
 from app.retrieval.passages import SourcePassage
 
 
@@ -36,20 +43,22 @@ def deps() -> DocumentAgentDeps:
     return DocumentAgentDeps(retriever=None)
 
 
-def make_context(deps: DocumentAgentDeps, room: int) -> RunContext[DocumentAgentDeps]:
+def make_context(
+    deps: DocumentAgentDeps, room: int, most: int = CORRECTION_TOKENS
+) -> RunContext[DocumentAgentDeps]:
     """A conversation with room for this many passages, before removing any."""
-    # Three more tool calls are left, and each needs some room too.
-    free = room * SIZE + 3 * TOKENS_PER_CALL
     # The last response is sent back too, so its tokens count.
     written = 3 * SIZE
-    used = RequestUsage(input_tokens=REQUEST_TOKENS - free - written, output_tokens=written)
+    used = RequestUsage(input_tokens=most - room * SIZE - written, output_tokens=written)
     usage = RunUsage(requests=MOST_CALLS - 3)
     messages = [ModelResponse(parts=[], usage=used)]
     return RunContext(deps=deps, model=TestModel(), usage=usage, messages=messages)
 
 
 def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room: int = 5) -> str:
-    return show_passages(make_context(deps, room), found, keep)
+    # Three more tool calls are left, and each needs some room too.
+    most = REQUEST_TOKENS - 3 * TOKENS_PER_CALL
+    return show_passages(make_context(deps, room, most), found, keep)
 
 
 def test_shows_only_what_fits_and_says_what_does_not(deps: DocumentAgentDeps) -> None:
@@ -149,11 +158,14 @@ def test_a_message_never_removes_a_kept_passage(deps: DocumentAgentDeps) -> None
     assert deps.visible == ["P1", "P3"]
 
 
-def test_without_a_token_count_the_rejected_answer_is_estimated(deps: DocumentAgentDeps) -> None:
+def test_without_a_token_count_the_rejected_answer_is_estimated(
+    deps: DocumentAgentDeps, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The request is then assumed to have been full.
+    monkeypatch.setattr(context, "CORRECTION_TOKENS", REQUEST_TOKENS)
     show(deps, ONE, TWO, THREE)
     answer = ToolCallPart("final_result", {"answer": "word " * SIZE})
     ctx = make_context(deps, room=0)
-    ctx.usage.requests = MOST_CALLS
     ctx.messages[:] = [ModelResponse(parts=[answer], usage=RequestUsage())]
     # The answer and the message each need the room of one passage, and a few tokens more.
     make_room(ctx, "word " * (SIZE - 20), keep=[])

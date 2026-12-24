@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested,** with a stand-in model. Step 3, trying it with Groq, is next.
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested.** Step 3, trying it with Groq, has started. Its first answer led to the [check of calculations](#the-check-of-calculations), which is built and has not been tried with Groq.
 
 ## Goal
 
@@ -21,7 +21,7 @@ The check is ordinary Python code. It uses no LLM, network or database.
 
 | Question | Decision |
 | --- | --- |
-| How does the model mark a calculated figure? | The word "calculated" right after it, as in "29.8% (calculated)", or in its table's column heading or row label. The arithmetic is not checked |
+| How does the model mark a calculated figure? | The word "calculated" right after it, as in "29.8% (calculated)", or in its table's column heading or row label. Since the first live answer, the calculation is needed too, and is repeated ([below](#the-check-of-calculations)) |
 | Which numbers count as figures? | All except years, dates, passage IDs, names such as "10-K" and "Windows 11", and whole numbers up to 10 without a unit |
 | May the model round, such as "$34.6 billion" for "$34,550 million"? | Yes, if the passage's figure rounds to exactly what the answer says. The unit must be right too |
 | When may an answer leave out the minus sign or brackets? | When its words give the direction: "a loss of $924 million", "spent $131.8 billion". Filings also put ordinary spending in brackets, so a stricter rule would reject correct answers about capital expenditures |
@@ -101,14 +101,16 @@ Groq refuses a request over 8,000 tokens. The request for a correction holds the
 
 So a correction does not always fit, even without quotes. The user decided on 2026-12-24: before asking for one, remove passages that the answer does not cite, oldest first, until it fits. If there is room, nothing is removed.
 
-With the saved Amazon answer after six searches, four passages, together 993 tokens, were removed, and the six that it cites stayed. By our estimate, the request for the correction was 6,891 tokens, and 7,647 with the new answer.
+**How much room:** the request for a correction is brought down to 6,000 tokens (`CORRECTION_TOKENS`), which leaves 2,000 for the new answer. The live Amazon answer took 1,726 with its reasoning, and calculations add about 20 each. It was 1,000 at first, as for other answers, until a test with calculations went over 8,000.
+
+With the saved Amazon answer after six searches, all six passages that it does not cite were removed, together 1,406 tokens. The six that it cites stayed, so 6,000 was not reached. By our estimate, the request for the correction was 6,732 tokens, and 7,826 with the new answer and its 15 calculations, but without any reasoning.
 
 What can still go wrong:
 
 - **The right passage may be gone,** if the answer cited a wrong one. The model can only search for it again if it has tool calls left.
 - **Everything may be cited.** Then nothing can be removed. If Groq refuses the request, the user is told to ask a narrower question.
-- **The model may write more than we assume.** Its live Amazon answer took 1,726 tokens with its reasoning, and `REQUEST_TOKENS` leaves 1,000. We do not know whether Groq counts them when it decides to refuse a request.
-- **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,681 tokens, and 8,437 with the new answer. We do not know whether Groq refuses that, because the request itself is under 8,000.
+- **The new answer may bring the total over 8,000,** because the model also reasons, with about 1,000 tokens for the Amazon answer. That is probably allowed. Groq's [docs](https://console.groq.com/docs/rate-limits) do not say what counts. In a [report from another project](https://meta.discourse.org/t/ai-exceeds-llm-token-thresholds-randomly-and-unpredictably/402334), a request with the same limit was accepted after its maximum output was lowered, so Groq seems to count that maximum. We do not set one. Not tested.
+- **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,860 tokens, and 8,954 with the new answer.
 
 ### Step 3: Try it with Groq, with the user's permission
 
@@ -119,19 +121,44 @@ What can still go wrong:
 **Progress:** 1 of the brief's 10 questions, and none of those that must be refused.
 
 - **Amazon (number 2), on 2026-12-24:** passed the check on the first try, in 2 requests and 8,609 tokens. The 15 operating incomes and the conclusion are right. All 15 margins are marked, but **two are 0.1 points too high**: AWS had 27.1% in 2023 and 37.0% in 2024, not 27.2% and 37.1%. The answer also leaves out the net sales it used, although the instructions ask for the figures behind a calculation. The correction was not needed, so it is still untried with Groq.
-- **Not decided: how to check calculations.** Looking for any two figures in the passage that give the result is not enough. Within the same year's column it would have caught these two, but it would accept 17 of 30 margins that are 0.1 points off, because other figures happen to give them. Suggestion: the model also returns the figures behind each calculation, and the check repeats it.
+
+#### The check of calculations
+
+Built on 2026-12-24, after the Amazon answer above. The user decided that the model also gives the figures behind each calculation, and that the check repeats it. Before that, a mark was simply trusted.
+
+- **The model** fills the new field `calculations`, with one line for each: `24,631 / 90,757 = 27.1% [P5]`. It comes before `answer`, so that the model works them out first.
+- **The check** is in `backend/app/grounding/calculations.py`. The figures must be in the passages cited, the arithmetic must be right, and each marked figure must be the result of a line. The [README](../../backend/app/grounding/README.md#calculations) has the rules.
+- **A wrong one is sent back with the right result,** such as "it is 27.1%, not 27.2%". It uses the same single correction as the other problems.
+- **The text no longer has to show the figures used,** because the lines do. `ask.py` prints them, and Phase 8 should show them in the chat.
+
+A simpler check was considered: looking for any two figures in the passage that give the result. Within the same year's column it would have caught these two margins, but it would accept 17 of 30 margins that are 0.1 points off, because other figures happen to give them.
+
+**Result:** passed, with a stand-in model and no Groq calls.
+
+- In the second Amazon answer, exactly the two wrong margins are reported, with the right values. Once they are corrected, there are no problems.
+- In one-off trials on that answer, all 1,701 ways to change one digit of a calculation were found, and all 30 margins that are 0.1 points off.
+- The code was broken on purpose in 46 ways, and each made at least one test fail. Four did not at first, which showed four missing tests.
+- `ask.py` was run on the live filings with a stand-in model. A wrong growth rate was corrected, and one that stayed wrong gave the message.
+
+**Cost:** about 300 tokens for 15 calculations, and about 170 more for the instructions and the tool in every request.
 
 **Done when:** all 10 brief questions are checked by hand, with no invented facts and correct refusals.
 
-## The saved test case
+## The saved test cases
 
-`backend/tests/grounding/amazon_answer.json` holds the real Amazon answer: the question, the answer, its citations, and all 24 passages that the agent was shown, by ID. The fast tests can therefore use it without the database or Groq.
+`backend/tests/grounding/amazon_answer.json` holds the first real Amazon answer: the question, the answer, its citations, and all 24 passages that the agent was shown, by ID. The fast tests can therefore use it without the database or Groq.
 
 The answer was copied from the output of `ask.py`. The passages come from repeating the same searches the same day, and their IDs, years and pages match the log of the live run.
 
+`backend/tests/grounding/amazon_wrong_margins.json` holds the second one, with its two wrong margins and the three passages that it cites, saved in the same way.
+
+The `calculations` in both files are not from the model, which was not asked for them yet. They were made from each answer's own figures, and the net sales of the second from the first.
+
 ## Known limits
 
-- **A mark is trusted.** A wrong figure marked as calculated passes. This happened live, with 2 of 15 margins ([step 3](#step-3-try-it-with-groq-with-the-users-permission)).
+- **A calculation may use the wrong figures.** If they are in the cited passage and the arithmetic is right, it passes, even for another year or segment.
+- **One calculation can cover two figures.** If two margins are both 2.9%, a line for one is enough.
+- **Whole numbers up to 10, and 100, count as part of the formula.** An amount of 5 in a table in millions is therefore read as 5, and the calculation is reported as wrong.
 - **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word.
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.

@@ -169,6 +169,7 @@ backend/app/
 │   ├── fusion.py               # Reciprocal Rank Fusion for hybrid search
 │   └── retriever.py            # Query-to-source-passage retrieval logic
 ├── grounding/
+│   ├── calculations.py         # Repeats the calculations that the model gives
 │   ├── figures.py              # Finds the figures in a text, with their unit, sign and citation
 │   └── validator.py            # Compares an answer's citations and figures with its passages
 └── database/
@@ -196,6 +197,7 @@ class Citation(BaseModel):
 
 
 class GroundedAnswer(BaseModel):
+    calculations: list[str]  # "24,631 / 90,757 = 27.1% [P5]", one for each calculated figure
     answer: str  # with a passage ID such as [P3] after each claim
     citations: list[Citation]
     answered: bool = True  # False if the filings do not answer it, or the model must decline
@@ -215,7 +217,7 @@ The agent has two tools:
 `answer_question` in `agent.py` is the only way to run the agent, because it applies the limits:
 
 - **At most 6 tool calls and 9 model requests per question.** Groq allows 100 requests a day.
-- **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left.
+- **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left. A request to correct an answer is brought down to about 6,000, by removing passages that the answer does not cite, because the model has to write the whole answer again.
 - **The last three requests are for the answer.** Each tool result says how many calls are left, and after the sixth, Groq is told to call the answer tool by name. Without this, the model used its last request for another search and gave no answer. One is to give it, one to correct it, and one is a spare, because Groq sometimes rejects an answer whose tool call is malformed.
 - **It only returns an answer that passed the [grounding check](../backend/app/grounding/README.md).** The model may correct a failed one once. If that fails too, the user gets a message instead of the answer.
 - **It waits for the limit per minute.** When Groq says to wait up to a minute, the agent does, logs `waiting_for_groq`, and sends the same request again, up to three times. The Groq library's own waiting is turned off, because it is silent. For a longer wait, which means the daily limit, the user gets a message instead.
@@ -224,6 +226,7 @@ The instructions, in `instructions.md`, encode the product contract:
 
 - Answer only from retrieved passages.
 - Cite every factual claim.
+- Mark every calculated figure, and give its calculation.
 - If the retrieved context is insufficient, say that the corpus does not contain enough evidence.
 - Do not provide stock recommendations or investment advice.
 - Keep answers concise enough for analyst review, but include enough cited passages to verify the answer.
@@ -374,11 +377,12 @@ The backend should enforce these invariants:
 - Every assistant answer has at least one citation unless the answer explicitly says there is not enough evidence.
 - Every citation maps to a retrieved source passage.
 - Every figure is in the passage cited for it, or is marked as calculated.
+- Every calculated figure is the result of a calculation that the backend has repeated, with figures from the cited passages.
 - Cited passages include enough metadata for the frontend to show company, filing, date, page or section, and excerpt.
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the `passages` in the agent's dependencies. The model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model gives no quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
+`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the `passages` in the agent's dependencies and repeats its calculations. The model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model gives no quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 

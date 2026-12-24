@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from uuid import UUID
@@ -10,9 +11,9 @@ from app.grounding.validator import find_problems
 from app.retrieval.passages import SourcePassage
 
 SAVED = json.loads(Path(__file__).with_name("amazon_answer.json").read_text(encoding="utf-8"))
-AMAZON_PASSAGES = {
-    passage_id: SourcePassage(**passage) for passage_id, passage in SAVED["passages"].items()
-}
+WRONG_MARGINS = json.loads(
+    Path(__file__).with_name("amazon_wrong_margins.json").read_text(encoding="utf-8")
+)
 MARGINS = ["29.8%", "2.6%", "-0.7%", "28.5%", "-0.9%", "-6.6%", "27.1%", "4.2%", "-2.0%"]
 MARGINS += ["37.0%", "6.4%", "2.7%", "35.4%", "6.9%", "2.9%"]
 
@@ -49,15 +50,29 @@ def make_passage(text: str) -> SourcePassage:
 PASSAGES = {"P1": make_passage(TABLE), "P2": make_passage("Demand was strong in 45 countries.")}
 
 
-def check(text: str, *listed: str, answered: bool = True) -> list[str]:
-    citations = [Citation(passage_id=passage_id) for passage_id in listed]
-    return find_problems(
-        GroundedAnswer(answer=text, citations=citations, answered=answered), PASSAGES
+GROWTH = "34,550 / 31,370 - 1 = 10.1% [P1]"
+
+
+def check(
+    text: str, *listed: str, answered: bool = True, calculations: Sequence[str] = ()
+) -> list[str]:
+    answer = GroundedAnswer(
+        answer=text,
+        citations=[Citation(passage_id=passage_id) for passage_id in listed],
+        calculations=[*calculations],
+        answered=answered,
     )
+    return find_problems(answer, PASSAGES)
+
+
+def check_saved(saved: dict, **changes: object) -> list[str]:
+    """Check a real answer. Its calculations were added by hand, from its own figures."""
+    passages = {each: SourcePassage(**passage) for each, passage in saved["passages"].items()}
+    return find_problems(GroundedAnswer.model_validate(saved | changes), passages)
 
 
 def check_amazon(text: str) -> list[str]:
-    return find_problems(GroundedAnswer(answer=text, citations=SAVED["citations"]), AMAZON_PASSAGES)
+    return check_saved(SAVED, answer=text)
 
 
 def mark_margins(text: str) -> str:
@@ -79,6 +94,19 @@ def test_only_the_unmarked_margins_of_the_saved_answer_are_reported() -> None:
 
 def test_the_saved_answer_passes_with_its_margins_marked() -> None:
     assert check_amazon(mark_margins(SAVED["answer"])) == []
+
+
+def test_reports_the_two_wrong_margins_of_the_second_live_answer() -> None:
+    assert [problem.partition("is wrong: ")[2] for problem in check_saved(WRONG_MARGINS)] == [
+        "it is 27.1%, not 27.2%. Correct it there and in the answer.",
+        "it is 37.0%, not 37.1%. Correct it there and in the answer.",
+    ]
+
+
+def test_a_mark_is_not_enough_without_the_calculation() -> None:
+    problems = check_saved(WRONG_MARGINS, calculations=[])
+    assert len(problems) == 15
+    assert problems[0] == "2.6% is marked as calculated, but nothing in `calculations` gives it."
 
 
 @pytest.mark.parametrize(
@@ -191,6 +219,17 @@ def test_needs_the_unit_of_a_table_that_is_in_millions() -> None:
         assert len(find_problems(answer, passages)) == count
 
 
+def test_a_calculated_amount_needs_its_unit_too() -> None:
+    table = "| (in millions) | 2024 | 2025 |\n| - | - | - |\n| R&D | $31,370 | $34,550 |"
+    for text, count in [("$65,920 million", 0), ("$65,920", 1), ("10.1%", 0)]:
+        answer = GroundedAnswer(
+            answer=f"It was {text} (calculated).",
+            citations=[Citation(passage_id="P1")],
+            calculations=[GROWTH, "34,550 + 31,370 = 65,920 [P1]"],
+        )
+        assert len(find_problems(answer, {"P1": make_passage(table)})) == count
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -201,7 +240,64 @@ def test_needs_the_unit_of_a_table_that_is_in_millions() -> None:
     ],
 )
 def test_accepts_a_figure_marked_as_calculated(text: str) -> None:
-    assert check(text, "P1") == []
+    assert check(text, "P1", calculations=[GROWTH]) == []
+    assert check(text.replace("10.1%", "10.2%"), "P1", calculations=[GROWTH]) == [
+        "10.2% is marked as calculated, but nothing in `calculations` gives it."
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "calculation"),
+    [
+        ("It was $65,920 million (calculated).", "34,550 + 31,370 = 65,920 [P1]"),
+        ("It was $65.9 billion (calculated).", "34,550 + 31,370 = 65,920 [P1]"),
+        ("It grew 10% (calculated).", GROWTH),
+        ("It fell 9.2% (calculated).", "31,370 / 34,550 - 1 = -9.2% [P1]"),
+        ("The change was -9.2% (calculated).", "31,370 / 34,550 - 1 = -9.2% [P1]"),
+        ("The ratio was 1.1x (calculated).", "34,550 / 31,370 = 1.1 [P1]"),
+    ],
+)
+def test_a_calculated_figure_may_be_written_in_other_ways(text: str, calculation: str) -> None:
+    assert check(text, "P1", calculations=[calculation]) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "calculation"),
+    [
+        ("It was $65,920 billion (calculated).", "34,550 + 31,370 = 65,920 [P1]"),
+        ("It was $66.0 billion (calculated).", "34,550 + 31,370 = 65,920 [P1]"),
+        ("It rose 9.2% (calculated).", "31,370 / 34,550 - 1 = -9.2% [P1]"),
+        ("The ratio was 110.1 (calculated).", "34,550 / 31,370 = 110.1% [P1]"),
+    ],
+)
+def test_reports_a_calculated_figure_that_says_something_else(text: str, calculation: str) -> None:
+    (problem,) = check(text, "P1", calculations=[calculation])
+    assert "nothing in `calculations` gives it" in problem
+
+
+def test_a_marked_figure_may_also_be_in_its_passage() -> None:
+    """A table's heading marks the whole column, and one of its cells may be from the filing."""
+    text = "| | Growth (calculated) |\n| - | - |\n| R&D | 10.1% |\n| Net sales | 11% [P1] |"
+    assert check(text, "P1", calculations=[GROWTH]) == []
+    assert len(check(text.replace("11%", "13%"), "P1", calculations=[GROWTH])) == 1
+
+
+def test_a_wrong_calculation_is_reported_once() -> None:
+    wrong = GROWTH.replace("10.1%", "10.2%")
+    for text in ("R&D grew 10.2% (calculated) [P1].", "R&D grew [P1]."):
+        (problem,) = check(text, "P1", calculations=[wrong])
+        assert "it is 10.1%, not 10.2%" in problem
+
+
+def test_the_passages_of_a_calculation_are_cited_too() -> None:
+    text = "R&D grew 10.1% (calculated)."
+    assert check(text, "P1", calculations=[GROWTH]) == []
+    assert check(text, calculations=[GROWTH]) == [
+        "P1 is cited in the answer but missing from `citations`."
+    ]
+    assert "P9 was never shown to you." in check(
+        text, "P9", calculations=[GROWTH.replace("P1", "P9")]
+    )
 
 
 def test_a_citation_of_the_first_cell_does_not_cover_the_rest_of_its_row() -> None:
@@ -217,7 +313,7 @@ def test_a_mark_or_citation_in_the_first_cell_can_cover_its_row() -> None:
 
 def test_the_mark_only_covers_the_figure_before_it() -> None:
     text = "| Growth | R&D |\n| - | - |\n| 10.1% (calculated) | $34,550 million |\n\nSee [P1]."
-    assert check(text, "P1") == [
+    assert check(text, "P1", calculations=[GROWTH]) == [
         "$34,550 million has no citation, and is not marked as (calculated)."
     ]
 
@@ -249,9 +345,12 @@ def test_an_answer_without_citations_must_say_that_it_does_not_answer() -> None:
 
 
 def test_an_answer_without_citations_has_no_figures() -> None:
-    for figure in ("$34,550 million", "10.1% (calculated)"):
+    for figure, reason in [
+        ("$34,550 million", "has no citation"),
+        ("10.1% (calculated)", "nothing in `calculations` gives it"),
+    ]:
         (problem,) = check(f"{NOTHING_FOUND} It may be {figure}.", answered=False)
-        assert "has no citation" in problem
+        assert reason in problem
 
 
 def test_a_partial_answer_may_say_that_something_is_missing() -> None:
