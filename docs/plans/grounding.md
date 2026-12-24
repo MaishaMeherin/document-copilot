@@ -107,13 +107,19 @@ What can still go wrong:
 
 - **The right passage may be gone,** if the answer cited a wrong one. The model can only search for it again if it has tool calls left.
 - **Everything may be cited.** Then nothing can be removed. If Groq refuses the request, the user is told to ask a narrower question.
+- **The model may write more than we assume.** Its live Amazon answer took 1,726 tokens with its reasoning, and `REQUEST_TOKENS` leaves 1,000. We do not know whether Groq counts them when it decides to refuse a request.
 - **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,681 tokens, and 8,437 with the new answer. We do not know whether Groq refuses that, because the request itself is under 8,000.
 
 ### Step 3: Try it with Groq, with the user's permission
 
 - Add questions that must be refused: outside the corpus, stock picks, and "did AI improve margins?".
 - Ask the refusal questions and the brief's 10 questions, and check every answer by hand with the user.
-- Plan it over about two days. The Amazon question took 7 requests and about 29,000 tokens. Groq allows 100 requests a day, and its docs list 200,000 tokens a day, which is about 7 such questions.
+- Plan it over about two days. The Amazon question took 7 requests and about 29,000 tokens the first time, and 2 requests and 8,609 tokens the second. Groq allows 100 requests a day, and its docs list 200,000 tokens a day, which is about 7 questions like the first.
+
+**Progress:** 1 of the brief's 10 questions, and none of those that must be refused.
+
+- **Amazon (number 2), on 2026-12-24:** passed the check on the first try, in 2 requests and 8,609 tokens. The 15 operating incomes and the conclusion are right. All 15 margins are marked, but **two are 0.1 points too high**: AWS had 27.1% in 2023 and 37.0% in 2024, not 27.2% and 37.1%. The answer also leaves out the net sales it used, although the instructions ask for the figures behind a calculation. The correction was not needed, so it is still untried with Groq.
+- **Not decided: how to check calculations.** Looking for any two figures in the passage that give the result is not enough. Within the same year's column it would have caught these two, but it would accept 17 of 30 margins that are 0.1 points off, because other figures happen to give them. Suggestion: the model also returns the figures behind each calculation, and the check repeats it.
 
 **Done when:** all 10 brief questions are checked by hand, with no invented facts and correct refusals.
 
@@ -125,7 +131,7 @@ The answer was copied from the output of `ask.py`. The passages come from repeat
 
 ## Known limits
 
-- **A mark is trusted.** A wrong figure marked as calculated passes. Recomputing it from the figures beside it is a possible later step.
+- **A mark is trusted.** A wrong figure marked as calculated passes. This happened live, with 2 of 15 margins ([step 3](#step-3-try-it-with-groq-with-the-users-permission)).
 - **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word.
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.

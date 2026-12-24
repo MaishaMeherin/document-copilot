@@ -233,7 +233,7 @@ With only 15 lookups, one question is worth 7 points. Keep a change only if it f
 
 ### Step 5: Basic Pydantic AI agent (done)
 
-This is how it was first built. Phase 7 has since changed it: up to 10 passages per search, a `keep` argument, 6 tool calls instead of 3, and waiting for Groq. [architecture.md](../architecture.md#backend-llm-layer) describes the current agent.
+This is how it was first built. Phase 7 has since changed it: up to 10 passages per search, a `keep` argument, 6 tool calls instead of 3, waiting for Groq, no quotes, and a [check of every answer](grounding.md). [architecture.md](../architecture.md#backend-llm-layer) describes the current agent.
 
 - An `Agent` with `GroqModel` (key from `settings`), `deps_type`, `output_type=GroundedAnswer` and `instructions.md`.
 - Tool `search_filings(query, tickers, fiscal_years, section)`: returns the top 5 passages in full, or a message saying what the corpus contains.
@@ -278,7 +278,7 @@ uv run pytest -m "not integration"             # fast tests, no network
 uv run pytest -m integration tests/retrieval tests/evals tests/assistant   # live searches, read-only
 uv run evals/evaluate_retrieval.py             # scores and misses, in about 30 seconds
 uv run evals/evaluate_retrieval.py --rerank    # adds the reranker, in about 80 seconds
-uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # one live question: 2 to 4 Groq requests
+uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"   # one live question: 2 to 9 Groq requests
 ```
 
 None of these commands writes to the database. Live agent questions count towards Groq's 100 requests a day, so keep them out of the test suite.

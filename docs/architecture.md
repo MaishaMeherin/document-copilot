@@ -393,7 +393,7 @@ Expected error classes:
 - `502 Bad Gateway`: upstream LLM or Supabase failure.
 - `500 Internal Server Error`: unexpected backend failure.
 
-`answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, or Groq rejected its answers. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
+`answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, Groq rejected its answers, or an answer did not pass the grounding check, even after a correction. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
 
 The frontend should render friendly messages while preserving enough technical detail in logs for debugging. Network and CORS failures should be distinguishable from HTTP failures in the shared API client.
 

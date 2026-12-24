@@ -11,22 +11,24 @@ Finish each phase's **Done when** check before starting the next.
 **Next: try it with Groq.** This is [step 3 of the grounding plan](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission). **Ask the user before sending any live question.**
 
 1. Run the four checks under [To resume](#to-resume).
-2. Agree with the user on the questions that must be refused, and on the order of the live questions.
-3. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
+2. Settle with the user how to check calculations, because two of the Amazon answer's margins were wrong ([details](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission)).
+3. Agree with the user on the questions that must be refused, and on the order of the live questions.
+4. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
 
 Where the grounding work stands:
 
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
-- **Only tried with a stand-in model.** Whether the real one marks its calculated figures, sets `answered` to false and corrects its mistakes is for step 3 to show. The log line `answer_failed_check` has the rejected answer and its problems.
+- **Step 3 has started:** the Amazon question was asked once, and passed the check on the first try in 2 requests. All 15 margins are marked as calculated, but two are 0.1 points too high, which the check cannot see.
+- **Still only tried with a stand-in model:** the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer and its problems.
 - **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed.
 - **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
 
 What to know about the agent and the search:
 
-- **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-case).
+- **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-case). Asked again after step 2 of the grounding plan, it took 2 requests and 8,609 tokens, and 2 of the 15 margins were wrong.
 - **Quotes are not exact.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So quotes are not compared, and analysts will see the passage itself.
 - **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool's description now warns about (not tested live). The other was empty.
-- **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the check sends an answer without it back. Not tested live.
+- **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15.
 - **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. It is not connected to the chat.
 - **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and has only been tried on one of the brief's questions.
 - **One request must stay under 8,000 tokens**, however long the agent waits. With each tool call the model lists the passages to `keep`, and the others are removed when room is needed (`backend/app/assistant/context.py`). The model does not always keep the right ones: in the Amazon question it let go of the 2021 and 2022 net sales, and was only saved by a later passage that covers three years.
