@@ -1,6 +1,6 @@
 # Chat plan: cited answers in the browser
 
-Written 2026-12-24 for Phase 8 of the [checklist](../todo.md#phase-8-cited-answers-in-the-chat). **Status: approved by the user, with all recommended [decisions](#decisions), then built and finished the same day.** The checklist has the 25 tasks, with what was seen when checking them. This file explains what they built, and why.
+Written 2026-12-24 for Phase 8 of the [checklist](../todo.md#phase-8-cited-answers-in-the-chat). **Status: approved, with all recommended [decisions](#decisions), then built and finished the same day.** The checklist has the 25 tasks, with what was seen when checking them. This file explains what they built, and why.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Four rules hold in every task:
 3. The message of an `AssistantError` is shown as it is written.
 4. Reloading shows the same cited answer, and retrying does not save a question twice.
 
-**No phone layout** (decided by the user on 2026-12-24). The chat is built and checked for laptop and desktop screens, from 1024 pixels wide.
+**No phone layout** (decided on 2026-12-24). The chat is built and checked for laptop and desktop screens, from 1024 pixels wide.
 
 Not part of this phase: the open points of [Phase 7](../todo.md#open-from-phase-7), the grounding rules, and the agent's instructions.
 
@@ -153,7 +153,7 @@ sequenceDiagram
 - **Progress** is a short list where the answer will appear: finished steps with a check mark, and the current one with the time so far.
 - **Citations** are small numbers in the text. A click opens a panel with the source's details, the passage and the SEC link, on the right.
 - **The panel** is next to the answer, not over it, so that both can be compared. The text gets narrower, but the line that was clicked stays where it is. Esc or the cross closes it.
-- **Both side panels can be made wider or narrower** (asked for by the user on 2026-12-24, after Phase 8): drag the edge of the conversations or of the source, or use the arrow keys on it. A double-click resets it. The browser remembers both widths. The conversation between them keeps at least 320 pixels, so the source gives way first. This is our own small component, because the one of shadcn/ui needs another package.
+- **Both side panels can be made wider or narrower** (added on 2026-12-24, after Phase 8): drag the edge of the conversations or of the source, or use the arrow keys on it. A double-click resets it. The browser remembers both widths. The conversation between them keeps at least 320 pixels, so the source gives way first. This is our own small component, because the one of shadcn/ui needs another package.
 - **Previews:** resting the mouse on a citation, or reaching it with the keyboard, shows the company, filing, page and the start of the passage. Esc closes it.
 - **Sources** are a numbered list under the answer, with company, filing and page. The one that is open is highlighted, there and in the text.
 - **The passage** is shown as stored. Only its tables are drawn as tables.
@@ -167,7 +167,7 @@ sequenceDiagram
 
 ### Taken from the Study Helper prototype
 
-The user decided on 2026-12-24 to follow their earlier prototype, `~/Downloads/study-helper-prototype`, in its ideas and in [how it was built](#how-the-screens-are-built). It is only read, never changed.
+Decision (2026-12-24): follow the earlier Study Helper prototype, `~/Downloads/study-helper-prototype`, in its ideas and in [how it was built](#how-the-screens-are-built). It is only read, never changed.
 
 | Taken over | From |
 | --- | --- |
@@ -185,7 +185,7 @@ The user decided on 2026-12-24 to follow their earlier prototype, `~/Downloads/s
 | Left out | Why |
 | --- | --- |
 | Next.js, `@base-ui/react`, `zustand` | The stack is locked, and shadcn/ui and React's own state cover it |
-| Everything for phones | Decided by the user on 2026-12-24 |
+| Everything for phones | Decided on 2026-12-24 |
 | Three columns, and the light and dark switch | No task needs them. The switch can come later |
 
 Its components are written again for this project, because they depend on those packages.
@@ -202,10 +202,10 @@ The same way as in the prototype, with the same skills and tools:
 | Task 24 | Difficult but realistic data | `break-ui` |
 | Task 25 | A last look at the whole | `impeccable`, its `audit` and `critique` parts, and `review-animations` for anything that moves |
 
-- **If advice conflicts,** this order counts: the user, this plan, `impeccable`, `emil-design-eng`.
+- **If advice conflicts,** this order counts: direct instructions, this plan, `impeccable`, `emil-design-eng`.
 - **Where they are:** in `.claude/skills/`. Only `ui-review` is in git. The others are by third parties (`impeccable` under Apache 2.0, the rest from `emilkowalski/skill` under MIT), so git ignores them. On another computer, copy them from the prototype.
-- **`impeccable` has a launcher that downloads a program.** Do not run it without asking the user. Its instructions in `reference/` work without it.
-- **Playwright in the browser** is set up in `.mcp.json`, with a fixed version. Claude Code asks once whether it may be used.
+- **`impeccable` has a launcher that downloads a program.** Do not run it without approval. Its instructions in `reference/` work without it.
+- **Playwright in the browser** is set up in `.mcp.json`, with a fixed version. The coding agent asks once whether it may be used.
 - **Not used:** `mobile-native`, because there is no phone layout, and `design-taste-frontend`, which is for landing pages.
 
 ### Playwright tests
@@ -217,7 +217,7 @@ They run in `frontend/e2e/` with `pnpm test`, and need no Groq, database or sign
 - **A made-up session** in the browser's storage takes the place of signing in.
 - They test what the user does and sees, such as opening a citation. Every test also fails on an error in the console, a request to another computer, or sideways scrolling.
 
-This changes the earlier rule that the frontend has no tests. The user decided it on 2026-12-24.
+This changes the earlier rule that the frontend has no tests (decided on 2026-12-24).
 
 ### Working without Groq
 
@@ -229,7 +229,7 @@ Conversations made with it are saved in the live database as test chats of the t
 
 ## Decisions
 
-Approved by the user on 2026-12-24.
+Approved on 2026-12-24.
 
 | | Question | Decision |
 | --- | --- | --- |
@@ -275,8 +275,8 @@ The [checklist](../todo.md#phase-8-cited-answers-in-the-chat) has the 25 tasks, 
 ## Checks
 
 - **Backend:** failing tests first, then the code, then `uv run pytest -m "not integration"` and `uv run ruff check .`
-- **Frontend:** a Playwright test for each behaviour, a look in the browser with the stand-in model, then `pnpm test`, `pnpm tsc -b` and `pnpm lint`. The user signs in once in Playwright's browser window.
-- **The user is asked first** before a live question to Groq, a migration, a package other than `react-markdown`, `remark-gfm` and `@playwright/test`, and any change to the live database other than test chats. That includes `tests/api/test_chat_live.py`, which creates two temporary users and deletes them.
+- **Frontend:** a Playwright test for each behaviour, a look in the browser with the stand-in model, then `pnpm test`, `pnpm tsc -b` and `pnpm lint`. This needs one manual sign-in in Playwright's browser window.
+- **Get approval** before a live question to Groq, a migration, a package other than `react-markdown`, `remark-gfm` and `@playwright/test`, and any change to the live database other than test chats. That includes `tests/api/test_chat_live.py`, which creates two temporary users and deletes them.
 
 ## Known limits
 

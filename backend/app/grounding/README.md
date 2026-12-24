@@ -96,7 +96,7 @@ Each failure is logged as `answer_failed_check`, with the answer, its calculatio
 
 ## Small slips are repaired
 
-A correction costs a request, and may be too large for Groq. So the program repairs three slips itself. The user chose them on 2026-12-24.
+A correction costs a request, and may be too large for Groq. So the program repairs three slips itself. They were chosen on 2026-12-24.
 
 | Slip | Before | After |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Each change is in the log line `answer_repaired`, with the answer as the model w
 
 ## The rules
 
-The user chose these on 2026-12-24. The reasons are in the [plan](../../../docs/plans/grounding.md#decisions).
+These were chosen on 2026-12-24. The reasons are in the [plan](../../../docs/plans/grounding.md#decisions).
 
 | Rule | Detail |
 | --- | --- |

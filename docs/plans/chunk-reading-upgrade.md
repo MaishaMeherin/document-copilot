@@ -1,6 +1,6 @@
 # Chunk reading upgrade: a better read tool and neighbour setting
 
-Written 2026-12-24. **Status: proposed. Nothing is built, and the user has not approved it yet.** The [open questions](#open-questions) are at the end.
+Written 2026-12-24. **Status: proposed. Nothing is built, and it is not approved yet.** The [open questions](#open-questions) are at the end.
 
 It covers two parts of the retrieval system:
 
@@ -199,7 +199,7 @@ Build them in this order. Do not start one until the one before it is done.
 - **Goal:** fix problems 2, 7 and 8, and log each tool call.
 - **Files:** `agent.py`, `context.py`, `evals/ask.py` and their tests.
 - **Changes:** more tool retries, a tool timeout, one call per reply, a question ID in every log line, and tool calls saved in the JSON results.
-- **Risk:** Groq may ignore or reject the one-call setting, so check it with one live question. Ask the user first.
+- **Risk:** Groq may ignore or reject the one-call setting, so check it with one live question. Get approval first.
 - **Tests:** two wrong IDs in a row still lead to an answer, and a slow tool times out.
 - **Roll back:** revert one commit.
 - **Done when:** the reproduced failures are passing tests.
@@ -215,7 +215,7 @@ Build them in this order. Do not start one until the one before it is done.
 - **Roll back:** revert one commit. There is no data change.
 - **Done when:** all tests pass, and a live database test finds Apple's $34,550 million from the R&D text.
 
-#### Phase 3: Live comparison (Required, needs the user's permission for Groq)
+#### Phase 3: Live comparison (Required, needs approval for Groq)
 
 - **Goal:** find out whether the model uses the tool and answers better.
 - **Files:** saved results and a notebook.
@@ -231,7 +231,7 @@ Build them in this order. Do not start one until the one before it is done.
 - **Risk:** the model overuses it.
 - **Tests:** repeat phase 3.
 - **Roll back:** restore the old wording.
-- **Done when:** the model uses it, or the user decides to remove it.
+- **Done when:** the model uses it, or a decision is made to remove it.
 
 #### Already built
 
@@ -279,7 +279,7 @@ The thresholds are suggestions. Ten questions can show a large effect, not a sma
 
 ## Open questions
 
-For the user:
+These need a decision:
 
 1. **When should this happen?** The checklist puts Phase 9 and then the rest of Phase 7 first, and wrong claims without figures are [still open there](grounding.md#what-is-left-to-decide). Recommended: phases 0 and 1 of this plan now, and phase 2 after Phase 7 closes.
 2. **Does the project stay on Groq's free plan?** A larger limit would make automatic neighbours (option C) worth another look.

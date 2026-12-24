@@ -2,58 +2,58 @@
 
 **Order: follows the tutorial.** The chat is built before ingestion and retrieval, so it gave a placeholder reply until Phase 8, never an uncited model answer.
 
-Finish each phase's **Done when** check before starting the next. **One exception, decided by the user on 2026-12-24:** Phases 8 and 9 are done before Phase 7 is finished.
+Finish each phase's **Done when** check before starting the next. **One exception, decided on 2026-12-24:** Phases 8 and 9 are done before Phase 7 is finished.
 
 ## Current status
 
-**Phase 7 is paused, not finished.** The user decided on 2026-12-24 to do Phases 8 and 9 first. Phase 8 is finished, so only the deploy (Phase 9) comes before the rest of Phase 7. What is left is under [Open from Phase 7](#open-from-phase-7).
+**Phase 7 is paused, not finished.** Decision (2026-12-24): Phases 8 and 9 come first. Phase 8 is finished, so only the deploy (Phase 9) comes before the rest of Phase 7. What is left is under [Open from Phase 7](#open-from-phase-7).
 
 **[Phase 8](#phase-8-cited-answers-in-the-chat) is finished** (2026-12-24). The chat shows what the agent is doing, and then its checked answer with tables, numbered citations, sources and calculations. A click on a number opens the passage next to the answer. It was checked with the stand-in model, the live tests and one real question. The [chat plan](plans/chat.md) explains how it works, and why.
 
 **Resume here:**
 
-1. Restart the backend, and ask the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) in the chat. The last fixes to them are tested, but not seen live. This takes up to 18 of Groq's 100 requests a day, so ask the user first. Compare each answer with the figures in that section.
-2. Let the user decide [who may use the live site](#open-from-phase-7), and look again at how to check claims in words. An answer about NVIDIA was wrong in words too.
+1. Restart the backend, and ask the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) in the chat. The last fixes to them are tested, but not seen live. This takes up to 18 of Groq's 100 requests a day, so get approval first. Compare each answer with the figures in that section.
+2. Get a decision on [who may use the live site](#open-from-phase-7), and look again at how to check claims in words. An answer about NVIDIA was wrong in words too.
 3. Start Phase 9.
 
-**Next phase: [Phase 9](#phase-9-deploy), once the user says so.** The user first decides [who may use the live site](#open-from-phase-7). The user reads the documentation afterwards, so long explanations along the way are not needed.
+**Next phase: [Phase 9](#phase-9-deploy), once it is approved.** It first needs a decision on [who may use the live site](#open-from-phase-7). The documentation is read afterwards, so long explanations along the way are not needed.
 
 **Know this before anyone relies on the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure. An answer about NVIDIA's investments said that no acquisition cost was reported for fiscal 2024 and 2025, although the filings have $83 million and $1,007 million.
 
 ### Open from Phase 7
 
-Decisions for the user:
+Open decisions:
 
-- [ ] **How to check claims in words?** Recommended: a second request to Groq that compares each claim with its cited passage. The user decided against it once, before the last wrong answer. The [plan](plans/grounding.md#what-is-left-to-decide) also has two cheaper options.
-- [x] **Must the chat say that claims in words are not checked?** Yes, a short note with each answer from Phase 8 on, until that is solved. Decided by the user on 2026-12-24, and built in task 20 of Phase 8.
-- [ ] **Who may use the live site before Phase 7 is finished?** Recommended: only the user and one tester, and no pilot (Phase 10). The exception above covers only Phases 8 and 9.
+- [ ] **How to check claims in words?** Recommended: a second request to Groq that compares each claim with its cited passage. It was decided against once, before the last wrong answer. The [plan](plans/grounding.md#what-is-left-to-decide) also has two cheaper options.
+- [x] **Must the chat say that claims in words are not checked?** Yes, a short note with each answer from Phase 8 on, until that is solved. Decided on 2026-12-24, and built in task 20 of Phase 8.
+- [ ] **Who may use the live site before Phase 7 is finished?** Recommended: only the project owner and one tester, and no pilot (Phase 10). The exception above covers only Phases 8 and 9.
 
 Work, after those decisions:
 
 - [ ] Build the chosen check of claims, and try it first on the saved answers to questions 10 and 2.
-- [ ] Ask question 10 again, then 4, 1, 3 and 5 to 9, with the user's permission. Compare every figure and claim with the passages, and stop at a wrong one.
+- [ ] Ask question 10 again, then 4, 1, 3 and 5 to 9, with approval. Compare every figure and claim with the passages, and stop at a wrong one.
 - [ ] Ask one question that the filings cannot answer. This was never done.
 - [x] See a request that was [made smaller](plans/grounding.md#what-was-built-for-the-second-round) succeed with Groq. Seen four times on 2026-12-24, with the questions about NVIDIA.
-- [ ] See the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) get a right answer in the chat. The five fixes are built and tested (2026-12-24). With Groq, the summary was right but refused for its brackets, which is fixed. For the investments, the figures were right, but the answer used net cash flow from investing instead of capital expenditures and acquisitions. Left: ask both once more after the last changes, with the user's permission.
-- [ ] The user reads `backend/notebooks/brief_questions.ipynb`, which has all three answers to question 10 with a verdict for each claim.
+- [ ] See the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) get a right answer in the chat. The five fixes are built and tested (2026-12-24). With Groq, the summary was right but refused for its brackets, which is fixed. For the investments, the figures were right, but the answer used net cash flow from investing instead of capital expenditures and acquisitions. Left: ask both once more after the last changes, with approval.
+- [ ] Review by the project owner of `backend/notebooks/brief_questions.ipynb`, which has all three answers to question 10 with a verdict for each claim.
 
 Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
 
 ### Where the grounding work stands
 
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
-- **Third round** (2026-12-24): only question 10, in 4 requests, after three changes that the user asked for. A passage that a rejected answer cites is never removed, a removed passage cannot be cited, and words in quotation marks must be in the cited passage (`backend/app/grounding/quotes.py`). They work in the tests, but this answer had none of those mistakes.
+- **Third round** (2026-12-24): only question 10, in 4 requests, after three requested changes. A passage that a rejected answer cites is never removed, a removed passage cannot be cited, and words in quotation marks must be in the cited passage (`backend/app/grounding/quotes.py`). They work in the tests, but this answer had none of those mistakes.
 - **Second round** (2026-12-24): only question 10, in 5 requests. The conclusion was right, but it had an invented quote, one that is too strong, a wrong year, and a claim about Amazon that is too broad.
-- **A request that Groq refuses as too large is now [made smaller](plans/grounding.md#what-was-built-for-the-second-round)** (2026-12-24, decided by the user): the program takes out at least as many tokens as Groq says are too many, and sends it again, at most twice. Tested with Groq's own sizes, and seen to work live four times on 2026-12-24.
-- **Claims without figures:** only stricter instructions, decided by the user on 2026-12-24. No second request to check claims. The third round showed that this is not enough, so it is [open again](#open-from-phase-7).
+- **A request that Groq refuses as too large is now [made smaller](plans/grounding.md#what-was-built-for-the-second-round)** (decided on 2026-12-24): the program takes out at least as many tokens as Groq says are too many, and sends it again, at most twice. Tested with Groq's own sizes, and seen to work live four times on 2026-12-24.
+- **Claims without figures:** only stricter instructions, decided on 2026-12-24. No second request to check claims. The third round showed that this is not enough, so it is [open again](#open-from-phase-7).
 - **First round, stopped at question 10** (2026-12-24): all 10 brief questions were asked, in 26 requests. One answer with wrong statements (10), one that is right once repaired (2), and eight clear messages. The results are in `backend/evals/answers/`, with the passages.
-- **Small slips are repaired by the program** (2026-12-24, decided by the user, `backend/app/grounding/repairs.py`): a calculated result whose last digit is one off, a missing "(calculated)", and a passage missing from a calculation. Only if it is clear which one is meant, and only if the answer then passes the whole check. Each change is logged as `answer_repaired`.
+- **Small slips are repaired by the program** (decided on 2026-12-24, `backend/app/grounding/repairs.py`): a calculated result whose last digit is one off, a missing "(calculated)", and a passage missing from a calculation. Only if it is clear which one is meant, and only if the answer then passes the whole check. Each change is logged as `answer_repaired`.
 - **Corrections are smaller:** the model's earlier reasoning is not sent with them. Groq's own words about a request that is too large are now in the log line `request_too_large`.
 - **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values. The real model gave its 12 calculations in the right form.
-- **Two rules that refused correct answers were changed** (2026-12-24, approved by the user): "(calculated)" may come later in the same sentence, if a calculation gives exactly that figure, and the usual expense rows may be used without their brackets. Both Apple questions that got no answer before now get a right one, each after one correction ([details](plans/grounding.md#the-two-rule-changes)). A right figure without any mark was still sent back then. The program now adds the mark.
+- **Two rules that refused correct answers were changed** (approved on 2026-12-24): "(calculated)" may come later in the same sentence, if a calculation gives exactly that figure, and the usual expense rows may be used without their brackets. Both Apple questions that got no answer before now get a right one, each after one correction ([details](plans/grounding.md#the-two-rule-changes)). A right figure without any mark was still sent back then. The program now adds the mark.
 - **Seen to work with Groq since 2026-12-24:** `answered` set to false, for a question about buying a stock, and the request for a correction. Two corrected answers have passed. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
-- **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed. This leaves 2,000 tokens for the new answer.
-- **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
+- **Room for a correction** (decided on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed. This leaves 2,000 tokens for the new answer.
+- **All questions about its rules are settled:** what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
 
 ### What to know about the agent and the search
 
@@ -73,7 +73,7 @@ Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
 - **The search:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
 - **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning. For the brief's questions, one search finds 46 of the 106 pieces of evidence, so the agent makes several searches for those.
 - **No reranker:** it was measured and left out, because it lowered those 46 pieces to 35. The [retrieval plan](plans/retrieval.md#the-reranker) has the numbers and when to try again.
-- **How the user wants to work:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database. Commit only when asked. Ask before sending live questions to Groq and before running the live tests: the permissions of 2026-12-24 are used up.
+- **Working agreement:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database. Commit only when asked. Ask before sending live questions to Groq and before running the live tests: the permissions of 2026-12-24 are used up.
 
 ### The rest of the project
 
@@ -143,7 +143,7 @@ Day-to-day commands are in the [backend README](../backend/README.md). Good to k
 
 Table contents are described under Data Model and Schema Management in [architecture.md](architecture.md). Notes for later migrations:
 
-- `DATABASE_URL` points at the live Supabase project; there is no local database. Show each migration to the user before running `alembic upgrade head`.
+- `DATABASE_URL` points at the live Supabase project; there is no local database. Show each migration and get approval before running `alembic upgrade head`.
 - In `alembic/env.py`, build the engine directly from `app.config.settings`. Passing the URL through `config.set_main_option` breaks if the password contains `%`, which URL-encoded passwords do.
 - `users` references Supabase's `auth.users`, which our models don't define. Write that foreign key by hand in the migration.
 - Alembic's own `alembic_version` table is also in the `public` schema, so it needs RLS too.
@@ -207,13 +207,13 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
 
 - [x] Write the ingestion plan: files, commands, rules and checks ([plan](plans/ingestion.md), 2026-12-23)
 - [x] Choose the input for chunking: the original HTML, parsed into Docling documents (decided 2026-12-23)
-- [x] Settle the open choices (agreed with the user on 2026-12-23):
+- [x] Settle the open choices (agreed on 2026-12-23):
   - Put the company, fiscal year and section in front of each chunk before embedding
   - Leave out the contents page, exhibit index and signatures
   - Keep link text and drop link addresses
-- [x] Confirm the four decisions the plan proposes (approved by the user on 2026-12-23): `content` holds only the filing's words, the cover page stays, chunks never cross a page, and the command is a dry run unless `--save` is given
+- [x] Confirm the four decisions the plan proposes (approved on 2026-12-23): `content` holds only the filing's words, the cover page stays, chunks never cross a page, and the command is a dry run unless `--save` is given
 
-**Check:** the user has approved the plan.
+**Check:** the plan is approved.
 
 ### Step 2: Split filings into pages and sections
 
@@ -241,7 +241,7 @@ Turn the parsed filings into chunks, embed each chunk, and save them to `documen
   - Each of 40 deliberate mistakes in the chunker made at least one test fail.
 - [x] Notebook for reading the chunks and running the checks: `backend/notebooks/chunking.ipynb`
 
-**Check:** a dry run on Apple 2025 (`data/parsed/2025/aapl_10-k_2025-10-31_0000320193-25-000079.json`) looks right. Then a dry run on all 25 shows no chunk over the limit and no lost text. Passed on 2026-12-23: the user approved the Apple 2025 chunks.
+**Check:** a dry run on Apple 2025 (`data/parsed/2025/aapl_10-k_2025-10-31_0000320193-25-000079.json`) looks right. Then a dry run on all 25 shows no chunk over the limit and no lost text. Passed on 2026-12-23: the Apple 2025 chunks were approved.
 
 ### Step 4: Embed and save one chunk
 
@@ -310,7 +310,7 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 
 ### Step 1: The two searches
 
-- [x] Add `sqlalchemy[asyncio]` and the async engine (approved by the user on 2026-12-23; the commit message must justify the dependency)
+- [x] Add `sqlalchemy[asyncio]` and the async engine (approved on 2026-12-23; the commit message must justify the dependency)
   - It adds one package, `greenlet`.
 - [x] `SourcePassage` and `SearchFilters`: company, fiscal year and section
   - The section filter offers business, risk factors, management discussion and financial statements.
@@ -341,7 +341,7 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
 - [x] Notebook for reviewing them, with the text of each expected page next to its question: `backend/notebooks/evaluation_questions.ipynb`
   - It highlights the evidence on each page, using the `phrases` stored with it, and lists any page where they are missing. There are none, and it caught two wrong pages planted in a copy.
 
-**Check:** the user has reviewed the questions and pages, before any tuning. Passed on 2026-12-23: the user approved all 25 without changes.
+**Check:** the questions and pages are reviewed before any tuning. Passed on 2026-12-23: all 25 were approved without changes.
 
 ### Step 4: Measure and tune
 
@@ -351,10 +351,10 @@ Follow the [retrieval plan](plans/retrieval.md), which has the decisions, files 
   - The target counts pages. The script also counts passages, which is stricter: the result must contain the words that show the evidence. By passage, hybrid with filters finds 14 of the 15 lookups and 46 of the 106 pieces (43%). It misses Apple's R&D expense: page 24 comes first, but the first passage with the amount is at position 25. Semantic search alone has it at position 7.
 - [x] Notebook for reading the scores and misses: `backend/notebooks/search_scores.ipynb`
   - It uses the script's own functions, and its numbers matched the script's on 2026-12-23. For each miss it shows the passage that has the answer and what the search returned first.
-- [x] Measure the local reranker: its scores, time per search and memory. Then decide with the user whether the app should use it
+- [x] Measure the local reranker: its scores, time per search and memory. Then decide whether the app should use it
   - Measured on 2026-12-24 with `--rerank`, and shown in the notebook. With filters, it finds the passage for all 15 lookups (hybrid: 14), but only 35 of the brief's 106 pieces of evidence (hybrid: 46). It takes 0.6 seconds per search and about 180 MB of memory.
   - It prefers paragraphs to tables, and the brief's questions often need the tables. For Alphabet's revenue lines, all five revenue tables drop out of the top 10.
-  - Decided by the user on 2026-12-24: the app does not use it. The [retrieval plan](plans/retrieval.md#the-reranker) has the full results, the other setups that were tried, and when to measure it again.
+  - Decision (2026-12-24): the app does not use it. The [retrieval plan](plans/retrieval.md#the-reranker) has the full results, the other setups that were tried, and when to measure it again.
 
 No tuning is needed, because the target is met.
 
@@ -377,15 +377,15 @@ No tuning is needed, because the target is met.
 
 ### Grounding
 
-- [x] **Decision for the user first:** the brief's multi-company questions need more than one search, which Groq's 8,000 tokens a minute barely allow. Either raise the Groq limit or build in waiting
-  - Decided by the user on 2026-12-24: stay on the free plan, and build in waiting.
+- [x] **Decision first:** the brief's multi-company questions need more than one search, which Groq's 8,000 tokens a minute barely allow. Either raise the Groq limit or build in waiting
+  - Decision (2026-12-24): stay on the free plan, and build in waiting.
 - [x] Allow several searches per question, with a cap (the brief's questions span companies and years)
   - Built on 2026-12-24: at most 6 tool calls and 8 requests, waiting for Groq, one search per filing, and removing passages that are no longer needed. The tests pass, and each deliberate mistake made at least one fail.
   - Tried with Groq on 2026-12-24: the brief's Amazon question got a cited answer, and every figure was checked against the filings.
 - [x] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure ([plan](plans/grounding.md))
   - Runs on every answer since 2026-12-24, with one correction and then an `AssistantError`. Tested with a stand-in model. With Groq, one answer passed on the first try, and the correction of another did not fit in a request (step 3).
 - [x] Check that every figure appears in the cited passage or is marked as calculated (a valid citation can still sit beside a wrong number)
-  - Decided by the user on 2026-12-24: the model gives no quotes, and analysts see the passage's own text instead. Later that day, words in quotation marks inside an answer are checked too.
+  - Decision (2026-12-24): the model gives no quotes, and analysts see the passage's own text instead. Later that day, words in quotation marks inside an answer are checked too.
   - Built and tested with the item above. The model marked all 15 margins of its next live answer.
   - Two of those margins were wrong, so since 2026-12-24 the model also gives each calculation, and the check repeats it. It found a wrong margin in the next live answer.
 - [x] Unit tests for citation extraction and grounding
@@ -398,9 +398,9 @@ No tuning is needed, because the target is met.
 - [x] Ask the brief's 10 questions live, and check each answer by hand: `backend/notebooks/brief_questions.ipynb`
   - Done on 2026-12-24, but the check did not pass: question 10 has wrong statements, and only question 2 has a right answer.
 - [x] Decide what to do about claims without figures, and about requests that Groq counts as too large
-  - Decided by the user on 2026-12-24: stricter instructions, and make a refused request smaller. [Both are built](plans/grounding.md#what-was-built-for-the-second-round), and tested without Groq.
+  - Decision (2026-12-24): stricter instructions, and make a refused request smaller. [Both are built](plans/grounding.md#what-was-built-for-the-second-round), and tested without Groq.
 - [x] Stop answers written from memory, and invented quotes
-  - Decided by the user and [built](plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) on 2026-12-24. Tested with the saved answers, not yet needed live.
+  - Decided and [built](plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) on 2026-12-24. Tested with the saved answers, not yet needed live.
 - [ ] Decide again what to do about [claims in words](#open-from-phase-7), because stricter instructions were not enough
 - [ ] Add questions that must be refused: outside the corpus, stock picks, "did AI improve margins?"
   - Stock picks are declined (two live runs). "Did AI improve margins?" was asked three times, and never answered without wrong statements. One outside the corpus is not asked yet, because the live questions stopped before it.
@@ -413,10 +413,10 @@ No tuning is needed, because the target is met.
 
 *Video: 2:20:05*
 
-Started before Phase 7 is finished, as the user decided on 2026-12-24. The [chat plan](plans/chat.md) explains what is there, what the backend sends, that there is no phone layout, what is taken from the user's Study Helper prototype, and why.
+Started before Phase 7 is finished, as decided on 2026-12-24. The [chat plan](plans/chat.md) explains what is there, what the backend sends, that there is no phone layout, what is taken from the Study Helper prototype, and why.
 
 - [x] Plan, with the tasks below
-- [x] The user approved the plan and its [decisions](plans/chat.md#decisions) on 2026-12-24
+- [x] The plan and its [decisions](plans/chat.md#decisions) were approved on 2026-12-24
 
 Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing tests, in the matching file under `backend/tests/`. From task 5 on, each frontend task adds its Playwright test in `frontend/e2e/`, and each new screen passes `/ui-review`. "Stand-in" is the app without Groq, from task 3. The docs that a task affects are updated with it.
 
@@ -512,12 +512,12 @@ Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing t
   - Done when: a question of 4,000 characters, a table with seven columns, 15 calculations, a very long section name, one source and ten sources all look right at 1024, 1280 and 1440 pixels
 - [x] **25. Check everything together**
   - Files: `tests/api/test_chat_live.py`, and all affected docs
-  - Done when: the [four rules](plans/chat.md#goal) were checked in the browser with the stand-in. Then, **with the user's permission,** the live test passes, and one real question to Groq gives an answer whose citations were compared with the filing
+  - Done when: the [four rules](plans/chat.md#goal) were checked in the browser with the stand-in. Then, **with approval,** the live test passes, and one real question to Groq gives an answer whose citations were compared with the filing
   - With the stand-in (2026-12-24): all four rules, the same text after a reload, the contrast of all text, and no errors in the console
-  - Live tests (2026-12-24, with the user's permission): all 18 in `tests/api/test_chat_live.py`, `tests/database/test_chats_live.py` and `tests/retrieval` pass
-  - Real question (2026-12-24, with the user's permission): "How much did Apple spend on R&D in fiscal 2025?" took 2 requests, 4,883 tokens and 12 seconds. The answer, $34.55 billion, is on page 24 of the filing on sec.gov, as cited
+  - Live tests (2026-12-24, with approval): all 18 in `tests/api/test_chat_live.py`, `tests/database/test_chats_live.py` and `tests/retrieval` pass
+  - Real question (2026-12-24, with approval): "How much did Apple spend on R&D in fiscal 2025?" took 2 requests, 4,883 tokens and 12 seconds. The answer, $34.55 billion, is on page 24 of the filing on sec.gov, as cited
   - Seen once: right after that question, Supabase did not answer the sign-in check within 5 seconds, so loading the conversations failed with a 502. 15 more reloads worked. If it comes back, let `get_current_user` try a second time
-- [x] **Added after the phase: make both side panels wider or narrower** (2026-12-24, asked for by the user)
+- [x] **Added after the phase: make both side panels wider or narrower** (added on 2026-12-24)
   - Files: `components/chat/resize-handle.tsx`, `lib/use-panel-width.ts`, `e2e/resize.spec.ts`, and the two panels
   - Checked: 8 new Playwright tests, and all 52 pass. Looked at in the browser at 1024, 1280 and 1440 pixels
 

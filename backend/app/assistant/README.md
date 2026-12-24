@@ -261,7 +261,7 @@ These lines appear below the cells in 2.2 and stage 5, and when you run [`ask.py
 | How many passages it gets | `PASSAGES_PER_SEARCH` and `PASSAGES_PER_FILING` in [`agent.py`](agent.py) |
 | The limits | [`groq_limits.py`](groq_limits.py) |
 | How the search works | [Retrieval README](../retrieval/README.md) |
-| What counts as supported | [Grounding README](../grounding/README.md). The user chose its rules, so ask first |
+| What counts as supported | [Grounding README](../grounding/README.md). Its rules are settled decisions, so get approval first |
 
 **The instructions have almost no room left.** They count in every request, and the largest correction in the tests is just under Groq's 8,000 tokens. If `test_a_long_answer_can_be_corrected_within_the_limit` fails after a change, shorten another rule. Do not loosen the test.
 

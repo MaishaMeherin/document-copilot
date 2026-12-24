@@ -87,7 +87,7 @@ Keep imports consistent with the `@/*` alias (e.g. `@/lib/api`, `@/components/ui
 
 ## Testing
 
-**Playwright only**, in `e2e/`, for what the user does and sees in the chat (decided by the user on 2026-12-24; before that there were no frontend tests). The tests use a small fake backend and a made-up session, and never Groq, the database or a real sign-in. No unit test runner such as vitest: correctness for shared logic comes from keeping it simple and well-typed.
+**Playwright only**, in `e2e/`, for what the user does and sees in the chat (decided on 2026-12-24; before that there were no frontend tests). The tests use a small fake backend and a made-up session, and never Groq, the database or a real sign-in. No unit test runner such as vitest: correctness for shared logic comes from keeping it simple and well-typed.
 
 Also look at every changed screen in the browser with the `ui-review` skill, and run `pnpm tsc -b` and `pnpm lint`. There is no phone layout: check at 1024, 1280 and 1440 pixels. How screens are built is in the [chat plan](../docs/plans/chat.md#how-the-screens-are-built).
 

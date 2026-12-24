@@ -10,14 +10,14 @@ The check is ordinary Python code. It uses no LLM, network or database.
 
 ## Decisions
 
-### Agreed with the user on 2026-12-24
+### Agreed on 2026-12-24
 
 1. **Citations:** each one must point to a passage that the agent was shown for this question. Since [round 3](#round-3-the-fixes-and-the-check-of-quotes), the model must also still see it.
 2. **Figures:** each one must be in the passage cited for it, or be marked as calculated.
 3. **Quotes:** analysts see the passage's real text, not the model's quote. Quotes do not have to be exact, because that would have rejected a correct answer ([below](#what-the-live-answers-showed)). Since [round 3](#round-3-the-fixes-and-the-check-of-quotes), words in quotation marks inside an answer are checked.
-4. **No Groq calls while building.** Ask the user before sending any live question.
+4. **No Groq calls while building.** Get approval before sending any live question.
 
-### Settled with the user before building, also on 2026-12-24
+### Settled before building, also on 2026-12-24
 
 | Question | Decision |
 | --- | --- |
@@ -99,7 +99,7 @@ Groq refuses a request over 8,000 tokens. The request for a correction holds the
 | New answer | 747 |
 | Total | 8,753 |
 
-So a correction does not always fit, even without quotes. The user decided on 2026-12-24: before asking for one, remove passages that the answer does not cite, oldest first, until it fits. If there is room, nothing is removed.
+So a correction does not always fit, even without quotes. Decision (2026-12-24): before asking for one, remove passages that the answer does not cite, oldest first, until it fits. If there is room, nothing is removed.
 
 **How much room:** the request for a correction is brought down to 6,000 tokens (`CORRECTION_TOKENS`), which leaves 2,000 for the new answer. The live Amazon answer took 1,726 with its reasoning, and calculations add about 20 each. It was 1,000 at first, as for other answers, until a test with calculations went over 8,000.
 
@@ -112,10 +112,10 @@ What can still go wrong:
 - **The new answer may bring the total over 8,000,** because the model also reasons, with about 1,000 tokens for the Amazon answer. That is probably allowed. Groq's [docs](https://console.groq.com/docs/rate-limits) do not say what counts. In a [report from another project](https://meta.discourse.org/t/ai-exceeds-llm-token-thresholds-randomly-and-unpredictably/402334), a request with the same limit was accepted after its maximum output was lowered, so Groq seems to count that maximum. We do not set one. Not tested.
 - **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,860 tokens, and 8,954 with the new answer.
 
-### Step 3: Try it with Groq, with the user's permission
+### Step 3: Try it with Groq, with approval
 
 - Add questions that must be refused: outside the corpus, stock picks, and "did AI improve margins?".
-- Ask the refusal questions and the brief's 10 questions, and check every answer by hand with the user.
+- Ask the refusal questions and the brief's 10 questions, and check every answer by hand.
 - Plan it over about two days. The Amazon question took 7 requests and about 29,000 tokens the first time, and 2 requests and 8,609 tokens the second. Groq allows 100 requests a day, and its docs list 200,000 tokens a day, which is about 7 questions like the first.
 
 **Progress:** [all 10 of the brief's questions were asked](#the-briefs-10-questions), and the last one had a wrong answer. Before that, the Amazon question was asked twice:
@@ -125,7 +125,7 @@ What can still go wrong:
 
 #### The check of calculations
 
-Built on 2026-12-24, after the Amazon answer above. The user decided that the model also gives the figures behind each calculation, and that the check repeats it. Before that, a mark was simply trusted.
+Built on 2026-12-24, after the Amazon answer above. Decision: the model also gives the figures behind each calculation, and the check repeats it. Before that, a mark was simply trusted.
 
 - **The model** fills the new field `calculations`, with one line for each: `24,631 / 90,757 = 27.1% [P5]`. It comes before `answer`, so that the model works them out first.
 - **The check** is in `backend/app/grounding/calculations.py`. The figures must be in the passages cited, the arithmetic must be right, and each marked figure must be the result of a line. The [README](../../backend/app/grounding/README.md#calculations) has the rules.
@@ -165,7 +165,7 @@ The Amazon question's second try, on 2026-12-24, by our estimate:
 
 #### Correct answers that were refused
 
-**Fixed on 2026-12-24**, with two rule changes that the user approved ([below](#the-two-rule-changes)). What follows first is how it was before.
+**Fixed on 2026-12-24**, with two approved rule changes ([below](#the-two-rule-changes)). What follows first is how it was before.
 
 Found on 2026-12-24 with `backend/notebooks/research_pipeline.ipynb`. **Two questions that need a calculation gave no answer in three live runs.** The first run's output was not kept. In the other two, the check refused figures that are right:
 
@@ -200,7 +200,7 @@ The problem that the model gets says "write (calculated) after it". It had done 
 
 ##### The two rule changes
 
-The user approved both on 2026-12-24:
+Both were approved on 2026-12-24:
 
 - **The mark** counts anywhere later in the same sentence, if a line in `calculations` gives exactly that figure. Exactly means not rounded further: with a line that gives 3,180, "$3.18 billion" passes and "$3.2 billion" does not. A mark directly after the figure still allows rounding. The reason is that a later mark may belong to another figure.
 - **The usual expense rows** count as spending when their amount is in brackets: R&D, cost of sales or revenue, selling (or sales) and marketing, and general and administrative. `34,550 / 416,161`, `(34,550) / 416,161` and "8.3% of net sales ($34,550 million of $416,161 million)" all pass. A real loss, such as `(924)` for operating income, is still refused as a positive figure.
@@ -229,7 +229,7 @@ The [README](../../backend/app/grounding/README.md#expenses-in-brackets) has the
 
 #### Next: avoid corrections that do not fit
 
-Four suggestions were made on 2026-12-24. The user decided the same day:
+Four suggestions were made on 2026-12-24, and decided the same day:
 
 | Suggestion | Decision |
 | --- | --- |
@@ -303,7 +303,7 @@ Groq refused eight requests that were below our own limit of 7,000 tokens (`REQU
 
 #### What was built for the second round
 
-Decided by the user on 2026-12-24, and built the same day without Groq:
+Decided on 2026-12-24, and built the same day without Groq:
 
 **A request that Groq refuses as too large is made smaller** (`make_smaller` in `backend/app/assistant/context.py`):
 
@@ -342,10 +342,10 @@ That probably explains the wrong year and the invented quote. The stronger NVIDI
 
 #### Round 3: the fixes and the check of quotes
 
-Decided by the user on 2026-12-24, and built the same day:
+Decided on 2026-12-24, and built the same day:
 
 - **What a rejected answer cites is never removed,** also when the model searches again (`show_passages` in `context.py`). There may then be no room for new passages.
-- **A citation of a passage that the model no longer sees is refused.** `check_answer` gives the check only the visible passages. This narrows the first [decision](#agreed-with-the-user-on-2026-12-24), which allowed any passage shown for the question.
+- **A citation of a passage that the model no longer sees is refused.** `check_answer` gives the check only the visible passages. This narrows the first [decision](#agreed-on-2026-12-24), which allowed any passage shown for the question.
 - **Words in quotation marks must be in the passage cited for them** (`backend/app/grounding/quotes.py`, with [its rules](../../backend/app/grounding/README.md#quotes)). The model is told so in `instructions.md`. Quotes are still not asked for.
 
 **Tested without Groq:** the check now refuses all three quotes of the second answer to question 10, and accepts the exact one of the first. The code was broken on purpose in 17 ways, and each made a test fail.
@@ -360,7 +360,7 @@ Decided by the user on 2026-12-24, and built the same day:
 
 #### Two questions about NVIDIA from the chat
 
-On 2026-12-24 the user asked "nvda's summary over the years" and "invesments of nvdia over the years? did the profit margin went down or up?" in the chat. Both got no answer, although every figure that the check refused was right. The user approved five fixes, built the same day:
+On 2026-12-24, "nvda's summary over the years" and "invesments of nvdia over the years? did the profit margin went down or up?" were asked in the chat. Both got no answer, although every figure that the check refused was right. Five fixes were approved, and built the same day:
 
 | What went wrong | Fix |
 | --- | --- |
@@ -387,7 +387,7 @@ Each filing has two or three years, so a year without its own statement can stil
 - **The investments, one run.** The answer was refused because it wrote "5.4 pts". The check did not know that as percentage points, and told the model that 56.9% - 62.3% is -0.1. It now accepts `pts`, `pt`, `ppts` and `pp`. The saved answer then passes, after a repair.
 - **That answer is still partly wrong in words.** It says that no acquisition cost was reported for fiscal 2024 or 2025. The cash flow statements have $83 million and $1,007 million. This is the [open problem of claims in words](#what-is-left-to-decide) again. The example search for investments was added after it.
 
-**Then both were asked once more** the same day, with the user's permission, in 10 requests:
+**Then both were asked once more** the same day, with approval, in 10 requests:
 
 - **The summary: right, but not shown.** One search found the statements for all five years. The first answer had a margin that was 0.1 off. The corrected one cited `(P6)` instead of `[P6]`, and was refused only for that. The program now changes the brackets before the check, and the saved answer passes. Its revenue, net income, margins and dates were compared with the passages by hand, and are right (table below).
 - **The investments: passed and shown, but weak.** This is the first of the seven runs to give an answer. All its figures are right, and one margin was repaired by the program. But it gives the net cash flow from investing instead of capital expenditures and acquisitions, which were in the same tables. It has the profit margin only for fiscal 2021 and 2022, because five searches for the rest used other words than the example. It says that the others were not found.
@@ -413,10 +413,10 @@ After that, `instructions.md` got two small changes: the example search is also 
 
 #### What is left to decide
 
-Phase 7 cannot be closed yet, and is paused, because Phases 8 and 9 come first (decided by the user on 2026-12-24). Phase 8 is finished, so only Phase 9 is left before it. The [checklist](../todo.md#open-from-phase-7) has the same open points as a list to tick off. These need the user:
+Phase 7 cannot be closed yet, and is paused, because Phases 8 and 9 come first (decided on 2026-12-24). Phase 8 is finished, so only Phase 9 is left before it. The [checklist](../todo.md#open-from-phase-7) has the same open points as a list to tick off. These need a decision:
 
 1. **Claims in words.** Question 10 went wrong three times out of three, twice in the same way. Options:
-   - **A second request that compares each claim with its passage (recommended).** The user decided against it before round 3, so this asks to look at that again. It would get only the answer and the passages that it cites, so it is small. It costs one more of the 100 requests a day for each answer, some waiting, and can be wrong too. It would first be tried on the three saved answers to question 10, in which every wrong claim is known, and on the right answer to question 2, which it must not refuse.
+   - **A second request that compares each claim with its passage (recommended).** The decision before round 3 was against it, so this asks to look at that again. It would get only the answer and the passages that it cites, so it is small. It costs one more of the 100 requests a day for each answer, some waiting, and can be wrong too. It would first be tried on the three saved answers to question 10, in which every wrong claim is known, and on the right answer to question 2, which it must not refuse.
    - **Two cheap rules in Python.** Refuse "the only filing" and "no other filing", and refuse "generative AI" if no cited passage has these words. They would have caught this answer, but only this kind of mistake.
    - **Accept it as a limit.** The chat already warns analysts that claims without figures are not checked. The client's rule is that a confident wrong answer is worse than no answer, and the phase's "Done when" asks for no invented facts, so this would mean changing that.
 2. **Then ask again:** question 10, then 4, 1, 3 and 5 to 9, and one that the filings cannot answer. That also shows whether smaller requests help.
@@ -459,7 +459,7 @@ Four more are from the [questions about NVIDIA](#two-questions-about-nvidia-from
 
 ## Known limits
 
-- **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says. An answer can even contradict its own table, which [happened live](#a-correction-that-did-not-fit). In question 10, this let several wrong statements through, [three times](#round-3-the-fixes-and-the-check-of-quotes). The user decided on 2026-12-24 to only make the instructions stricter, without a second request that checks claims.
+- **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says. An answer can even contradict its own table, which [happened live](#a-correction-that-did-not-fit). In question 10, this let several wrong statements through, [three times](#round-3-the-fixes-and-the-check-of-quotes). Decision (2026-12-24): only make the instructions stricter, without a second request that checks claims.
 - **A quote is only compared word by word.** It may leave out what comes just before or after it, or join two distant parts with "...". Text in a block quote without quotation marks is not checked.
 - **A term in quotation marks counts as a quote.** 'It does not mention "generative AI" [P1]' is sent back, because the words are not in P1.
 - **Larger questions may get no answer on Groq's free plan.** Eight of the brief's 10 were [refused as too large](#the-size-that-groq-counts). A refused request is now made smaller, but the model then sees fewer passages, and it is not known yet whether these questions get an answer.

@@ -5,7 +5,7 @@ The plan for Phase 5 of the [checklist](../todo.md), and a guide to the code tha
 | Step | Status |
 | --- | --- |
 | 2. Find pages and sections in the filings | Built and tested |
-| 3. Split the filings into chunks | Built and tested. The user approved the Apple 2025 chunks |
+| 3. Split the filings into chunks | Built and tested. The Apple 2025 chunks are approved |
 | 4. Embed and save one chunk | Built and tested |
 | 5. Save one filing | Done, with Apple 2025 |
 | 6. Save all 25 | Done. `document_chunks` holds all 6,958 chunks |
@@ -28,7 +28,7 @@ flowchart LR
 
 ## Decisions
 
-**Agreed with the user on 2026-12-23**
+**Agreed on 2026-12-23**
 
 1. Chunk the parsed filings in `data/parsed/`, not the Markdown.
 2. Put the company, fiscal year and section in front of each chunk before embedding it.
@@ -36,7 +36,7 @@ flowchart LR
 4. Keep link text and drop link addresses.
 5. Save one chunk first, then one filing, then all 25.
 
-**Proposed in this plan, and approved by the user on 2026-12-23**
+**Proposed in this plan, and approved on 2026-12-23**
 
 1. **`content` holds only the filing's own words.** The company, year and section go into the text that is embedded, and into their own columns, but not into `content`. Citations then show the real passage, and the Phase 7 check that a quoted figure appears in the passage cannot be fooled by a year we added. The cost is that keyword search does not see them. Filters cover company and year. If section words turn out to matter in Phase 6, a migration can add `section` to `search_vector`.
 2. **The cover page stays.** It has facts such as market value and shares outstanding. It has no printed page number, so its `page` is null.
@@ -196,7 +196,7 @@ The step numbers match the checklist. Do not start a step until the check before
 
 ### Step 3: Chunk only (done)
 
-**Check:** read through Apple 2025 with the user, including one split table, then run all 25. The user approved the Apple 2025 chunks on 2026-12-23.
+**Check:** read through Apple 2025, including one split table, and get approval. Then run all 25. The Apple 2025 chunks were approved on 2026-12-23.
 
 **Result on 2026-12-23:** 6,958 chunks, none over 512 tokens. 139 tables and 35 paragraphs were split, close to the estimates of 134 and 36. A separate comparison with the untouched parsed files found every table cell and paragraph outside the skipped parts in a chunk on its own page.
 

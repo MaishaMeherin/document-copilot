@@ -20,16 +20,16 @@ Phase 5 is finished: `document_chunks` holds 6,958 chunks from all 25 filings, a
 
 ## Decisions
 
-### Agreed with the user on 2026-12-23
+### Agreed on 2026-12-23
 
 1. This plan covers Phase 6 and a basic agent. Citation validation and refusals stay in Phase 7, and the chat UI in Phase 8.
 2. Measure a local reranker in the evaluation. Use it in the app only if it clearly helps. It did not, see below.
 
-### Decided by the user on 2026-12-24
+### Decided on 2026-12-24
 
 1. **The app does not use a reranker.** It found one more lookup's passage, but 11 fewer of the 106 pieces of evidence that the brief's questions need. [The measurements](#the-reranker) explain why. The evaluation script keeps it behind `--rerank`, so that it can be measured again.
 
-### Proposed in this plan, and approved by the user on 2026-12-23
+### Proposed in this plan, and approved on 2026-12-23
 
 1. **Search uses SQLAlchemy, not the Supabase client.** The Supabase client cannot sort by vector distance without SQL functions stored in the database, and each tuning change would then be a live migration.
 2. **One small dependency:** `sqlalchemy[asyncio]`, which adds `greenlet`. SQLAlchemy's async engine needs it.
@@ -93,8 +93,8 @@ All paths are in `backend/`.
 | `app/retrieval/fusion.py` | `reciprocal_rank_fusion` | Built |
 | `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` | Built |
 | `app/assistant/deps.py`, `outputs.py`, `agent.py`, `instructions.md` | The basic agent | Built |
-| `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written, and approved by the user |
-| `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for the user's review | Built |
+| `evals/retrieval_questions.json` | Questions with their expected filings and pages | Written and approved |
+| `notebooks/evaluation_questions.ipynb` | Shows each question with its evidence highlighted, for review | Built |
 | `evals/evaluate_retrieval.py` | Prints the scores and misses, with `--rerank` also for the reranker | Built |
 | `notebooks/search_scores.ipynb` | Shows the scores, and each miss with the passage that has the answer | Built |
 | `evals/ask.py` | Asks the agent one question | Built |
@@ -144,22 +144,22 @@ The two searches run at the same time, each on its own connection, because a con
 - For the brief's questions: a question about 2021 to 2025 expects evidence from each year's own filing, although later filings repeat some figures. Four questions expect fewer years. Question 6 (risk factors) compares the 2021 and 2025 filings and covers the clearest changes, not every one. Questions 8 (capital expenditures) and 9 (geographic exposure) expect only the 2025 filings, and question 10 (AI and margins) uses 2024 and 2025.
 - Read the filings in `data/markdown/`, where each page ends with its printed number. The [checklist's notes](../todo.md#notes-for-this-phase) show how that line looks for each company. These are the same page numbers as in `document_chunks`.
 - Store expected results as filing and page, not chunk ID, so they survive re-chunking.
-- Add a notebook for the user's review, with the text of each expected page next to its question.
+- Add a notebook for the review, with the text of each expected page next to its question.
 
 - After editing a question, or saving the chunks again, run the notebook. Its overview lists any expected page whose evidence is missing from the saved chunks.
 
-**Check:** the user reviews the questions and pages before any tuning. Passed on 2026-12-23. Ask the user again before changing what a question expects, so that the target is not moved to fit the search.
+**Check:** the questions and pages are reviewed before any tuning. Passed on 2026-12-23. Get approval again before changing what a question expects, so that the target is not moved to fit the search.
 
 ### Step 4: Measure and tune
 
-The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. It also lists each miss. `--rerank` adds hybrid search with the reranker. Unit tests cover the scoring. Show the scores and misses in a notebook too, because the user finds that easier to read than terminal output.
+The script prints Hit@10 (how often the right page is in the top 10) and NDCG@10 (which also rewards a higher position) for keyword, semantic and hybrid search. It also lists each miss. `--rerank` adds hybrid search with the reranker. Unit tests cover the scoring. Show the scores and misses in a notebook too, because that is easier to read than terminal output.
 
 `DocumentRetriever` only returns fused results. For the keyword and semantic rows, the script calls `search_by_keywords` and `search_by_meaning` directly. For the hybrid row it fuses those two lists with the app's `reciprocal_rank_fusion`, because calling `DocumentRetriever.search` as well took almost two minutes. The report was identical both ways, and a live test compares the two.
 
 How it scores:
 
 - **By page:** a result counts if it is on an expected page of the expected filing. The target, Hit@10 and NDCG@10 use this.
-- **By passage:** the result must also contain one of the evidence's `phrases`. The user asked for this stricter count on 2026-12-23, because the agent only reads the passages that were found. It has no target.
+- **By passage:** the result must also contain one of the evidence's `phrases`. This stricter count was added on 2026-12-23, because the agent only reads the passages that were found. It has no target.
 - The script stops with an error if no saved chunk contains a piece of evidence, because every search would then seem to miss it.
 - NDCG@10 looks only at the first right page, because one is enough: 1 for first place, 0.63 for second, 0.5 for third.
 - The filters are the companies and years in a question's `expected` list. Every lookup names them, but for some of the brief's questions the agent will have to work them out, so its results there may be worse.
@@ -183,7 +183,7 @@ Score with the company and year filters that the agent would use, which is what 
 
 #### The reranker
 
-Measured on 2026-12-24. **Decision: the app does not use it.** The user agreed the same day.
+Measured on 2026-12-24. **Decision (the same day): the app does not use it.**
 
 **What it is.** Semantic search compares two embeddings that were made separately, so the model never sees the question and a passage together. A reranker does: it reads them as one text and scores how well the passage answers the question. That is too slow for all 6,958 chunks, so it only sorts what the search already found. It can move a good passage up, but it cannot find a new one.
 
@@ -225,7 +225,7 @@ No tuning is needed now, because hybrid with filters finds 15 of 15. If a later 
 1. The full-text ranking options
 2. The embedding model's suggested instruction in front of questions
 3. The reranker, best with its order combined with hybrid's. [It lowers the brief's evidence](#the-reranker), so weigh the two
-4. Section titles in `search_vector`, which needs a migration, so ask the user first
+4. Section titles in `search_vector`, which needs a migration, so get approval first
 
 With only 15 lookups, one question is worth 7 points. Keep a change only if it fixes at least 2 lookups or is needed to reach the target.
 
@@ -287,7 +287,7 @@ None of these commands writes to the database. Live agent questions count toward
 
 - **Groq's limits allow about one simple question a minute.** The limit is 8,000 tokens a minute, and every step resends the earlier passages. Measured on 2026-12-24 with the basic agent and questions about one company and year: 3,600 to 5,100 tokens with one search, and 6,300 to 9,000 with four requests. Questions about several companies need more, so the agent now waits for the limit.
 - **Cached tokens help a little.** Groq's docs say they do not count towards the limit, and they seem to be given back shortly after each request. Between none and most of a request was cached, so do not rely on it.
-- **Decided by the user on 2026-12-24: stay on Groq's free plan, and build in waiting.** How that works is in [architecture.md](../architecture.md#backend-llm-layer).
+- **Decision (2026-12-24): stay on Groq's free plan, and build in waiting.** How that works is in [architecture.md](../architecture.md#backend-llm-layer).
 - **One company or year can crowd out the others**, when they are searched together. `notebooks/search_scores.ipynb` lists which filings each top 10 came from. The agent therefore searches up to 10 filings one by one, see below.
 
 ### Searching each filing on its own
@@ -307,7 +307,7 @@ For comparison, one search with the whole question finds 26 in its top 5 and 46 
 
 ### Searching faster
 
-**Measured on 2026-12-24. Sending the settings once was built the same day, in Phase 8,** as the user had decided. Before that, a search of 10 filings took about 5 seconds, most of it waiting for the network. One round trip to the database takes about 0.18 seconds, and each kind of search goes through the filings one by one, on its own connection.
+**Measured on 2026-12-24. Sending the settings once was built the same day, in Phase 8,** as decided. Before that, a search of 10 filings took about 5 seconds, most of it waiting for the network. One round trip to the database takes about 0.18 seconds, and each kind of search goes through the filings one by one, on its own connection.
 
 | Way to search 10 filings | Median | Range |
 | --- | --- | --- |

@@ -5,7 +5,7 @@ description: Review a Document Copilot screen against the rules in docs/plans/ch
 
 # UI review for Document Copilot
 
-Adapted from the user's Study Helper prototype. The project's own rules come first. The other design skills add craft, but never override them.
+Adapted from the Study Helper prototype. The project's own rules come first. The other design skills add craft, but never override them.
 
 ## 1. Load the rules
 

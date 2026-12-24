@@ -1,6 +1,6 @@
 # Agent Instructions
 
-This file is the source of truth for any coding agent (Claude Code, Cursor, Codex, etc.) working in this repo. Read it before touching code.
+This file is the source of truth for any coding agent working in this repo. Read it before touching code.
 
 ## Stack
 
