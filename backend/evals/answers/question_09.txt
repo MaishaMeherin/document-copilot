@@ -1,0 +1,24 @@
+For each company, summarize the most important geographic revenue exposures disclosed in the latest 10-K, then identify any year-over-year changes that could matter to an analyst.
+2026-12-24 15:52:20 [info     ] question_asked                 question='For each company, summarize the most important geographic revenue exposures disclosed in the latest 10-K, then identify any year-over-year changes that could matter to an analyst.'
+2026-12-24 15:52:20 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:52:21 [info     ] groq_limits                    day_left=72 day_limit=100 day_reset=6h43m12s minute_left=5867 status=200
+2026-12-24 15:52:21 [info     ] groq_replied                   tokens_in=1728 tokens_out=207
+2026-12-24 15:52:21 [info     ] search_filings                 fiscal_years=[2025] keep=[] query='geographic revenue' section=None tickers=['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:52:28 [info     ] passages_shown                 left_out=[] new=['P1 AAPL 2025 p. 47', 'P2 AMZN 2025 p. 42', 'P3 GOOGL 2025 p. 53', 'P4 MSFT 2025 p. 84', 'P5 NVDA 2025 p. 79', 'P6 AAPL 2025 p. 34', 'P7 AMZN 2025 p. 51', 'P8 GOOGL 2025 p. 88', 'P9 MSFT 2025 p. 84', 'P10 NVDA 2025 p. 42'] removed=[]
+2026-12-24 15:52:28 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:52:29 [info     ] groq_limits                    day_left=72 day_limit=100 day_reset=6h43m12s minute_left=7161 status=429
+2026-12-24 15:52:29 [info     ] waiting_for_groq               seconds=3.0
+2026-12-24 15:52:32 [info     ] groq_limits                    day_left=71 day_limit=100 day_reset=6h57m36s minute_left=2225 status=200
+2026-12-24 15:52:32 [info     ] groq_replied                   tokens_in=4567 tokens_out=146
+2026-12-24 15:52:32 [info     ] search_filings                 fiscal_years=[2025] keep=['P1'] query='Apple geographic revenue United States' section=None tickers=['AAPL']
+2026-12-24 15:52:35 [info     ] passages_shown                 left_out=[] new=['P11 AAPL 2025 p. None', 'P12 AAPL 2025 p. 36', 'P13 AAPL 2025 p. 2', 'P14 AAPL 2025 p. 35'] removed=['P2', 'P3']
+2026-12-24 15:52:35 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:52:35 [info     ] groq_limits                    day_left=71 day_limit=100 day_reset=6h57m36s minute_left=3261 status=413
+2026-12-24 15:52:35 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8771, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:52:35 [info     ] finished                       seconds=14.6
+
+=== Tokens per Groq request ===
+1. 1,728 in (0 cached), 207 out
+2. 4,567 in (0 cached), 146 out
+Total: 6,648, or 6,648 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

@@ -1,8 +1,9 @@
 """Compare an answer with the passages that the agent was shown, before anyone sees it.
 
 This is ordinary Python: it uses no LLM, network or database. It proves that a figure is in the
-passage cited for it, or is the result of a calculation that calculations.py repeated. It does not
-prove that it is the right year or segment.
+passage cited for it, or is the result of a calculation that calculations.py repeated, and that
+quotes.py found the words in quotation marks. It does not prove that a figure is from the right
+year or segment, or that a claim in other words is true.
 """
 
 from collections.abc import Mapping, Sequence
@@ -26,15 +27,20 @@ from app.grounding.figures import (
     read_scales,
     round_like,
 )
+from app.grounding.quotes import check_quotes
 from app.retrieval.passages import SourcePassage
 
 
 def find_problems(answer: GroundedAnswer, passages: Mapping[str, SourcePassage]) -> list[str]:
-    """Return what is wrong with the answer, in words for the model. Empty if it passes."""
+    """Return what is wrong with the answer, in words for the model. Empty if it passes.
+
+    The passages are those that the model still sees, so it cannot cite one from memory.
+    """
     in_text = find_cited_ids(answer)
     listed = list(dict.fromkeys(citation.passage_id for citation in answer.citations))
     problems = [
-        f"{passage_id} was never shown to you."
+        f"You do not see {passage_id}: it was removed, or never shown to you. Cite only passages "
+        "that you see now. Search for it again, or leave out what you cite it for."
         for passage_id in dict.fromkeys(in_text + listed)
         if passage_id not in passages
     ]
@@ -54,26 +60,40 @@ def find_problems(answer: GroundedAnswer, passages: Mapping[str, SourcePassage])
             "decline it, say so and set `answered` to false."
         )
 
-    found = {
-        passage_id: read_passage(passages[passage_id].text)
-        for passage_id in in_text
-        if passage_id in passages
-    }
+    found = read_cited_passages(answer, passages)
     calculations = check_calculations(answer.calculations, found)
     problems += [each.problem for each in calculations if each.problem]
-    # Without a unit of its own, a figure may have one that the answer gives for the whole table.
-    answer_scales = read_scales(normalise(answer.answer)) | {1}
     for figure in find_figures(answer.answer):
         if is_checked(figure):
-            scales = figure.scales or answer_scales
+            scales = get_scales(figure, answer.answer)
             problem = check_figure(figure, scales, found, calculations)
             problems += [problem] if problem else []
+    problems += check_quotes(answer.answer, passages)
     return list(dict.fromkeys(problems))
 
 
 def find_cited_ids(answer: GroundedAnswer) -> list[str]:
     """Return the passages cited in the answer's text and its calculations."""
     return find_passage_ids("\n".join([answer.answer, *answer.calculations]))
+
+
+def read_cited_passages(
+    answer: GroundedAnswer, passages: Mapping[str, SourcePassage]
+) -> dict[str, list[Source]]:
+    """Return the figures of each passage that the answer cites, if it was shown."""
+    return {
+        passage_id: read_passage(passages[passage_id].text)
+        for passage_id in find_cited_ids(answer)
+        if passage_id in passages
+    }
+
+
+def get_scales(figure: Figure, answer: str) -> frozenset[int]:
+    """Return what the figure may be counted in.
+
+    Without a unit of its own, it may have one that the answer gives for the whole table.
+    """
+    return figure.scales or read_scales(normalise(answer)) | {1}
 
 
 def is_checked(figure: Figure) -> bool:
@@ -108,7 +128,7 @@ def check_figure(
             return None
     if figure.is_marked_calculated:
         return f"{figure.text} is marked as calculated, but nothing in `calculations` gives it."
-    # A passage that was never shown is already reported.
+    # A passage that the model does not see is already reported.
     if not known:
         return None
     return (

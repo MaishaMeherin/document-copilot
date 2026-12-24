@@ -1,0 +1,22 @@
+For Apple and NVIDIA, what do the filings say about supplier concentration or dependence on third-party manufacturing, and did the wording become more or less urgent over time?
+2026-12-24 15:48:23 [info     ] question_asked                 question='For Apple and NVIDIA, what do the filings say about supplier concentration or dependence on third-party manufacturing, and did the wording become more or less urgent over time?'
+2026-12-24 15:48:23 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:48:24 [info     ] groq_limits                    day_left=79 day_limit=100 day_reset=5h2m24s minute_left=5481 status=200
+2026-12-24 15:48:24 [info     ] groq_replied                   tokens_in=1727 tokens_out=281
+2026-12-24 15:48:24 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='supplier concentration third-party manufacturing' section=None tickers=['AAPL', 'NVDA']
+2026-12-24 15:48:34 [info     ] passages_shown                 left_out=[] new=['P1 AAPL 2021 p. 10', 'P2 AAPL 2022 p. 35', 'P3 AAPL 2023 p. 46', 'P4 AAPL 2024 p. 38', 'P5 AAPL 2025 p. 39', 'P6 NVDA 2021 p. 9', 'P7 NVDA 2022 p. 16', 'P8 NVDA 2023 p. 10', 'P9 NVDA 2024 p. 13', 'P10 NVDA 2025 p. 17'] removed=[]
+2026-12-24 15:48:34 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:48:35 [info     ] groq_limits                    day_left=78 day_limit=100 day_reset=5h16m48s minute_left=2504 status=200
+2026-12-24 15:48:35 [info     ] groq_replied                   tokens_in=4631 tokens_out=405
+2026-12-24 15:48:35 [info     ] search_filings                 fiscal_years=[2024] keep=[] query='supply concentration' section=None tickers=['AAPL']
+2026-12-24 15:48:37 [info     ] passages_shown                 left_out=[] new=['P11 AAPL 2024 p. 8', 'P12 AAPL 2024 p. 3', 'P13 AAPL 2024 p. 46', 'P14 AAPL 2024 p. 15', 'P15 AAPL 2024 p. 6'] removed=['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
+2026-12-24 15:48:37 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:48:38 [info     ] groq_limits                    day_left=78 day_limit=100 day_reset=5h16m48s minute_left=2826 status=413
+2026-12-24 15:48:38 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8079, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:48:38 [info     ] finished                       seconds=14.3
+
+=== Tokens per Groq request ===
+1. 1,727 in (0 cached), 281 out
+2. 4,631 in (0 cached), 405 out
+Total: 7,044, or 7,044 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

@@ -12,6 +12,8 @@ from pydantic_ai.messages import ModelResponse
 from pydantic_ai.models import ModelRequestContext
 from pydantic_ai.usage import UsageLimits
 
+from app.assistant.deps import DocumentAgentDeps
+
 log = structlog.get_logger()
 
 # At least 11 questions a day. A simple one needs only 2 requests.
@@ -35,6 +37,8 @@ TOKENS_PER_CALL = 300
 LONGEST_WAIT = 60
 # Others who use the same key can take the tokens that we waited for.
 ATTEMPTS = 4
+# How often a request that Groq refuses as too large is sent again with fewer passages.
+SMALLER_ATTEMPTS = 2
 
 waiting = Hooks()
 
@@ -57,11 +61,13 @@ async def log_response(
 
 @waiting.on.model_request_error
 async def wait_for_groq(
-    ctx: RunContext, *, request_context: ModelRequestContext, error: Exception
+    ctx: RunContext[DocumentAgentDeps], *, request_context: ModelRequestContext, error: Exception
 ) -> ModelResponse:
     """When Groq says that a limit per minute is reached, wait and send the same request again."""
     seconds = get_wait(error)
-    if seconds is None or seconds > LONGEST_WAIT or request_context.attempt == ATTEMPTS:
+    # Those that were too large do not count, because Groq did not ask to wait then.
+    attempt = request_context.attempt - len(ctx.deps.dropped)
+    if seconds is None or seconds > LONGEST_WAIT or attempt == ATTEMPTS:
         raise error
     log.info("waiting_for_groq", seconds=seconds)
     await asyncio.sleep(seconds)
@@ -78,6 +84,15 @@ def get_wait(error: Exception) -> float | None:
     if isinstance(error, ModelHTTPError) and error.status_code == 429:
         return error.retry_after
     return None
+
+
+def get_excess(error: Exception) -> int | None:
+    """Return how many tokens over the limit a request was, if Groq refused it as too large."""
+    if not isinstance(error, ModelHTTPError) or error.status_code != 413:
+        return None
+    # Only Groq's message has the numbers, such as "Limit 8000, Requested 8045".
+    sizes = re.search(r"Limit (\d+), Requested (\d+)", str(error.body))
+    return int(sizes[2]) - int(sizes[1]) if sizes else None
 
 
 def describe_limit(error: ModelHTTPError) -> str:

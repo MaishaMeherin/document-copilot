@@ -1,13 +1,16 @@
+import json
 from datetime import date
+from pathlib import Path
 from uuid import UUID
 
 import pytest
 from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, UserPromptPart
 from pydantic_ai.usage import RequestUsage
 
+from app.assistant.deps import DocumentAgentDeps
 from app.assistant.outputs import Citation, GroundedAnswer
 from app.retrieval.passages import SourcePassage
-from evals.ask import print_answer, print_usage
+from evals.ask import print_answer, print_usage, save
 
 PASSAGE = SourcePassage(
     chunk_id=UUID(int=1),
@@ -76,3 +79,23 @@ def test_shows_a_response_that_groq_rejected(capsys: pytest.CaptureFixture[str])
     printed = capsys.readouterr().out
     assert "Groq rejected this response" in printed
     assert "tool_name='json'" in printed and "It was" in printed
+
+
+def test_saves_the_answer_with_its_passages(tmp_path: Path) -> None:
+    deps = DocumentAgentDeps(retriever=None, passages={"P1": PASSAGE})
+    messages = [ModelResponse(parts=[], usage=RequestUsage(input_tokens=1200, output_tokens=100))]
+    path = tmp_path / "answer.json"
+    save(path, "How much was R&D?", cite("P1"), None, deps, messages, 2.5)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert GroundedAnswer.model_validate(saved["answer"]) == cite("P1")
+    assert SourcePassage.model_validate(saved["passages"]["P1"]) == PASSAGE
+    assert saved["tokens"] == [{"in": 1200, "cached": 0, "out": 100}]
+
+
+def test_saves_what_went_wrong_without_an_answer(tmp_path: Path) -> None:
+    deps = DocumentAgentDeps(retriever=None, passages={"P1": PASSAGE})
+    path = tmp_path / "answer.json"
+    save(path, "How much was R&D?", None, "Groq's daily limit was reached.", deps, [], 2.5)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["answer"] is None and saved["problem"] == "Groq's daily limit was reached."
+    assert list(saved["passages"]) == ["P1"]

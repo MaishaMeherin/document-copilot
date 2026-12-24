@@ -1,0 +1,16 @@
+Across Microsoft's 2021–2025 filings, what changed in the way the company describes Azure, AI infrastructure, and cloud capacity constraints?
+2026-12-24 15:45:32 [info     ] question_asked                 question="Across Microsoft's 2021–2025 filings, what changed in the way the company describes Azure, AI infrastructure, and cloud capacity constraints?"
+2026-12-24 15:45:32 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:45:33 [info     ] groq_limits                    day_left=84 day_limit=100 day_reset=3h50m24s minute_left=6041 status=200
+2026-12-24 15:45:33 [info     ] groq_replied                   tokens_in=1723 tokens_out=243
+2026-12-24 15:45:33 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='Azure AI infrastructure cloud capacity constraints' section=None tickers=['MSFT']
+2026-12-24 15:45:41 [info     ] passages_shown                 left_out=['MSFT 2024', 'MSFT 2025'] new=['P1 MSFT 2021 p. 4', 'P2 MSFT 2022 p. 5', 'P3 MSFT 2023 p. 13', 'P4 MSFT 2024 p. 4', 'P5 MSFT 2025 p. 7', 'P6 MSFT 2021 p. 23', 'P7 MSFT 2022 p. 4', 'P8 MSFT 2023 p. 13'] removed=[]
+2026-12-24 15:45:41 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:45:41 [info     ] groq_limits                    day_left=84 day_limit=100 day_reset=3h50m24s minute_left=7176 status=413
+2026-12-24 15:45:41 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8045, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:45:41 [info     ] finished                       seconds=8.9
+
+=== Tokens per Groq request ===
+1. 1,723 in (0 cached), 243 out
+Total: 1,966, or 1,966 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

@@ -1,0 +1,51 @@
+If an analyst asks whether the filings prove that generative AI improved margins for any of these companies, what evidence exists in the corpus, and where should the bot refuse to infer beyond the filings?
+2026-12-24 15:53:21 [info     ] question_asked                 question='If an analyst asks whether the filings prove that generative AI improved margins for any of these companies, what evidence exists in the corpus, and where should the bot refuse to infer beyond the filings?'
+2026-12-24 15:53:21 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:53:21 [info     ] groq_limits                    day_left=70 day_limit=100 day_reset=7h12m0s minute_left=3312 status=200
+2026-12-24 15:53:21 [info     ] groq_replied                   tokens_in=1734 tokens_out=184
+2026-12-24 15:53:21 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='generative AI margin' section=None tickers=['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:53:28 [info     ] passages_shown                 left_out=[] new=['P1 GOOGL 2023 p. 5', 'P2 GOOGL 2024 p. 6', 'P3 GOOGL 2024 p. 5', 'P4 NVDA 2024 p. 17', 'P5 GOOGL 2025 p. 28', 'P6 GOOGL 2025 p. 10', 'P7 GOOGL 2023 p. 5', 'P8 GOOGL 2023 p. 6', 'P9 GOOGL 2024 p. 5', 'P10 MSFT 2024 p. 45'] removed=[]
+2026-12-24 15:53:28 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:53:29 [info     ] groq_limits                    day_left=69 day_limit=100 day_reset=7h26m24s minute_left=2126 status=200
+2026-12-24 15:53:29 [info     ] groq_replied                   tokens_in=4122 tokens_out=239
+2026-12-24 15:53:29 [info     ] search_filings                 fiscal_years=[2024, 2025] keep=['P5', 'P10'] query='margin AI' section=None tickers=['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:53:35 [info     ] passages_shown                 left_out=[] new=['P11 AAPL 2024 p. 24', 'P12 AAPL 2025 p. 24', 'P13 AMZN 2024 p. 27', 'P14 AMZN 2025 p. 24', 'P15 GOOGL 2024 p. 31', 'P16 MSFT 2025 p. 3', 'P17 NVDA 2024 p. 7', 'P18 NVDA 2025 p. 17'] removed=['P1', 'P2', 'P3']
+2026-12-24 15:53:35 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:53:35 [info     ] groq_limits                    day_left=69 day_limit=100 day_reset=7h26m24s minute_left=3639 status=429
+2026-12-24 15:53:35 [info     ] waiting_for_groq               seconds=21.0
+2026-12-24 15:53:58 [info     ] groq_limits                    day_left=68 day_limit=100 day_reset=7h40m48s minute_left=94 status=200
+2026-12-24 15:53:58 [info     ] groq_replied                   tokens_in=5574 tokens_out=1003
+2026-12-24 15:53:58 [info     ] answer_passed_check            answered=True calculations=0 citations=6
+2026-12-24 15:53:58 [info     ] finished                       seconds=37.8
+
+=== Tokens per Groq request ===
+1. 1,734 in (0 cached), 184 out
+2. 4,122 in (0 cached), 239 out
+3. 5,574 in (1,536 cached), 1,003 out
+Total: 12,856, or 11,320 without the cached ones
+
+=== Answer ===
+The only filing that directly links generative‑AI activity to a margin improvement is Microsoft’s FY 2024 MD&A, which says gross‑margin increase was "primarily driven by improvement in Azure, inclusive of scaling our AI infrastructure" [P10].  No other filing provides a comparable statement.  Alphabet’s FY 2025 discussion notes that AI is influencing revenue and margin trends but also says AI‑related revenues generally have lower margins and does not attribute margin improvement to generative AI [P5].  NVIDIA’s FY 2024 risk factors say the impact of generative AI on revenue or margin is unknown and cannot be estimated [P4].  Amazon’s FY 2025 overview acknowledges AI’s impact on results but says it is difficult to predict, isolate, or quantify [P14].  Apple’s FY 2024 and FY 2025 gross‑margin commentary attributes changes to cost savings, product mix, and tariffs, with no mention of generative AI [P11][P12].
+
+Therefore, the bot can state that the filings *do* show Microsoft’s margin benefited from AI scaling, but must *refuse* to infer that generative AI improved margins for Apple, Amazon, Alphabet, or NVIDIA, because the filings do not provide that evidence.
+
+=== Citations ===
+[P10] Microsoft Corporation, fiscal year 2024, page 45
+    Operating income increased $11.7 billion or 31%. •Gross margin increased $11.6 billion or 19% driven by growth in Azure. Gross margin percentage decreased slightly. Excluding the impact of the [...]
+    https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm
+[P5] Alphabet Inc., fiscal year 2025, page 28
+    Expanded AI Offerings in our Products and Services: The continuing evolution of the online world has contributed to the growth of our business. We expect that this evolution, including user [...]
+    https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+[P4] NVIDIA Corporation, fiscal year 2024, page 17
+    We build technology and introduce products for new and innovative use cases and applications, such as NVIDIA DGX Cloud services, NVIDIA AI Foundations, Omniverse platform, LLMs, and generative [...]
+    https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm
+[P14] Amazon.com, Inc., fiscal year 2025, page 24
+    Macroeconomic factors, including changes in inflation and interest rates, resource and supply volatility, global economic and geopolitical developments, including unpredictable shifts in global [...]
+    https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm
+[P11] Apple Inc., fiscal year 2024, page 24
+    Products gross margin and Products gross margin percentage increased during 2024 compared to 2023 due to cost savings, partially offset by a different Products mix and the weakness in foreign [...]
+    https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
+[P12] Apple Inc., fiscal year 2025, page 24
+    Products gross margin increased during 2025 compared to 2024 primarily due to favorable costs and a different mix of products, partially offset by tariff costs. Products gross margin percentage [...]
+    https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm
+PROBLEM: None

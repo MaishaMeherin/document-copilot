@@ -1,0 +1,344 @@
+{
+  "question": "Compare capital expenditures and purchase commitments for Microsoft, Alphabet, Amazon, and NVIDIA. What do the filings imply about the scale and timing of AI/cloud infrastructure investment?",
+  "asked_at": "2026-12-24T09:51:31+00:00",
+  "seconds": 127.4,
+  "tokens": [
+    {
+      "in": 1727,
+      "cached": 1536,
+      "out": 350
+    },
+    {
+      "in": 4747,
+      "cached": 0,
+      "out": 193
+    },
+    {
+      "in": 5676,
+      "cached": 0,
+      "out": 353
+    },
+    {
+      "in": 5888,
+      "cached": 256,
+      "out": 252
+    },
+    {
+      "in": 6019,
+      "cached": 1536,
+      "out": 138
+    }
+  ],
+  "problem": "This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.",
+  "answer": null,
+  "passages": {
+    "P1": {
+      "chunk_id": "26576d78-a123-494a-9d64-e4966791f814",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 45,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Liquidity and Capital Resources > Liquidity",
+      "text": "Beginning in fiscal year 2023, the TCJA requires taxpayers to capitalize research and development expenditures and to amortize domestic expenditures over five years and foreign expenditures over fifteen years. The adverse cash flow impact of mandatory capitalization will be reduced in future years as capitalized research and development expenditures continue to amortize. Refer to Note 14 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for additional information.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P2": {
+      "chunk_id": "2e86cf1d-96ac-448a-ab58-57870adaad94",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 38,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Financial Condition > Capital Expenditures and Leases > Capital Expenditures",
+      "text": "phases, where we acquire qualified land and buildings, construct buildings, and secure and install information technology assets.\n\nDuring the years ended December 31, 2021 and 2022, we spent $24.6 billion and $31.5 billion on capital expenditures, respectively. Depreciation of our property and equipment commences when the deployment of such assets are completed and are ready for our intended use. Land is not depreciated. For the years ended December 31, 2021 and 2022, our depreciation and impairment expenses on property and equipment were $11.6 billion and $15.3 billion, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm"
+    },
+    "P3": {
+      "chunk_id": "11550aba-ce2d-4934-9ae8-9bc8aa7dee7d",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-01-31",
+      "page": 42,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Financial Condition > Capital Expenditures and Leases > Capital Expenditures",
+      "text": "During the years ended December 31, 2022 and 2023, we spent $31.5 billion and $32.3 billion on capital expenditures, respectively. We expect to increase, relative to 2023, our investment in our technical infrastructure, including servers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in particular in support of AI products and services. Depreciation of our property and equipment commences when the deployment of such assets are completed and are ready for our intended use. Land is not depreciated. For the years ended December 31, 2022 and 2023, our depreciation on property and equipment were $13.5 billion and $11.9 billion, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm"
+    },
+    "P4": {
+      "chunk_id": "b37d5ce3-9a9d-4223-b428-309e6aa55855",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 45,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources > Material Cash Requirements and Other Obligations",
+      "text": "For a description of our long-term debt, purchase obligations, and operating lease obligations, refer to Note 11, Note 12, and Note 17 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K, respectively.\n\nDuring fiscal year 2025 and fiscal year 2024, we spent $3.4 billion and $1.1 billion on capital expenditures, respectively. We expect to increase capital expenditures in fiscal year 2026 relative to fiscal year 2025 to support the future growth of our business.\n\nUnrecognized tax benefits of $2.2 billion, which includes related interest and penalties of $251 million, were recorded in non-current income tax payable at the end of fiscal year 2025. We are unable to estimate the timing of any potential tax liability, interest payments, or penalties in individual years due to uncertainties in the underlying income tax positions and the timing of the effective settlement of such tax positions. Refer to Note 13 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for further information.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P5": {
+      "chunk_id": "5f38914b-7cac-4fa5-bdd0-d662336f3aa6",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 21,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "primarily due to changes in working capital, partially offset by the increase in net income, excluding non-cash expenses. Working capital at any specific point in time is subject to many variables, including variability in demand, inventory management and category expansion, the timing of cash receipts and payments, vendor payment terms, and fluctuations in foreign exchange rates.\n\nCash provided by (used in) investing activities corresponds with cash capital expenditures, including leasehold improvements, incentives received from property and equipment vendors, proceeds from asset sales, cash outlays for acquisitions, investments in other companies and intellectual property rights, and purchases, sales, and maturities of marketable securities. Cash provided by (used in) investing activities was $(59.6) billion and $(58.2) billion in 2020 and 2021, with the variability caused primarily by our decision to purchase or lease property and equipment and purchases, sales, and maturities of marketable securities. Cash capital expenditures were $35.0 billion, and $55.4 billion in 2020 and 2021, which primarily reflect investments in additional capacity to support our fulfillment operations and in support of continued business growth in technology infrastructure (the majority of which is to support AWS), which investments we expect to continue over time. We made cash payments, net of acquired cash, related to acquisition and other investment activity of $2.3 billion and $2.0 billion in 2020 and 2021.\n\nCash provided by (used in) financing activities was $(1.1) billion and $6.3 billion in 2020 and 2021. Cash inflows from financing activities resulted from proceeds from short-term debt, and other and long-term-debt of $17.3 billion and $27.0 billion in 2020 and 2021. Cash outflows from financing activities resulted from payments of short-term debt, and other, long-term debt, finance leases, and financing obligations of $18.4 billion and $20.7 billion in 2020 and 2021. Property and equipment acquired under finance leases was $11.6 billion and $7.1 billion in 2020 and 2021, reflecting investments in support of continued business growth primarily due to investments in technology infrastructure for AWS.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P6": {
+      "chunk_id": "b61fe08f-2c14-4c95-a263-952c2d321c18",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2022,
+      "filing_date": "2022-07-28",
+      "page": 49,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES",
+      "text": "We expect existing cash, cash equivalents, short-term investments, cash flows from operations, and access to capital markets to continue to be sufficient to fund our operating activities and cash commitments for investing and financing activities, such as dividends, share repurchases, debt maturities, material capital expenditures, and the transition tax related to the TCJA, for at least the next 12 months and thereafter for the foreseeable future.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm"
+    },
+    "P7": {
+      "chunk_id": "d70f66f0-8183-4feb-8e5e-b17a5eb564be",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 22,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "Cash provided by (used in) investing activities corresponds with cash capital expenditures, including leasehold improvements, incentives received from property and equipment vendors, proceeds from asset sales, cash outlays for acquisitions, investments in other companies and intellectual property rights, and purchases, sales, and maturities of marketable securities. Cash provided by (used in) investing activities was $(58.2) billion and $(37.6) billion in 2021 and 2022, with the variability caused primarily by purchases, sales, and maturities of marketable securities. Cash capital expenditures were $55.4 billion, and $58.3 billion in 2021 and 2022, which primarily reflect investments in technology infrastructure (the majority of which is to support AWS business growth) and in additional capacity to support our fulfillment network. We expect to continue these investments over time, with increased spending on technology infrastructure. We made cash payments, net of acquired cash, related to acquisition and other investment activity of $2.0 billion and $8.3 billion in 2021 and 2022. We funded the acquisition of MGM Holdings Inc. with cash on hand. We expect to fund the acquisitions of 1Life Healthcare, Inc. (One Medical) and iRobot Corporation with cash on hand.\n\nCash provided by (used in) financing activities was $6.3 billion and $9.7 billion in 2021 and 2022. Cash inflows from financing activities resulted from proceeds from short-term debt, and other and long-term-debt of $27.0 billion and $62.7 billion in 2021 and 2022. Cash outflows from financing activities resulted from repurchases of common stock, payments of short-term debt, and other, long-term debt, finance leases, and financing obligations of $20.7 billion and $53.0 billion in 2021 and 2022. Property and equipment acquired under finance leases was $7.1 billion and $675 million in 2021 and 2022.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P8": {
+      "chunk_id": "8bb54584-b9cb-4b21-9d57-96122b7a23fb",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 39,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Liquidity and Capital Resources > Liquidity",
+      "text": "have utilized almost all of our accumulated U.S. federal research tax credits during fiscal year 2022, resulting in higher cash tax payments starting in fiscal year 2023. In addition, beginning in fiscal year 2023, the TCJA requires taxpayers to capitalize research and development expenditures and to amortize domestic expenditures over five years and foreign expenditures over fifteen years. This will impact cash flows from operations and result in significantly higher cash tax payments starting in fiscal year 2023. Refer to Note 14 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for additional information.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P9": {
+      "chunk_id": "2fa680f1-7c07-4a5b-a5ec-b2c76c042bc3",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "point in time is subject to many variables, including variability in demand, inventory management and category expansion, the timing of cash receipts and payments, customer and vendor payment terms, and fluctuations in foreign exchange rates.\n\nCash provided by (used in) investing activities corresponds with cash capital expenditures, including leasehold improvements, incentives received from property and equipment vendors, proceeds from asset sales, cash outlays for acquisitions, investments in other companies and intellectual property rights, and purchases, sales, and maturities of marketable securities. Cash provided by (used in) investing activities was $(94.3) billion and $(142.5) billion in 2024 and 2025, with the variability caused primarily by purchases, sales, and maturities of marketable securities and cash capital expenditures. Cash capital expenditures were $77.7 billion, and $128.3 billion in 2024 and 2025, which primarily reflect investments in technology infrastructure (the majority of which is to support AWS business growth) and in additional capacity to support our fulfillment network, both of which we expect to increase in 2026. We made cash payments, net of acquired cash, related to acquisition and other investment activity of $7.1 billion and $3.8 billion in 2024 and 2025, which primarily reflect investments in convertible notes from Anthropic, PBC (\"Anthropic\"), including $2.7 billion we invested in 2025.\n\nCash provided by (used in) financing activities was $(11.8) billion and $9.7 billion in 2024 and 2025. Cash inflows from financing activities resulted from proceeds from short-term debt, and other and long-term-debt of $5.1 billion and $25.0 billion in 2024 and 2025. Cash outflows from financing activities resulted from payments of short-term debt, and other, long-term debt, finance leases, and financing obligations of $17.0 billion and $15.3 billion in 2024 and 2025. Property and equipment acquired under finance leases was $854 million and $2.9 billion in 2024 and 2025.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P10": {
+      "chunk_id": "caaac488-1271-42d2-880c-3c27e5a2bae8",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-02",
+      "page": 40,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Financial Condition > Capital Expenditures and Leases > Capital Expenditures",
+      "text": "Our capital investments in property and equipment consist primarily of the following major categories:\n\n•technical infrastructure, which consists of our investments in servers and network equipment for computing, storage and networking requirements for ongoing business activities, including machine learning (collectively referred to as our information technology assets) and data center land and building construction; and\n\n•office facilities, ground up development projects and related building improvements.\n\nConstruction in progress consists primarily of technical infrastructure and office facilities which have not yet been placed in service for our intended use. The time frame from date of purchase to placement in service of these assets may extend from months to years. For example, our data center construction projects are generally multi-year projects with multiple phases, where we acquire qualified land and buildings, construct buildings, and secure and install information technology assets.\n\nDuring the years ended December 31, 2020 and 2021, we spent $22.3 billion and $24.6 billion on capital expenditures, respectively. Depreciation of our property and equipment commences when the deployment of such assets are completed and are ready for our intended use. Land is not depreciated. For the years ended December 31, 2020 and 2021, our depreciation and impairment expenses on property and equipment were $12.9 billion and $11.6 billion, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm"
+    },
+    "P11": {
+      "chunk_id": "f4f79518-e507-4546-9291-d2641dcc2450",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2021,
+      "filing_date": "2021-07-29",
+      "page": 51,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > FINANCIAL CONDITION > Other Planned Uses of Capital",
+      "text": "On April 11, 2021, we entered into a definitive agreement to acquire Nuance Communications, Inc. (\"Nuance\") for $56.00 per share in an all-cash transaction valued at $19.7 billion, inclusive of Nuance's net debt. The acquisition has been approved by Nuance's shareholders, and we expect it to close by the end of calendar year 2021, subject to the satisfaction of certain regulatory approvals and other customary closing conditions.\n\nWe will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as continue making acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We expect capital expenditures to increase in coming years to support growth in our cloud offerings. We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021039151/msft-10k_20210630.htm"
+    },
+    "P12": {
+      "chunk_id": "12640cd4-0fce-4313-bed8-ce9c27200548",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-07-27",
+      "page": 50,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES",
+      "text": "We expect existing cash, cash equivalents, short-term investments, cash flows from operations, and access to capital markets to continue to be sufficient to fund our operating activities and cash commitments for investing and financing activities, such as dividends, share repurchases, debt maturities, material capital expenditures, and the transition tax related to the Tax Cuts and Jobs Act (\"TCJA\"), for at least the next 12 months and thereafter for the foreseeable future.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+    },
+    "P13": {
+      "chunk_id": "47028d60-dc3a-402a-aa3a-03bc884fbc79",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-07-30",
+      "page": 50,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES > Material Cash Requirements and Other Obligations > Other Planned Uses of Capital",
+      "text": "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training. We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+    },
+    "P14": {
+      "chunk_id": "7cda8cdc-81ee-4724-ab07-02832bd920b8",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-07-30",
+      "page": 45,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES > Material Cash Requirements and Other Obligations > Other Planned Uses of Capital",
+      "text": "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training. We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    "P15": {
+      "chunk_id": "ea173a35-d702-4887-b211-c85f1fff810d",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2021,
+      "filing_date": "2021-07-29",
+      "page": 43,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > SUMMARY RESULTS OF OPERATIONS",
+      "text": "Operating expenses increased $2.0 billion or 4% driven by investments in cloud engineering and commercial sales, offset in part by savings related to COVID-19 across each of our segments, prior year charges associated with the closing of our Microsoft Store physical locations, and a reduction in bad debt expense.\n\nKey changes in operating expenses were:\n\n• Research and development expenses increased $1.4 billion or 8% driven by investments in cloud engineering.\n\n• Sales and marketing expenses increased $519 million or 3% driven by investments in commercial sales, offset in part by a reduction in bad debt expense. Sales and marketing included an unfavorable foreign currency impact of 2%.\n\n• General and administrative expenses were relatively unchanged, driven by prior year charges associated with the closing of our Microsoft Store physical locations, offset in part by an increase in certain employee-related expenses and business taxes.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021039151/msft-10k_20210630.htm"
+    },
+    "P16": {
+      "chunk_id": "44f92407-3d4f-4544-82ad-1c71e5c2f4cf",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 73,
+      "section": "Part IV > Item 15. Exhibit and Financial Statement Schedules > Note 13 - Commitments and Contingencies > Purchase Obligations",
+      "text": "Total future purchase commitments as of January 28, 2024 are as follows:\n\n|  | Commitments - (In millions) |\n| - | - |\n| Fiscal Year: |  |\n| 2025 | $17,316 |\n| 2026 | 1,143 |\n| 2027 | 1,060 |\n| 2028 | 770 |\n| 2029 and thereafter | 418 |\n| - Total | $20,707 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P17": {
+      "chunk_id": "75f31cd1-64fc-4c53-92f8-21174011b217",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 79,
+      "section": "PART IV > ITEM 15. EXHIBIT AND FINANCIAL STATEMENT SCHEDULES > Note 13 - Commitments and Contingencies > Purchase Obligations",
+      "text": "Total future purchase commitments as of January 29, 2023, are as follows:\n\n|  | Commitments - (In millions) |\n| - | - |\n| Fiscal Year: |  |\n| 2024 | $5,230 |\n| 2025 | 983 |\n| 2026 | 679 |\n| 2027 | 622 |\n| 2028 | 296 |\n| 2029 and thereafter | 253 |\n| - Total | $8,063 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P18": {
+      "chunk_id": "87bf04da-5705-49c0-99bd-2615d0ba5ed2",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-07-27",
+      "page": 40,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > OVERVIEW",
+      "text": "Microsoft is a technology company whose mission is to empower every person and every organization on the planet to achieve more. We strive to create local opportunity, growth, and impact in every country around the world. We are creating the platforms and tools, powered by artificial intelligence (\"AI\"), that deliver better, faster, and more effective solutions to support small and large business competitiveness, improve educational and health outcomes, grow public-sector efficiency, and empower human ingenuity.\n\nWe generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising to a global audience; and designing and selling devices. Our most significant expenses are related to compensating employees; supporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes.\n\nHighlights from fiscal year 2023 compared with fiscal year 2022 included:\n\n•Microsoft Cloud revenue increased 22% to $111.6 billion.\n\n•Office Commercial products and cloud services revenue increased 10% driven by Office 365 Commercial growth of 13%.\n\n•Office Consumer products and cloud services revenue increased 2% and Microsoft 365 Consumer subscribers increased to 67.0 million.\n\n•LinkedIn revenue increased 10%.\n\n•Dynamics products and cloud services revenue increased 16% driven by Dynamics 365 growth of 24%.\n\n•Server products and cloud services revenue increased 19% driven by Azure and other cloud services growth of 29%.\n\n•Windows original equipment manufacturer licensing (\"Windows OEM\") revenue decreased 25%.\n\n•Devices revenue decreased 24%.\n\n•Windows Commercial products and cloud services revenue increased 5%.\n\n•Xbox content and services revenue decreased 3%.\n\n•Search and news advertising revenue excluding traffic acquisition costs increased 11%.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+    },
+    "P19": {
+      "chunk_id": "e0104d7f-e452-4866-ba98-c491ac8d4feb",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-07-30",
+      "page": 48,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES",
+      "text": "We expect existing cash, cash equivalents, short-term investments, cash flows from operations, and access to capital markets to continue to be sufficient to fund our operating activities and cash commitments for investing and financing activities, such as dividends, share repurchases, debt maturities, material capital expenditures, and the transition tax related to the Tax Cuts and Jobs Act (\"TCJA\"), for at least the next 12 months and thereafter for the foreseeable future.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+    },
+    "P20": {
+      "chunk_id": "840c1ad7-319c-4b06-a383-4b67f147cac0",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-07-30",
+      "page": 85,
+      "section": "PART II > ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA > NOTE 18 - SEGMENT INFORMATION AND GEOGRAPHIC DATA > More Personal Computing",
+      "text": "Revenue, classified by significant product and service offerings, was as follows:\n\n| (In millions) - Year Ended June 30, | 2025 | 2024 | 2023 |\n| - | - | - | - |\n| Server products and cloud services | $98,435 | $79,828 | $65,007 |\n| Microsoft 365 Commercial products and cloud services | 87,767 | 76,969 | 66,949 |\n| Gaming | 23,455 | 21,503 | 15,466 |\n| LinkedIn | 17,812 | 16,372 | 14,989 |\n| Windows and Devices | 17,314 | 17,026 | 17,147 |\n| Search and news advertising | 13,878 | 12,306 | 12,125 |\n| Dynamics products and cloud services | 7,827 | 6,831 | 5,796 |\n| Enterprise and partner services | 7,760 | 7,594 | 7,900 |\n| Microsoft 365 Consumer products and cloud services | 7,404 | 6,648 | 6,417 |\n| Other | 72 | 45 | 119 |\n| - Total | $281,724 | $245,122 | $211,915 |\n\nOur Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365, was $168.9 billion, $137.7 billion, and $111.6 billion in fiscal years 2025, 2024, and 2023, respectively. These amounts are included in Microsoft 365 Commercial products and cloud services, Server products and cloud services, LinkedIn, and Dynamics products and cloud services in the table above.\n\nAssets are not allocated to segments for internal reporting presentations. A portion of amortization and depreciation is included with various other costs in an overhead allocation to each segment. It is impracticable for us to separately identify the amount of amortization and depreciation by segment that is included in the measure of segment profit or loss.\n\nLong-lived assets, excluding financial instruments and tax assets, classified by the location of the controlling statutory company and with countries over 10% of the total shown separately, were as follows:",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    "P21": {
+      "chunk_id": "49175dcf-61c6-4480-a26a-0a2f2f65961d",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-07-27",
+      "page": 44,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > SUMMARY RESULTS OF OPERATIONS > Fiscal Year 2023 Compared with Fiscal Year 2022",
+      "text": "Revenue increased $13.6 billion or 7% driven by growth in Intelligent Cloud and Productivity and Business Processes, offset in part by a decline in More Personal Computing. Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn. More Personal Computing revenue decreased driven by Windows and Devices.\n\nCost of revenue increased $3.2 billion or 5% driven by growth in Microsoft Cloud, offset in part by the change in accounting estimate.\n\nGross margin increased $10.4 billion or 8% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.\n\n•Gross margin percentage increased slightly. Excluding the impact of the change in accounting estimate, gross margin percentage decreased 1 point driven by declines in Intelligent Cloud and More Personal Computing, offset in part by sales mix shift between our segments.\n\n•Microsoft Cloud gross margin percentage increased 2 points to 72%. Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased slightly driven by a decline in Azure and other cloud services and sales mix shift to Azure and other cloud services, offset in part by improvement in Office 365 Commercial.\n\nOperating expenses increased $5.3 billion or 10% driven by employee severance expenses, 2 points of growth from the Nuance and Xandr acquisitions, investments in cloud engineering, and LinkedIn.\n\nOperating income increased $5.1 billion or 6% driven by growth in Productivity and Business Processes and Intelligent Cloud and the change in accounting estimate, offset in part by a decline in More Personal Computing.\n\nRevenue, gross margin, and operating income included an unfavorable foreign currency impact of 4%, 4%, and 6%, respectively. Cost of revenue and operating expenses both included a favorable foreign currency impact of 2%.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+    },
+    "P22": {
+      "chunk_id": "b3a01572-0875-4d64-a834-e24a692e67aa",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-07-30",
+      "page": 39,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > OVERVIEW",
+      "text": "Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more. We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers.\n\nWe generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising to a global audience; and designing and selling devices. Our most significant expenses are related to compensating employees; supporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes.\n\nHighlights from fiscal year 2024 compared with fiscal year 2023 included:\n\n•Microsoft Cloud revenue increased 23% to $137.4 billion.\n\n•Office Commercial products and cloud services revenue increased 14% driven by Office 365 Commercial growth of 16%.\n\n•Office Consumer products and cloud services revenue increased 4% and Microsoft 365 Consumer subscribers grew to 82.5 million.\n\n•LinkedIn revenue increased 9%.\n\n•Dynamics products and cloud services revenue increased 19% driven by Dynamics 365 growth of 24%.\n\n•Server products and cloud services revenue increased 22% driven by Azure and other cloud services growth of 30%.\n\n•Windows revenue increased 8% with Windows original equipment manufacturer licensing (\"Windows OEM\") revenue growth of 7% and Windows Commercial products and cloud services revenue growth of 11%.\n\n•Devices revenue decreased 15%.\n\n•Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard Inc. (\"Activision Blizzard\") acquisition. The net impact reflects the change of Activision Blizzard content from third-party to first-party.\n\n•Search and news advertising revenue excluding traffic acquisition costs increased 12%.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+    },
+    "P23": {
+      "chunk_id": "911cd119-7594-4c31-a1fc-b64bd5c3712c",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-07-30",
+      "page": 35,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > OVERVIEW",
+      "text": "Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more. We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers.\n\nWe generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising to a global audience; and designing and selling devices. Our most significant expenses are related to compensating employees; supporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes.\n\nHighlights from fiscal year 2025 compared with fiscal year 2024 included:\n\n•Microsoft Cloud revenue increased 23% to $168.9 billion.\n\n•Microsoft 365 Commercial products and cloud services revenue increased 14% driven by Microsoft 365 Commercial cloud revenue growth of 15%.\n\n•Microsoft 365 Consumer products and cloud services revenue increased 11% driven by Microsoft 365 Consumer cloud revenue growth of 11%.\n\n•LinkedIn revenue increased 9%.\n\n•Dynamics products and cloud services revenue increased 15% driven by Dynamics 365 revenue growth of 19%.\n\n•Server products and cloud services revenue increased 23% driven by Azure and other cloud services revenue growth of 34%.\n\n•Windows OEM and Devices revenue increased 3%.\n\n•Xbox content and services revenue increased 16%.\n\n•Search and news advertising revenue excluding traffic acquisition costs increased 20%.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    "P24": {
+      "chunk_id": "7331317b-8cea-4053-b56f-5c55020bc504",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-07-27",
+      "page": 84,
+      "section": "PART II > ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA > NOTE 12 - INCOME TAXES > Effective Tax Rate",
+      "text": "(a)Provisions enacted in the TCJA related to the capitalization for tax purposes of research and development expenditures became effective on July 1, 2022. These provisions require us to capitalize research and development expenditures and amortize them on our U.S. tax return over five or fifteen years, depending on where research is conducted.\n\nDeferred income tax balances reflect the effects of temporary differences between the carrying amounts of assets and liabilities and their tax bases and are stated at enacted tax rates expected to be in effect when the taxes are paid or recovered.\n\nAs of June 30, 2023, we had federal, state, and foreign net operating loss carryforwards of $509 million, $1.2 billion, and $2.3 billion, respectively. The federal and state net operating loss carryforwards have varying expiration dates ranging from fiscal year 2024 to 2043 or indefinite carryforward periods, if not utilized. The majority of our foreign net operating loss carryforwards do not expire. Certain acquired net operating loss carryforwards are subject to an annual limitation but are expected to be realized with the exception of those which have a valuation allowance. As of June 30, 2023, we had $456 million federal capital loss carryforwards for U.S. tax purposes from our acquisition of Nuance. The federal capital loss carryforwards are subject to an annual limitation and will expire in fiscal year 2025.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+    },
+    "P25": {
+      "chunk_id": "09e5d2db-afd1-487d-a8d7-dacdcd58399f",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-07-30",
+      "page": 43,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES",
+      "text": "We expect existing cash, cash equivalents, short-term investments, cash flows from operations, and access to capital markets to continue to be sufficient to fund our operating activities and cash commitments for investing and financing activities, such as dividends, share repurchases, debt maturities, material capital expenditures, and the transition tax related to the Tax Cuts and Jobs Act (\"TCJA\"), for at least the next 12 months and thereafter for the foreseeable future.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    "P26": {
+      "chunk_id": "2be30408-5a2f-405b-ac0d-395fea77cdc3",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-07-27",
+      "page": 52,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES > Material Cash Requirements and Other Obligations > Income Taxes",
+      "text": "As a result of the TCJA, we are required to pay a one-time transition tax on deferred foreign income not previously subject to U.S. income tax. Under the TCJA, the transition tax is payable in interest-free installments over eight years, with 8% due in each of the first five years, 15% in year six, 20% in year seven, and 25% in year eight. We have paid transition tax of $7.7 billion, which included $1.5 billion for fiscal year 2023. The remaining transition tax of $10.5 billion is payable over the next three years, with $2.7 billion payable within 12 months.\n\nIn fiscal year 2023, we paid cash tax of $4.8 billion due to the mandatory capitalization for tax purposes of research and development expenditures enacted by the TCJA and effective on July 1, 2022.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+    },
+    "P27": {
+      "chunk_id": "410c1538-0143-4a1f-9b96-7df975ffc363",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-07-30",
+      "page": 83,
+      "section": "PART II > ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA > NOTE 12 - INCOME TAXES > Effective Tax Rate",
+      "text": "Deferred income tax balances reflect the effects of temporary differences between the carrying amounts of assets and liabilities and their tax bases and are stated at enacted tax rates expected to be in effect when the taxes are paid or recovered.\n\nAs of June 30, 2024, we had federal, state, and foreign net operating loss carryforwards of $476 million, $899 million, and $2.6 billion, respectively. The federal and state net operating loss carryforwards have varying expiration dates ranging from fiscal year 2025 to 2044 or indefinite carryforward periods, if not utilized. The majority of our foreign net operating loss carryforwards do not expire. Certain acquired net operating loss carryforwards are subject to an annual limitation but are expected to be realized with the exception of those which have a valuation allowance. As of June 30, 2024, we had $456 million federal capital loss carryforwards for U.S. tax purposes from our acquisition of Nuance. The federal capital loss carryforwards are subject to an annual limitation and will expire in fiscal year 2025.\n\nThe valuation allowance disclosed in the table above relates to the foreign net operating loss carryforwards, federal capital loss carryforwards, and other net deferred tax assets that may not be realized.\n\nIncome taxes paid, net of refunds, were $23.4 billion, $23.1 billion, and $16.0 billion in fiscal years 2024, 2023, and 2022, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+    },
+    "P28": {
+      "chunk_id": "ac101550-ef98-4e85-81ea-9d6a8c2e4473",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-07-30",
+      "page": 43,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > LIQUIDITY AND CAPITAL RESOURCES > Cash, Cash Equivalents, and Investments",
+      "text": "Cash, cash equivalents, and short-term investments totaled $94.6 billion and $75.5 billion as of June 30, 2025 and 2024, respectively. Equity and other investments were $15.4 billion and $14.6 billion as of June 30, 2025 and 2024, respectively. Our short-term investments are primarily intended to facilitate liquidity and capital preservation. They consist predominantly of highly liquid investment-grade fixed-income securities, diversified among industries and individual issuers. The investments are predominantly U.S. dollar-denominated securities, but also include foreign currency-denominated securities to diversify risk. Our fixed-income investments are exposed to interest rate risk and credit risk. The credit risk and average maturity of our fixed-income portfolio are managed to achieve economic returns that correlate to certain fixed-income indices. The settlement risk related to these investments is insignificant given that the short-term investments held are primarily highly liquid investment-grade fixed-income securities.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    }
+  }
+}

@@ -12,7 +12,7 @@ from pydantic_ai.providers.groq import GroqProvider
 from pydantic_ai.run import AgentRunResult
 from pydantic_ai.settings import ModelSettings
 
-from app.assistant.context import make_room, remove_passages, show_passages
+from app.assistant.context import fitting, make_room, shorten_messages, show_passages
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import (
     LIMITS,
@@ -23,8 +23,9 @@ from app.assistant.groq_limits import (
 )
 from app.assistant.outputs import GroundedAnswer
 from app.config import settings
+from app.grounding.repairs import repair_slips
 from app.grounding.validator import find_cited_ids, find_problems
-from app.retrieval.passages import SearchFilters, Section
+from app.retrieval.passages import SearchFilters, Section, read_section
 
 log = structlog.get_logger()
 
@@ -80,7 +81,7 @@ agent = Agent(
     # Malformed answers and those that fail check_answer share this. The default is 1, which would
     # leave no correction after a malformed one.
     retries={"output": 2},
-    capabilities=[waiting, ProcessHistory(remove_passages)],
+    capabilities=[waiting, fitting, ProcessHistory(shorten_messages)],
 )
 
 
@@ -95,8 +96,10 @@ async def answer_question(question: str, deps: DocumentAgentDeps) -> AgentRunRes
     except ModelHTTPError as error:
         if error.status_code == 429:
             raise AssistantError(describe_limit(error)) from error
-        # One request over the limit for a whole minute, so waiting would not help.
+        # One request over the limit for a whole minute, so waiting would not help. Taking out
+        # passages did not either, or there were none to take out.
         if error.status_code == 413:
+            log.warning("request_too_large", groq_says=error.body)
             raise AssistantError(
                 "This question needs more text than Groq accepts at once. Try a narrower question, "
                 "such as one about a single company and year."
@@ -107,7 +110,15 @@ async def answer_question(question: str, deps: DocumentAgentDeps) -> AgentRunRes
 @agent.output_validator
 def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> GroundedAnswer:
     """Let only an answer through that its passages support. The model may correct it once."""
-    problems = find_problems(answer, ctx.deps.passages)
+    # Without the removed ones, because the model could only write about those from memory.
+    passages = {each: ctx.deps.passages[each] for each in ctx.deps.visible}
+    problems = find_problems(answer, passages)
+    if problems and (repaired := repair_slips(answer, passages)):
+        log.info(
+            "answer_repaired", changes=repaired.changes, problems=problems, answer=answer.answer
+        )
+        # The repaired answer has passed the whole check too.
+        answer, problems = repaired.answer, []
     if not problems:
         log.info(
             "answer_passed_check",
@@ -130,8 +141,9 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
         )
     ctx.deps.has_failed_check = True
     correction = CORRECTION.format(problems="\n".join(f"- {problem}" for problem in problems))
-    cited = [citation.passage_id for citation in answer.citations]
-    make_room(ctx, correction, keep=cited + find_cited_ids(answer))
+    listed = [citation.passage_id for citation in answer.citations]
+    ctx.deps.cited = listed + find_cited_ids(answer)
+    make_room(ctx, correction, keep=ctx.deps.cited)
     raise ModelRetry(correction)
 
 
@@ -142,7 +154,7 @@ async def search_filings(
     keep: list[str],
     tickers: list[str] | None = None,
     fiscal_years: list[int] | None = None,
-    section: Section | None = None,
+    section: str | None = None,
 ) -> str:
     """Search the filings by meaning and by keywords, and return the best passages.
 
@@ -157,8 +169,9 @@ async def search_filings(
             for all.
         fiscal_years: All the fiscal years that the topic concerns, in one call, such as
             [2021, 2022, 2023, 2024, 2025]. Leave out for all.
-        section: Only this part of the filings, by its name here and not as "Item 8". Leave out
-            unless other parts get in the way.
+        section: Only this part of the filings: "business", "risk_factors",
+            "management_discussion" or "financial_statements". Leave out unless other parts get in
+            the way.
     """
     log.info(
         "search_filings",
@@ -168,7 +181,13 @@ async def search_filings(
         fiscal_years=fiscal_years,
         section=section,
     )
-    filters = SearchFilters(tickers or (), fiscal_years or (), section)
+    ctx.deps.keep = keep
+    # Plain text, because Groq refuses the whole call if the value is not one that a list allows.
+    part = read_section(section) if section else None
+    if section and part is None:
+        problem = f'There is no section "{section}". Use {", ".join(Section)}, or leave it out.'
+        raise ModelRetry(add_calls_left(ctx, problem))
+    filters = SearchFilters(tickers or (), fiscal_years or (), part)
     passages = await ctx.deps.retriever.search_each_filing(
         query, filters, limit=PASSAGES_PER_SEARCH, per_filing=PASSAGES_PER_FILING
     )
@@ -187,6 +206,7 @@ async def read_surrounding_chunks(
             is no room for new ones, the others are removed.
     """
     log.info("read_surrounding_chunks", passage_id=passage_id, keep=keep)
+    ctx.deps.keep = keep
     passage = ctx.deps.passages.get(passage_id)
     if passage is None:
         known = ", ".join(ctx.deps.passages) or "none yet, so search first"

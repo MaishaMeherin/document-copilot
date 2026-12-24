@@ -117,6 +117,8 @@ class Figure:
     # Only digits: no currency, unit or thousands separator.
     is_plain: bool
     in_table: bool
+    # The whole row of its table. Empty in a sentence.
+    row: str
     # The passages cited for it. Always empty for a figure in a passage.
     passage_ids: tuple[str, ...]
     is_marked_calculated: bool
@@ -140,7 +142,11 @@ class Span:
     text: str
     heading: str = ""
     label: str = ""
-    in_table: bool = False
+    row: str = ""
+
+    @property
+    def in_table(self) -> bool:
+        return bool(self.row)
 
 
 def normalise(text: str) -> str:
@@ -199,12 +205,12 @@ def read_spans(text: str) -> Iterator[Span]:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if headings is None:
             headings = [drop_figures(cell) for cell in cells]
-            yield from (Span(cell, in_table=True) for cell in cells)
+            yield from (Span(cell, row=line) for cell in cells)
         elif any(cell.strip("-: ") for cell in cells):
             for number, cell in enumerate(cells):
                 heading = headings[number] if number < len(headings) else ""
                 label = drop_figures(cells[0]) if number else ""
-                yield Span(cell, heading, label, in_table=True)
+                yield Span(cell, heading, label, line)
 
 
 def drop_figures(text: str) -> str:
@@ -258,6 +264,7 @@ def build_figure(span: Span, match: re.Match[str]) -> Figure:
         scales=scales,
         is_plain=is_plain(match),
         in_table=span.in_table,
+        row=span.row,
         passage_ids=find_citation(span, before, after),
         is_marked_calculated=bool(MARK.match(after) or CALCULATED.search(context)),
         is_marked_later=bool(CALCULATED.search(after)),

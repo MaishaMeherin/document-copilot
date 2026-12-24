@@ -1,0 +1,22 @@
+For Alphabet, how did Google Search, YouTube ads, Google Network, subscriptions/platforms/devices, and Google Cloud revenue trends differ across the available 10-Ks?
+2026-12-24 15:46:32 [info     ] question_asked                 question='For Alphabet, how did Google Search, YouTube ads, Google Network, subscriptions/platforms/devices, and Google Cloud revenue trends differ across the available 10-Ks?'
+2026-12-24 15:46:32 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:46:33 [info     ] groq_limits                    day_left=83 day_limit=100 day_reset=4h4m48s minute_left=5980 status=200
+2026-12-24 15:46:33 [info     ] groq_replied                   tokens_in=1730 tokens_out=299
+2026-12-24 15:46:33 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='Google Search revenue' section=None tickers=['GOOGL']
+2026-12-24 15:46:40 [info     ] passages_shown                 left_out=[] new=['P1 GOOGL 2021 p. 33', 'P2 GOOGL 2022 p. 32', 'P3 GOOGL 2023 p. 35', 'P4 GOOGL 2024 p. 36', 'P5 GOOGL 2025 p. 29', 'P6 GOOGL 2021 p. 29', 'P7 GOOGL 2022 p. 52', 'P8 GOOGL 2023 p. 56', 'P9 GOOGL 2024 p. 57', 'P10 GOOGL 2025 p. 33'] removed=[]
+2026-12-24 15:46:40 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:46:41 [info     ] groq_limits                    day_left=82 day_limit=100 day_reset=4h19m12s minute_left=453 status=200
+2026-12-24 15:46:41 [info     ] groq_replied                   tokens_in=3679 tokens_out=169
+2026-12-24 15:46:41 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=['P2', 'P3', 'P4', 'P5', 'P10'] query='revenues by type (in millions) 2021 Alphabet' section=None tickers=['GOOGL']
+2026-12-24 15:46:45 [info     ] passages_shown                 left_out=[] new=['P11 GOOGL 2021 p. 33', 'P12 GOOGL 2023 p. 63', 'P13 GOOGL 2024 p. 36', 'P14 GOOGL 2025 p. 33', 'P15 GOOGL 2021 p. 60', 'P16 GOOGL 2022 p. 59', 'P17 GOOGL 2023 p. 35', 'P18 GOOGL 2024 p. 64', 'P19 GOOGL 2025 p. 60'] removed=['P1', 'P6', 'P7', 'P8']
+2026-12-24 15:46:45 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:46:45 [info     ] groq_limits                    day_left=82 day_limit=100 day_reset=4h19m12s minute_left=3838 status=413
+2026-12-24 15:46:45 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8793, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:46:45 [info     ] finished                       seconds=13.2
+
+=== Tokens per Groq request ===
+1. 1,730 in (0 cached), 299 out
+2. 3,679 in (0 cached), 169 out
+Total: 5,877, or 5,877 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

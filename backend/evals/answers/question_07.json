@@ -1,0 +1,186 @@
+{
+  "question": "For Apple and NVIDIA, what do the filings say about supplier concentration or dependence on third-party manufacturing, and did the wording become more or less urgent over time?",
+  "asked_at": "2026-12-24T09:48:38+00:00",
+  "seconds": 14.3,
+  "tokens": [
+    {
+      "in": 1727,
+      "cached": 0,
+      "out": 281
+    },
+    {
+      "in": 4631,
+      "cached": 0,
+      "out": 405
+    }
+  ],
+  "problem": "This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.",
+  "answer": null,
+  "passages": {
+    "P1": {
+      "chunk_id": "ccbdfe6e-9cbb-42fb-9769-1c204fc2d7c1",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2021-10-29",
+      "page": 10,
+      "section": "PART I > Item 1A. Risk Factors > Business Risks > The Company's future performance depends in part on support from third-party software developers.",
+      "text": "The Company believes decisions by customers to purchase its hardware products depend in part on the availability of third-party software applications and services. There can be no assurance third-party developers will continue to develop and maintain software applications and services for the Company's products. If third-party software applications and services cease to be developed and maintained for the Company's products, customers may choose not to buy the Company's products.\n\nThe Company believes the availability of third-party software applications and services for its products depends in part on the developers' perception and analysis of the relative benefits of developing, maintaining and upgrading such software and services for the Company's products compared to competitors' platforms, such as Android for smartphones and tablets, Windows for personal computers and tablets, and PlayStation, Nintendo and Xbox for gaming platforms. This analysis may be based on factors such as the market position of the Company and its products, the anticipated revenue that may be generated, expected future growth of product sales, and the costs of developing such applications and services.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm"
+    },
+    "P2": {
+      "chunk_id": "c7341968-7e10-4291-85a1-ffcdc77d57e3",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2022-10-28",
+      "page": 35,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 1 - Summary of Significant Accounting Policies > Revenue Recognition",
+      "text": "For the sale of third-party products where the Company obtains control of the product before transferring it to the customer, the Company recognizes revenue based on the gross amount billed to customers. The Company considers multiple factors when determining whether it obtains control of third-party products, including evaluating if it can establish the price of the product, retains inventory risk for tangible products or has the responsibility for ensuring acceptability of the product. For third-party applications sold through the App Store and certain digital content sold through the Company's other digital content stores, the Company does not obtain control of the product before transferring it to the customer. Therefore, the Company accounts for such sales on a net basis by recognizing in Services net sales only the commission it retains.\n\nThe Company records revenue net of taxes collected from customers that are remitted to governmental authorities, with the collected taxes recorded within other current liabilities until remitted to the relevant government authority.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+    },
+    "P3": {
+      "chunk_id": "2b25a318-6f70-4db8-93c9-19010bb0cb70",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2023-11-03",
+      "page": 46,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 12 - Commitments, Contingencies and Supply Concentrations > Concentrations in the Available Sources of Supply of Materials and Product",
+      "text": "Although most components essential to the Company's business are generally available from multiple sources, certain components are currently obtained from single or limited sources. The Company also competes for various components with other participants in the markets for smartphones, personal computers, tablets, wearables and accessories. Therefore, many components used by the Company, including those that are available from multiple sources, are at times subject to industry-wide shortage and significant commodity pricing fluctuations.\n\nThe Company uses some custom components that are not commonly used by its competitors, and new products introduced by the Company often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers' yields have matured or their manufacturing capacities have increased. The continued availability of these components at acceptable prices, or at all, may be affected if suppliers decide to concentrate on the production of common components instead of components customized to meet the Company's requirements.\n\nSubstantially all of the Company's hardware products are manufactured by outsourcing partners that are located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm"
+    },
+    "P4": {
+      "chunk_id": "93a68289-3474-4bdf-8c0b-6252121c9491",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 38,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 4 - Financial Instruments > Accounts Receivable > Trade Receivables",
+      "text": "The Company's third-party cellular network carriers accounted for 38% and 41% of total trade receivables as of September 28, 2024 and September 30, 2023, respectively. The Company requires third-party credit support or collateral from certain customers to limit credit risk.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P5": {
+      "chunk_id": "29c34d95-2740-49c3-9ffe-4348f707394a",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2025-10-31",
+      "page": 39,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 4 - Financial Instruments > Accounts Receivable > Trade Receivables",
+      "text": "As of September 27, 2025, the Company had one customer that represented 10% or more of total trade receivables, which accounted for 12%. The Company's third-party cellular network carriers accounted for 34% and 38% of total trade receivables as of September 27, 2025 and September 28, 2024, respectively. The Company requires third-party credit support or collateral from certain customers to limit credit risk.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+    },
+    "P6": {
+      "chunk_id": "5d05081c-1241-4a75-a135-09612b06b896",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 9,
+      "section": "PART I > ITEM 1. BUSINESS > Manufacturing",
+      "text": "We do not directly manufacture semiconductors used for our products. Instead, we utilize a fabless manufacturing strategy, whereby we employ world-class suppliers for all phases of the manufacturing process, including wafer fabrication, assembly, testing, and packaging. This strategy uses the expertise of industry-leading suppliers that are certified by the International Organization for Standardization in such areas as fabrication, assembly, quality control and assurance, reliability, and testing. Additionally, we can avoid many of the significant costs and risks associated with owning and operating manufacturing operations. While we may directly procure certain raw materials used in the production of our products, such as substrates and a variety of components, our suppliers are responsible for procurement of most of the raw materials used in the production of our products. As a result, we can focus our resources on product design, additional quality assurance, marketing, and customer support.\n\nWe utilize industry-leading suppliers, such as Taiwan Semiconductor Manufacturing Company Limited and Samsung Electronics Co. Ltd, to produce our semiconductor wafers. We then utilize independent subcontractors, such as Amkor Technology, BYD Auto Co. Ltd., Hon Hai Precision Industry Co., King Yuan Electronics Co., Ltd., Omni Logistics, LLC and Siliconware Precision Industries Company Ltd. to perform assembly, testing, and packaging of most of our products and platforms. We use contract manufacturers such as Flex Ltd. to manufacture our standard and custom adapter card products and switch systems, and Fabrinet to manufacture our cables. We purchase substrates from Ibiden Co. Ltd., Kinsus Interconnect Technology Corporation, and Unimicron Technology Corporation, and memory from Micron Technology, Samsung Semiconductor, Inc., and SK Hynix.\n\nWe typically receive semiconductor products from our subcontractors, perform incoming quality assurance and configuration, and then ship the semiconductors to contract equipment manufacturers, or CEMs, distributors, motherboard and add-in card, or AIC, customers from our third-party warehouse in Hong Kong, Israel, and the United States. Generally, these manufacturers assemble and test the boards based on our design kit and test specifications, and then ship our products to retailers, system builders, or OEMs as motherboard and AIC solutions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P7": {
+      "chunk_id": "acdbd54d-cef3-45a7-952c-a8bfc519bb60",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 16,
+      "section": "PART I > ITEM 1A. RISK FACTORS > We depend on third parties and their technology to manufacture, assemble, test, package or design our products, which reduces our control over product quantity and quality, manufacturing yields, development, enhancement and product delivery schedule and could harm our business.",
+      "text": "We do not manufacture the semiconductors used for our products and do not own or operate a wafer fabrication facility. We depend on foundries to manufacture our semiconductor wafers using their fabrication equipment and techniques. We do not assemble, test or package our products, but instead contract with independent subcontractors. We also rely on third-party software development tools to assist us in the design, simulation and verification of new products or product enhancements. The design requirements necessary to meet consumer demands for greater functionality from our products may exceed the capabilities of available software development tools. While we may enter into long-term supply and capacity commitments, we may not be able to secure sufficient commitments for capacity to address our business needs. We face several risks which could adversely affect our ability to meet customer demand and scale our supply chain, negatively impact longer-term demand for our products and services, and adversely affect our business operations, gross margin, revenue and/or financial results, including:\n\n•lack of guaranteed supply of wafers, components and capacity or decommitment and potential higher wafer and component prices, from incorrectly estimating demand and failing to place orders with our suppliers with sufficient quantities or in a timely manner;\n\n•failure by our foundries or contract manufacturers to procure raw materials or to provide adequate levels of manufacturing or test capacity for our products;",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P8": {
+      "chunk_id": "b9b7e0d7-aead-48c6-9938-fd3ee825eaf4",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 10,
+      "section": "PART I > ITEM 1. BUSINESS > Manufacturing",
+      "text": "production of our products. As a result, we can focus our resources on product design, additional quality assurance, marketing, and customer support. We have placed non-cancellable inventory orders for certain product components in advance of our historical lead times, paid premiums and provided deposits to secure future supply and capacity and may need to continue to do so in the future.\n\nWe have expanded our supplier relationships to build redundancy and resilience in our operations. We utilize suppliers, such as Taiwan Semiconductor Manufacturing Company Limited and Samsung Electronics Co. Ltd, to produce our semiconductor wafers. We then utilize independent subcontractors and contract manufacturers, such as Amkor Technology, BYD Auto Co. Ltd., or BYD Auto, Hon Hai Precision Industry Co., or Hon Hai, King Yuan Electronics Co., Ltd., Omni Logistics, LLC, Siliconware Precision Industries Company Ltd., and Wistron Corporation to perform assembly, testing, and packaging of most of our products and platforms. We use contract manufacturers such as Flex Ltd., Jabil Inc., and Universal Scientific Industrial Co., Ltd., to manufacture our standard and custom adapter card products and switch systems, and Fabrinet to manufacture our networking cables. We purchase substrates from Ibiden Co. Ltd., Kinsus Interconnect Technology Corporation, and Unimicron Technology Corporation, and memory from Micron Technology, Samsung Semiconductor, Inc., or Samsung, and SK Hynix. We often consign key components or materials such as the GPU, SoC, memory, and integrated circuit to the contract manufacturers.\n\nWe typically receive semiconductor products from our subcontractors, perform incoming quality assurance and configuration using test equipment purchased from industry-leading suppliers such as Advantest America Inc. and Chroma ATE Inc., and then ship the semiconductors to contract manufacturers, such as BYD Auto and Hon Hai, distributors, motherboard and add-in card, or AIC, customers from our third-party warehouses in Hong Kong, Israel, and the United States. Generally, these manufacturers assemble and test the boards based on our design kit and test specifications, and then ship our products to retailers, system builders, or OEMs as motherboard and AIC solutions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P9": {
+      "chunk_id": "814e7b3a-f86a-4608-b861-ec1a3d84327d",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 13,
+      "section": "Part I > Item 1A. Risk Factors > Risks Related to Demand, Supply and Manufacturing",
+      "text": "•Failure to estimate customer demand accurately has led and could lead to mismatches between supply and demand.\n\n•Dependency on third-party suppliers and their technology to manufacture, assemble, test, or package our products reduces our control over product quantity and quality, manufacturing yields, and product delivery schedules and could harm our business.\n\n•Defects in our products have caused and could cause us to incur significant expenses to remediate and could damage our business.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P10": {
+      "chunk_id": "c050b8fc-2b67-4c15-940c-1fd3df52a572",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 17,
+      "section": "Part I > Item 1A. Risk Factors > Long manufacturing lead times and uncertain supply and component availability, combined with a failure to estimate customer demand accurately, has led and could lead to mismatches between supply and demand.",
+      "text": "•purchasing decisions made, and inventory levels held by, distributors, ODMs, OEMs, system integrators, other channel partners and other third parties;\n\n•the ability of developers, end customers and other third parties to build, enhance, and maintain accelerated computing applications that leverage our platforms;\n\n•the availability of third-party content on our platforms, such as GeForce NOW;\n\n•the demand for accelerated computing, AI-related cloud services, or large language models;\n\n•changes that impact the ecosystem for the architectures underlying our products and technologies;\n\n•government actions or changes in governmental policies, such as export controls, increased restrictions on gaming usage, or tariffs; and\n\n•our customers' ability to invest in AI infrastructure.\n\nChallenges in estimating demand could become more pronounced or volatile in the future on both a global and regional basis. Extended lead times may occur if we experience other supply constraints caused by natural disasters, pandemics or other events. In addition, geopolitical tensions, such as those involving Taiwan and China, which comprise a significant portion of our revenue and where we have suppliers, contract manufacturers, and assembly partners who are critical to our supply continuity, could have a material adverse impact on us.\n\nWe continue to increase our supply and capacity purchases with existing and new suppliers to support our demand projections and increasing complexity of our data center products. With these additions, we have also entered and may continue to enter into prepaid manufacturing and capacity agreements to supply both current and future products. The increased purchase volumes and integration of new suppliers and contract manufacturers into our supply chain creates more complexity in managing multiple suppliers with variations in production planning, execution and logistics. Our expanding product portfolio and varying component compatibility and quality may lead to increased inventory levels. We have incurred and may in the future incur inventory provisions or impairments if our inventory or supply or capacity commitments exceed demand for our products or demand declines.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P11": {
+      "chunk_id": "59b25681-eb98-4b45-8217-156d05543d59",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 8,
+      "section": "PART I > Item 1A. Risk Factors > Business Risks > Future operating results depend upon the Company's ability to obtain components in sufficient quantities on commercially reasonable terms.",
+      "text": "Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks. Many components, including those that are available from multiple sources, are at times subject to industry-wide shortages and significant commodity pricing fluctuations that can materially adversely affect the Company's business, results of operations and financial condition. For example, the global semiconductor industry has in the past experienced high demand and shortages of supply, which adversely affected the Company's ability to obtain sufficient quantities of components and products on commercially reasonable terms, or at all. Such disruptions could occur in the future. While the Company has entered into agreements for the supply of many components, there can be no assurance the Company will be able to extend or renew these agreements on similar terms, or at all. In addition, component suppliers may suffer from poor financial conditions, which can lead to business failure for the supplier or consolidation within a particular industry, further limiting the Company's ability to obtain sufficient quantities of components on commercially reasonable terms, or at all. Therefore, the Company remains subject to significant risks of supply shortages and price increases that can materially adversely affect its business, results of operations and financial condition.\n\nThe Company's new products often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers' yields have matured or their manufacturing capacities have increased. The continued availability of these components at acceptable prices, or at all, can be affected for any number of reasons, including if suppliers decide to concentrate on the production of common components instead of components customized to meet the Company's requirements. When the Company's supply of components for a new or existing product has been delayed or constrained, or when an outsourcing partner has delayed shipments of completed products to the Company, the Company's business, results of operations and financial condition have been adversely affected and future delays or constraints could materially adversely affect the Company's business, results of operations and financial condition. The Company's business and financial performance could also be materially adversely affected depending on the time required to obtain sufficient quantities from the source, or to identify and obtain sufficient quantities from an alternative source.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P12": {
+      "chunk_id": "5ea68273-644f-4e47-8300-60c841031976",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 3,
+      "section": "PART I > Item 1. Business > Supply of Components",
+      "text": "Although most components essential to the Company's business are generally available from multiple sources, certain components are currently obtained from single or limited sources. The Company also competes for various components with other participants in the markets for smartphones, personal computers, tablets, wearables and accessories. Therefore, many components used by the Company, including those that are available from multiple sources, are at times subject to industry-wide shortage and significant commodity pricing fluctuations.\n\nThe Company uses some custom components that are not commonly used by its competitors, and new products introduced by the Company often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers' yields have matured or their manufacturing capacities have increased. The continued availability of these components at acceptable prices, or at all, may be affected if suppliers decide to concentrate on the production of common components instead of components customized to meet the Company's requirements.\n\nThe Company has entered into agreements for the supply of many components; however, there can be no guarantee that the Company will be able to extend or renew these agreements on similar terms, or at all.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P13": {
+      "chunk_id": "fb26c786-cc59-425d-b735-e06cdf87278a",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 46,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 12 - Commitments, Contingencies and Supply Concentrations > Concentrations in the Available Sources of Supply of Materials and Product",
+      "text": "Although most components essential to the Company's business are generally available from multiple sources, certain components are currently obtained from single or limited sources. The Company also competes for various components with other participants in the markets for smartphones, personal computers, tablets, wearables and accessories. Therefore, many components used by the Company, including those that are available from multiple sources, are at times subject to industry-wide shortage and significant commodity pricing fluctuations.\n\nThe Company uses some custom components that are not commonly used by its competitors, and new products introduced by the Company often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers' yields have matured or their manufacturing capacities have increased. The continued availability of these components at acceptable prices, or at all, may be affected if suppliers decide to concentrate on the production of common components instead of components customized to meet the Company's requirements.\n\nSubstantially all of the Company's hardware products are manufactured by outsourcing partners that are located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P14": {
+      "chunk_id": "ee532e5d-c6a6-4d7c-97ea-453007bcb017",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 15,
+      "section": "PART I > Item 1A. Risk Factors > Financial Risks > The Company expects its quarterly net sales and results of operations to fluctuate.",
+      "text": "The Company's profit margins vary across its products, services, geographic segments and distribution channels. For example, the gross margins on the Company's products and services vary significantly and can change over time. The Company's gross margins are subject to volatility and downward pressure due to a variety of factors, including: continued industry-wide global product pricing pressures and product pricing actions that the Company may take in response to such pressures; increased competition; the Company's ability to effectively stimulate demand for certain of its products and services; compressed product life cycles; supply shortages; potential increases in the cost of components, outside manufacturing services, and developing, acquiring and delivering content for the Company's services; the Company's ability to manage product quality and warranty costs effectively; shifts in the mix of products and services, or in the geographic, currency or channel mix, including to the extent that regulatory changes require the Company to modify its product and service offerings; fluctuations in foreign exchange rates; inflation and other macroeconomic pressures; and the introduction of new products or services, including new products or services with lower profit margins. These and other factors could have a materially adverse impact on the Company's results of operations and financial condition.\n\nThe Company has historically experienced higher net sales in its first quarter compared to other quarters in its fiscal year due in part to seasonal holiday demand. Additionally, new product and service introductions can significantly impact net sales, cost of sales and operating expenses. Further, the Company generates a significant portion of its net sales from a single product and a decline in demand for that product could significantly impact quarterly net sales. The Company could also be subject to unexpected developments, such as lower-than-anticipated demand for the Company's products or services, issues with new product or service introductions, information technology system failures or network disruptions, or failure of one of the Company's logistics, supply or manufacturing partners.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P15": {
+      "chunk_id": "ab15c0b2-9704-4c27-8934-cfaf77daa9a9",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 6,
+      "section": "PART I > Item 1A. Risk Factors > Macroeconomic and Industry Risks > The Company's business can be impacted by political events, trade and other international disputes, geopolitical tensions, conflict, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions.",
+      "text": "Many of the Company's operations and facilities, as well as critical business operations of the Company's suppliers and contract manufacturers, are in locations that are prone to earthquakes and other natural disasters. Global climate change is resulting in certain types of natural disasters and extreme weather occurring more frequently or with more intense effects. In addition, the Company's and its suppliers' operations and facilities are subject to the risk of interruption by fire, power shortages, nuclear power plant accidents and other industrial accidents, terrorist attacks and other hostile acts, ransomware and other cybersecurity attacks, labor disputes, public health issues and other events beyond the Company's control. For example, global supply chains can be highly concentrated and geopolitical tensions or conflict could result in significant disruptions.\n\nSuch events can make it difficult or impossible for the Company to manufacture and deliver products to its customers, create delays and inefficiencies in the Company's supply and manufacturing chain, result in slowdowns and outages to the Company's service offerings, increase the Company's costs, and negatively impact consumer spending and demand in affected areas.\n\nThe Company's operations are also subject to the risks of industrial accidents at its suppliers and contract manufacturers. While the Company's suppliers are required to maintain safe working environments and operations, an industrial accident could occur and could result in serious injuries or loss of life, disruption to the Company's business, and harm to the Company's reputation. Major public health issues, including pandemics such as the COVID-19 pandemic, have adversely affected, and could in the future materially adversely affect, the Company due to their impact on the global economy and demand for consumer products; the imposition of protective public safety measures, such as stringent employee travel restrictions and limitations on freight services and the movement of products between regions; and disruptions in the Company's operations, supply chain and sales and distribution channels, resulting in interruptions to the supply of current products and offering of existing services, and delays in production ramps of new products and development of new services.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    }
+  }
+}

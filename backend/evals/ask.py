@@ -4,17 +4,21 @@ It only reads the database. Each question makes 2 to 9 Groq requests, and Groq a
 It also allows 8,000 tokens a minute. When they are used up, the agent waits, for up to a minute
 at a time, and prints that it does. Run from backend/ with:
     uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
-or in a notebook, where the steps appear below the cell as they happen:
+Add --save answer.json to keep the result with its passages, also if there is no answer.
+In a notebook, the steps appear below the cell as they happen:
     from evals.ask import ask
     await ask("How much did Apple spend on R&D in fiscal 2025?")
 """
 
 import argparse
 import asyncio
+import json
 import sys
 import textwrap
 import time
 from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
 
 import structlog
 from pydantic_ai import capture_run_messages
@@ -37,27 +41,65 @@ PASSAGE_START = 200
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ask the agent one question about the filings.")
     parser.add_argument("question")
-    sys.exit(asyncio.run(ask(parser.parse_args().question)))
+    parser.add_argument("--save", type=Path, help="a JSON file for the answer and its passages")
+    arguments = parser.parse_args()
+    sys.exit(asyncio.run(ask(arguments.question, arguments.save)))
 
 
-async def ask(question: str) -> str | None:
+async def ask(question: str, save_to: Path | None = None) -> str | None:
     """Print the answer, or return what went wrong. The agent logs its tool calls as it runs."""
     started = time.perf_counter()
     log.info("question_asked", question=question)
     engine = create_search_engine().execution_options(postgresql_readonly=True)
     deps = DocumentAgentDeps(DocumentRetriever(engine, load_model()))
+    answer = problem = None
     # Unlike the result, the messages are also there when the run fails.
     with capture_run_messages() as messages:
         try:
-            result = await answer_question(question, deps)
+            answer = (await answer_question(question, deps)).output
         except AssistantError as error:
-            return str(error)
+            problem = str(error)
         finally:
-            log.info("finished", seconds=round(time.perf_counter() - started, 1))
+            seconds = round(time.perf_counter() - started, 1)
+            log.info("finished", seconds=seconds)
             print_usage(messages)
+            if save_to:
+                save(save_to, question, answer, problem, deps, messages, seconds)
             await engine.dispose()
-    print_answer(result.output, deps.passages)
-    return None
+    if answer:
+        print_answer(answer, deps.passages)
+    return problem
+
+
+def save(
+    path: Path,
+    question: str,
+    answer: GroundedAnswer | None,
+    problem: str | None,
+    deps: DocumentAgentDeps,
+    messages: Sequence[ModelMessage],
+    seconds: float,
+) -> None:
+    usages = [message.usage for message in messages if isinstance(message, ModelResponse)]
+    result = {
+        "question": question,
+        "asked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "seconds": seconds,
+        # One for each response of Groq. It gives no count with one that it rejected.
+        "tokens": [
+            {
+                "in": usage.input_tokens,
+                "cached": usage.cache_read_tokens,
+                "out": usage.output_tokens,
+            }
+            for usage in usages
+        ],
+        "problem": problem,
+        "answer": answer.model_dump() if answer else None,
+        # All that were shown, by the ID that the answer cites.
+        "passages": {each: found.model_dump(mode="json") for each, found in deps.passages.items()},
+    }
+    path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def print_usage(messages: Sequence[ModelMessage]) -> None:

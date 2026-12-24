@@ -186,6 +186,21 @@ def test_reads_around_a_passage() -> None:
     assert deps.passages == {"P1": TWO, "P2": ONE, "P3": THREE}
 
 
+@pytest.mark.parametrize("name", ["Item 8", "Financial statements"])
+def test_a_section_may_have_another_name(name: str) -> None:
+    """Groq refuses a value that the tool does not list, so the tool takes any text."""
+    retriever = StandInRetriever([ONE])
+    run(StandInModel(search(section=name), give()), DocumentAgentDeps(retriever))
+    assert retriever.calls == [("R&D", SearchFilters((), (), Section.FINANCIAL_STATEMENTS), 10, 5)]
+
+
+def test_an_unknown_section_is_an_error_the_model_can_correct() -> None:
+    model = StandInModel(search(section="Item 3"), search(), give())
+    assert run(model, DocumentAgentDeps(StandInRetriever([ONE]))) == ANSWER
+    assert model.told[0].outcome == "retried"
+    assert model.told[0].content.startswith('There is no section "Item 3". Use business, ')
+
+
 def test_an_unknown_passage_id_is_an_error_the_model_can_correct() -> None:
     retriever = StandInRetriever([ONE, TWO], [THREE])
     model = StandInModel(search(), read_around("P9"), read_around("P2"), give())
@@ -245,11 +260,51 @@ def test_an_answer_that_stays_wrong_is_not_given() -> None:
     assert model.requests == 3
 
 
+SALES = make_passage(1, text="| (in millions) | 2025 |\n| Net sales | 416,161 |\n| R&D | 34,550 |")
+SLIP = write_answer("R&D was 8.4% (calculated) of net sales [P1].", "P1")
+SLIP.calculations = ["34,550 / 416,161 = 8.4% [P1]"]
+REPAIRED = write_answer("R&D was 8.3% (calculated) of net sales [P1].", "P1")
+REPAIRED.calculations = ["34,550 / 416,161 = 8.3% [P1]"]
+
+
+def test_a_small_slip_is_repaired_without_asking_the_model() -> None:
+    model = StandInModel(search(), give(SLIP))
+    with capture_logs() as logs:
+        assert run(model, DocumentAgentDeps(StandInRetriever([SALES]))) == REPAIRED
+    assert model.requests == 2
+    (logged,) = [each for each in logs if each["event"] == "answer_repaired"]
+    assert logged["changes"] == ["8.4% is now 8.3%, from 34,550 / 416,161 = 8.3% [P1]"]
+    # What the model wrote is in the log too.
+    assert logged["answer"] == SLIP.answer
+    assert "it is 8.3%, not 8.4%" in logged["problems"][0]
+    assert logs[-1]["event"] == "answer_passed_check"
+
+
+def test_a_slip_in_the_correction_is_repaired_too() -> None:
+    wrong = write_answer("R&D expense was $34,560 million [P1].", "P1")
+    model = StandInModel(search(), give(wrong), give(SLIP))
+    assert run(model, DocumentAgentDeps(StandInRetriever([SALES]))) == REPAIRED
+
+
+def test_with_another_mistake_the_model_corrects_the_slip_itself() -> None:
+    both = SLIP.model_copy(update={"answer": SLIP.answer + " R&D was $34,560 million [P1]."})
+    model = StandInModel(search(), give(both), give(REPAIRED))
+    assert run(model, DocumentAgentDeps(StandInRetriever([SALES]))) == REPAIRED
+    assert "it is 8.3%, not 8.4%" in model.told[-1].content
+    assert "$34,560 million is not in P1" in model.told[-1].content
+
+
 def test_the_model_may_search_again_to_correct_its_answer() -> None:
     supported = make_passage(2, text="R&D expense was $34,550 million.")
     corrected = write_answer("R&D expense was $34,550 million [P2].", "P2")
     model = StandInModel(search(), give(UNSUPPORTED), search("total"), give(corrected))
     assert run(model, DocumentAgentDeps(StandInRetriever([ONE], [supported]))) == corrected
+
+
+def test_the_instructions_guard_claims_that_the_check_cannot_see() -> None:
+    """Only a test that the rules are there. Whether the model follows them is seen live."""
+    for rule in ('such as "excluding', '"no other filing"', "several factors", "latest year"):
+        assert rule in INSTRUCTIONS
 
 
 def test_the_instructions_name_what_the_check_needs() -> None:
@@ -320,15 +375,16 @@ def make_refusal(status: int, **headers: str) -> httpx.Response:
     return httpx.Response(status, json={"error": error}, headers=headers)
 
 
-def make_reply(call: ToolCallPart, tokens: int = 1000) -> httpx.Response:
+def make_reply(call: ToolCallPart, tokens: int = 1000, reasoning: str = "") -> httpx.Response:
     function = {"name": call.tool_name, "arguments": call.args_as_json_str()}
     message = {
         "role": "assistant",
+        "reasoning": reasoning,
         "tool_calls": [{"id": call.tool_call_id, "type": "function", "function": function}],
     }
     choice = {"index": 0, "finish_reason": "tool_calls", "message": message}
     details = {"id": "1", "object": "chat.completion", "created": 1, "model": "stand-in"}
-    written = 50 + estimate_tokens(call.args_as_json_str())
+    written = 50 + estimate_tokens(reasoning + call.args_as_json_str())
     usage = {"prompt_tokens": tokens, "completion_tokens": written}
     usage["total_tokens"] = tokens + written
     return httpx.Response(200, json={**details, "choices": [choice], "usage": usage})
@@ -525,6 +581,78 @@ def test_a_long_answer_can_be_corrected_within_the_limit(
     assert removed and removed == [each for each in visible[6] if each not in cited][: len(removed)]
 
 
+REFUSED = json.loads(
+    (Path(__file__).parents[1] / "grounding" / "amazon_refused_correction.json").read_text("utf-8")
+)
+# As long as in the live run, where 1,089 tokens were for the answer.
+EARLIER, LAST = "earlier " * 390, "last " * 1089
+
+
+def ask_about_refused(answers: Sequence[GroundedAnswer]) -> tuple[GroundedAnswer, list[dict]]:
+    """Repeat the live run whose correction was refused, with these answers instead."""
+    passages = {each: SourcePassage(**passage) for each, passage in REFUSED["passages"].items()}
+    # The question took this much, by Groq's count, when the model gave its answer.
+    conversation = 6964
+    deps = DocumentAgentDeps(StandInRetriever([*passages.values()][:5], [*passages.values()][5:]))
+    calls = [(search(), EARLIER), (search(keep=["P1", "P2", "P3", "P4", "P5"]), EARLIER)]
+    calls += [(give(answer), LAST) for answer in answers]
+    bodies: list[dict] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        call, reasoning = calls[len(bodies) - 1]
+        # Low at first, so that all nine passages are shown.
+        tokens = conversation if len(bodies) == 3 else 1000
+        return make_reply(call, tokens, reasoning)
+
+    with use_groq(handle):
+        result = asyncio.run(answer_question(REFUSED["question"], deps))
+    assert [*deps.passages.values()] == [*passages.values()]
+    assert deps.visible == [*deps.passages]
+    return result.output, bodies
+
+
+def make_refused(**changes: str) -> GroundedAnswer:
+    """The answer of that run, with some text replaced.
+
+    It had more passages, so P21 to P24 are P6 to P9 here.
+    """
+    text = json.dumps({key: REFUSED[key] for key in ("answer", "citations", "calculations")})
+    for number in range(4):
+        text = text.replace(f"P{21 + number}", f"P{6 + number}")
+    answer = GroundedAnswer.model_validate_json(text)
+    for old, new in changes.items():
+        assert answer.answer.count(old) == 1
+        answer.answer = answer.answer.replace(old, new)
+    return answer
+
+
+def test_the_refused_answer_needs_no_correction() -> None:
+    with models.override_allow_model_requests(True):
+        answer, bodies = ask_about_refused([make_refused()])
+    assert len(bodies) == 3
+    assert "2.7% (calculated) [P4][P9]" in answer.answer
+
+
+def test_the_correction_of_the_refused_answer_fits() -> None:
+    """All its passages are cited, so only the reasoning can be left out."""
+    right = make_refused(**{"2.6% (calculated) [P4]": "2.7% (calculated) [P4]"})
+    right.calculations = [line.replace("906 = 2.6%", "906 = 2.7%") for line in right.calculations]
+    planted = make_refused(**{"18,532 [P1]": "18,533 [P1]"})
+    with models.override_allow_model_requests(True):
+        answer, bodies = ask_about_refused([planted, right])
+    assert answer == right
+    before, correction = (json.dumps(body["messages"]) for body in bodies[2:])
+    # Between searches, the model may still need it.
+    assert EARLIER.strip() in before
+    assert EARLIER.strip() not in correction and LAST.strip() not in correction
+    assert "18,533 is not in P1" in correction and "18,533 [P1]" in correction
+    size = count_tokens(bodies[3])
+    assert size < 8000
+    # It would not have fitted with the reasoning.
+    assert size + estimate_tokens(EARLIER * 2 + LAST) > 8000
+
+
 def test_says_so_when_every_answer_is_rejected(groq_requests: list[httpx.Request]) -> None:
     replies = [make_reply(search()), *[make_rejection(WRONG_ANSWER)] * 8]
     with pytest.raises(AssistantError, match="no usable answer"):
@@ -532,8 +660,237 @@ def test_says_so_when_every_answer_is_rejected(groq_requests: list[httpx.Request
 
 
 def test_says_when_a_request_is_too_large_for_groq(groq_requests: list[httpx.Request]) -> None:
-    with pytest.raises(AssistantError, match="more text than Groq accepts"):
-        ask_groq(groq_requests, make_refusal(413))
+    with capture_logs() as logs:
+        with pytest.raises(AssistantError, match="more text than Groq accepts"):
+            ask_groq(groq_requests, make_refusal(413))
+    # Only Groq knows what it counts, so its own words are kept.
+    assert logs[-1]["event"] == "request_too_large"
+    assert "Limit 8000, Requested 9000" in str(logs[-1]["groq_says"])
+
+
+# Two of these fit, but not three.
+BIG = [
+    make_passage(number, text=f"Text of chunk {number}" + " word" * 2400) for number in (1, 2, 3)
+]
+
+
+def test_a_removed_passage_can_no_longer_be_cited() -> None:
+    """The model would write from memory, as in the second answer to question 10."""
+    wrong = write_answer("R&D expense grew [P1].", "P1")
+    right = write_answer("R&D expense grew [P3].", "P3")
+    model = StandInModel(search(), search("research", keep=["P2"]), give(wrong), give(right))
+    deps = DocumentAgentDeps(StandInRetriever(BIG[:2], BIG[2:]))
+    assert run(model, deps) == right
+    assert "You do not see P1" in model.told[-1].content
+
+
+def test_a_repair_does_not_let_a_removed_passage_through() -> None:
+    slip = SLIP.model_copy()
+    long_sales = SALES.model_copy(update={"text": SALES.text + " word" * 2400})
+    model = StandInModel(search(), search("research", keep=["P2"]), give(slip), give(NOT_FOUND))
+    deps = DocumentAgentDeps(StandInRetriever([long_sales, BIG[1]], BIG[2:]))
+    assert run(model, deps) == NOT_FOUND
+
+
+def test_a_search_for_the_correction_keeps_what_the_answer_cites() -> None:
+    corrected = write_answer("R&D expense grew [P1][P3].", "P1", "P3")
+    model = StandInModel(search(), give(UNSUPPORTED), search("total"), give(corrected))
+    deps = DocumentAgentDeps(StandInRetriever(BIG[:2], BIG[2:]))
+    # The model asks to keep nothing, as it did live.
+    assert run(model, deps) == corrected
+    assert deps.visible == ["P1", "P3"]
+
+
+def test_a_made_up_quote_is_sent_back() -> None:
+    quoted = write_answer('It says "R&D doubled" [P1].', "P1")
+    model = StandInModel(search(), give(quoted), give())
+    assert run(model, DocumentAgentDeps(StandInRetriever([ONE]))) == ANSWER
+    assert '"R&D doubled" is not in P1' in model.told[-1].content
+    assert "quotation marks only for" in INSTRUCTIONS
+
+
+def make_too_large(requested: int = 8045) -> httpx.Response:
+    """What Groq says about a request that is too large. 8,045 is its count for question 4."""
+    message = (
+        "Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier "
+        f"`on_demand` on tokens per minute (TPM): Limit 8000, Requested {requested}, please reduce "
+        "your message size and try again. Need more tokens? Upgrade to Dev Tier today at "
+        "https://console.groq.com/settings/billing"
+    )
+    error = {"message": message, "type": "tokens", "code": "rate_limit_exceeded"}
+    return httpx.Response(413, json={"error": error})
+
+
+# About 250 tokens each, so one is enough for 45 tokens too many, and three for 530.
+LONG = [
+    make_passage(number, text=f"Text of chunk {number}" + " word" * 220) for number in range(1, 9)
+]
+
+
+def read_sent(request: httpx.Request) -> tuple[set[str], str]:
+    """Return which passages a request has in full, and what it says after the last call."""
+    messages = json.loads(request.content)["messages"]
+    texts = [message.get("content") or "" for message in messages]
+    shown = {f"P{number}" for number in re.findall(r"Text of chunk (\d+)", "\n".join(texts))}
+    calls = [place for place, message in enumerate(messages) if message["role"] == "assistant"]
+    return shown, "\n\n".join(texts[calls[-1] + 1 :])
+
+
+def test_a_request_that_is_too_large_is_sent_again_with_fewer_passages(
+    groq_requests: list[httpx.Request],
+) -> None:
+    replies = [
+        make_reply(search()),
+        make_too_large(),
+        make_reply(give(write_answer("Yes [P2].", "P2"))),
+    ]
+    with capture_logs() as logs:
+        ask_groq(groq_requests, *replies, found=LONG[:3])
+    refused, last = read_sent(groq_requests[1])
+    assert refused == {"P1", "P2", "P3"} and "too large" not in last
+    sent, last = read_sent(groq_requests[2])
+    assert sent == {"P2", "P3"}
+    assert "[P1] Removed." in last
+    # The model must not think that the filings lack what it can no longer see.
+    assert "P1 was removed, because the request was too large" in last
+    assert "search again" in last
+    (logged,) = [each for each in logs if each["event"] == "request_made_smaller"]
+    assert (logged["over_by"], logged["removed"]) == (45, ["P1"])
+    # It is the same request, so it does not count towards the 9.
+    assert [each["request"] for each in logs if each["event"] == "asking_groq"] == [1, 2]
+
+
+def test_a_request_is_made_smaller_twice_at_most(groq_requests: list[httpx.Request]) -> None:
+    twice = [make_reply(search()), make_too_large(), make_too_large(8100)]
+    answer = write_answer("Yes [P3].", "P3")
+    assert ask_groq(groq_requests, *twice, make_reply(give(answer)), found=LONG[:5]) == answer
+    sent, last = read_sent(groq_requests[-1])
+    assert sent == {"P3", "P4", "P5"}
+    assert "P1 and P2 were removed" in last
+
+    groq_requests.clear()
+    with capture_logs() as logs, pytest.raises(AssistantError, match="more text than Groq accepts"):
+        ask_groq(groq_requests, *twice, make_too_large(8001), found=LONG[:5])
+    assert len(groq_requests) == 4
+    assert logs[-1]["event"] == "request_too_large"
+    assert "Requested 8001" in str(logs[-1]["groq_says"])
+
+
+def test_every_request_can_be_made_smaller_twice(groq_requests: list[httpx.Request]) -> None:
+    large = [make_too_large(), make_too_large()]
+    replies = [
+        make_reply(search()),
+        *large,
+        make_reply(search()),
+        *large,
+        make_reply(give(NOT_FOUND)),
+    ]
+    assert ask_groq(groq_requests, *replies, found=LONG) == NOT_FOUND
+    # What the first one lost was found again by the second search, and is then the newest.
+    assert read_sent(groq_requests[3])[0] == {f"P{number}" for number in range(3, 9)}
+    sent, last = read_sent(groq_requests[-1])
+    assert sent == {"P1", "P2", *(f"P{number}" for number in range(5, 9))}
+    # The note is only about this request.
+    assert "P3 and P4 were removed" in last
+
+
+def test_a_removed_passage_stays_removed(groq_requests: list[httpx.Request]) -> None:
+    replies = [make_reply(search()), make_too_large(), make_reply(read_around("P2"))]
+    replies += [make_reply(give(write_answer("Yes [P2].", "P2")))]
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        groq_requests.append(request)
+        return replies[len(groq_requests) - 1]
+
+    with use_groq(handle):
+        deps = DocumentAgentDeps(StandInRetriever(LONG[:3], LONG[3:4]))
+        asyncio.run(answer_question("How much was R&D?", deps))
+    sent, last = read_sent(groq_requests[-1])
+    assert sent == {"P2", "P3", "P4"}
+    assert "too large" not in last
+
+
+@pytest.mark.parametrize(
+    "call", [search("research", keep=["P1", "P3"]), read_around("P1", keep=["P1", "P3"])]
+)
+def test_passages_that_the_model_keeps_are_removed_last(
+    groq_requests: list[httpx.Request], call: ToolCallPart
+) -> None:
+    replies = [
+        make_reply(search()),
+        make_reply(call),
+        make_too_large(8530),
+        make_reply(give(NOT_FOUND)),
+    ]
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        groq_requests.append(request)
+        return replies[len(groq_requests) - 1]
+
+    with use_groq(handle):
+        deps = DocumentAgentDeps(StandInRetriever(LONG[:3], LONG[3:5]))
+        asyncio.run(answer_question("How much was R&D?", deps))
+    assert deps.visible == ["P1", "P3"]
+
+
+def test_a_smaller_request_may_still_have_to_wait(
+    groq_requests: list[httpx.Request], waits: list[float]
+) -> None:
+    busy = [make_refusal(429, **{"retry-after": seconds}) for seconds in ("13", "2", "1")]
+    replies = [
+        make_reply(search()),
+        busy[0],
+        make_too_large(),
+        *busy[1:],
+        make_reply(give(NOT_FOUND)),
+    ]
+    # Being too large does not use up one of the times that it may wait.
+    assert ask_groq(groq_requests, *replies, found=LONG[:3]) == NOT_FOUND
+    assert waits == [13, 2, 1]
+    assert all(read_sent(request)[0] == {"P2", "P3"} for request in groq_requests[3:])
+
+
+@pytest.mark.parametrize("cited", [["P1"], ["P1", "P2", "P3"]])
+def test_a_smaller_correction_keeps_what_the_answer_cites(
+    groq_requests: list[httpx.Request], cited: list[str]
+) -> None:
+    marks = "".join(f"[{each}]" for each in cited)
+    wrong = write_answer(f"R&D expense was $34,550 million {marks}.", *cited)
+    replies = [make_reply(search()), make_reply(give(wrong)), make_too_large(), make_reply(give())]
+    if len(cited) == 3:
+        with pytest.raises(AssistantError, match="more text than Groq accepts"):
+            ask_groq(groq_requests, *replies, found=LONG[:3])
+        assert len(groq_requests) == 3
+        return
+    assert ask_groq(groq_requests, *replies, found=LONG[:3]) == ANSWER
+    sent, last = read_sent(groq_requests[-1])
+    assert sent == {"P1", "P3"}
+    assert "$34,550 million is not in P1" in last
+
+
+def test_a_smaller_request_still_says_what_was_malformed(
+    groq_requests: list[httpx.Request],
+) -> None:
+    replies = [
+        make_reply(search()),
+        make_reply(MALFORMED),
+        make_too_large(),
+        make_reply(give(NOT_FOUND)),
+    ]
+    ask_groq(groq_requests, *replies, found=LONG[1:4])
+    before, after = (read_sent(request)[1] for request in groq_requests[-2:])
+    assert "citations" in before
+    assert after.startswith(before) and "P1 was removed" in after
+
+
+def test_without_tool_calls_left_the_model_is_not_told_to_search_again(
+    groq_requests: list[httpx.Request],
+) -> None:
+    replies = [*[make_reply(search())] * 6, make_too_large(), make_reply(give(NOT_FOUND))]
+    ask_groq(groq_requests, *replies, found=LONG[:3])
+    last = read_sent(groq_requests[-1])[1]
+    assert "P1 was removed" in last
+    assert "search again" not in last
 
 
 def test_other_groq_errors_are_not_hidden(groq_requests: list[httpx.Request]) -> None:
@@ -575,5 +932,7 @@ def test_groq_gets_complete_tool_descriptions(groq_requests: list[httpx.Request]
     citation = tools["final_result"]["parameters"]["properties"]["citations"]["items"]
     assert set(citation["properties"]) == {"passage_id"}
     filters = tools["search_filings"]["parameters"]["properties"]
-    assert set(Section) <= set(filters["section"]["anyOf"][0]["enum"])
+    # Any text, because Groq would refuse a call with a name that is not in a list.
+    assert filters["section"]["anyOf"][0] == {"type": "string"}
+    assert all(f'"{section}"' in filters["section"]["description"] for section in Section)
     assert all(description["description"] for description in filters.values())

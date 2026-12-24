@@ -51,6 +51,8 @@ class Calculation:
     # The figure after its equals sign.
     result: Figure | None = None
     problem: str | None = None
+    # The right result, without its sign, if only the last digit of the stated one is one off.
+    right_digits: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -121,22 +123,26 @@ def check_calculation(
     ]
     try:
         body = ast.parse(tree, mode="eval").body
-        as_written, as_spent = (
-            [
-                evaluate(body, {f"x{i}": get_value(each, scale) for i, each in enumerate(version)})
-                # As in "24,631 / 90,757 * 100 = 27.1%".
-                * (PERCENT if result.is_percent and is_times_100 else 1)
-                for scale, unknown in missing.items()
-                if not unknown
-            ]
-            for version in (inputs, positive)
-        )
+
+        def calculate(version: Sequence[Input], scale: int) -> Decimal:
+            values = {f"x{i}": get_value(each, scale) for i, each in enumerate(version)}
+            # As in "24,631 / 90,757 * 100 = 27.1%".
+            return evaluate(body, values) * (PERCENT if result.is_percent and is_times_100 else 1)
+
+        known = [scale for scale, unknown in missing.items() if not unknown]
+        as_written = [calculate(inputs, scale) for scale in known]
+        as_spent = [calculate(positive, scale) for scale in known]
         if any(gives(value, result, get_units(result)) for value in as_written + as_spent):
             # Even if the line says -8.3%, the answer may say "8.3% of net sales".
             size = replace(result, is_negative=False)
             same = [value for value in as_spent if gives(abs(value), size, get_units(size))]
             return Calculation(tuple(as_written + same), result)
         right = describe_value(as_written + as_spent, result)
+        # Without a unit, the result is only compared with the line as it is written. A ratio
+        # could otherwise be read in thousands.
+        scales = known if result.is_percent or result.scales else [1]
+        values = [calculate(version, scale) for version in (inputs, positive) for scale in scales]
+        right_digits = find_right_digits(values, result)
     except (SyntaxError, ValueError, ArithmeticError, RecursionError):
         return unreadable
     return Calculation(
@@ -144,7 +150,19 @@ def check_calculation(
         result,
         f'"{text}" in `calculations` is wrong: it is {right}, not {result.text}. Correct it there '
         "and in the answer.",
+        right_digits,
     )
+
+
+def find_right_digits(values: Iterable[Decimal], result: Figure) -> Decimal | None:
+    """Return the right result, without its sign, if the stated one's last digit is one off."""
+    [unit] = get_units(result, [1])
+    stated = result.value * get_sign(result)
+    step = Decimal(1).scaleb(result.value.as_tuple().exponent)
+    rounded = {round_like(value / unit, result.value) for value in values}
+    # A result of zero, or one with the other sign, says something else.
+    near = [each for each in rounded if abs(each - stated) == step and each * stated > 0]
+    return abs(near[0]) if len(near) == 1 else None
 
 
 def read_result(text: str) -> Figure | None:

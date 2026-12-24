@@ -1,5 +1,6 @@
 """What a search takes and what it finds."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -25,6 +26,16 @@ SECTION_ITEMS = {
     # NVIDIA puts its statements in Item 15, and its Item 8 only refers to them.
     Section.FINANCIAL_STATEMENTS: ["8", "15"],
 }
+
+
+def read_section(text: str) -> Section | None:
+    """Return the section that this names, as in "Item 8" or "Risk Factors", if there is one."""
+    text = text.strip().lower()
+    if item := re.match(r"item\s*(\d+[a-z]?)\b", text):
+        items = SECTION_ITEMS.items()
+        return next((section for section, own in items if item[1].upper() in own), None)
+    name = text.replace(" ", "_")
+    return Section(name) if name in set(Section) else None
 
 
 @dataclass(frozen=True)

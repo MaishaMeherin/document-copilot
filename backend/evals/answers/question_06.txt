@@ -1,0 +1,24 @@
+Which of the five companies added, removed, or materially changed risk-factor language related to AI, cloud infrastructure, export controls, supply chain concentration, or regulation between 2021 and 2025?
+2026-12-24 15:47:21 [info     ] question_asked                 question='Which of the five companies added, removed, or materially changed risk-factor language related to AI, cloud infrastructure, export controls, supply chain concentration, or regulation between 2021 and 2025?'
+2026-12-24 15:47:21 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:47:22 [info     ] groq_limits                    day_left=81 day_limit=100 day_reset=4h33m36s minute_left=3311 status=200
+2026-12-24 15:47:22 [info     ] groq_replied                   tokens_in=1735 tokens_out=369
+2026-12-24 15:47:22 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='AI risk factor' section=None tickers=['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:47:28 [info     ] passages_shown                 left_out=[] new=['P1 GOOGL 2025 p. 14', 'P2 MSFT 2024 p. 40', 'P3 GOOGL 2024 p. 16', 'P4 GOOGL 2024 p. 9', 'P5 MSFT 2025 p. 23', 'P6 GOOGL 2023 p. 9', 'P7 GOOGL 2023 p. 16', 'P8 NVDA 2024 p. 10', 'P9 MSFT 2024 p. 26', 'P10 NVDA 2025 p. 13'] removed=[]
+2026-12-24 15:47:28 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:47:29 [info     ] groq_limits                    day_left=81 day_limit=100 day_reset=4h33m36s minute_left=6901 status=429
+2026-12-24 15:47:29 [info     ] waiting_for_groq               seconds=3.0
+2026-12-24 15:47:33 [info     ] groq_limits                    day_left=80 day_limit=100 day_reset=4h48m0s minute_left=2732 status=200
+2026-12-24 15:47:33 [info     ] groq_replied                   tokens_in=4286 tokens_out=792
+2026-12-24 15:47:33 [info     ] search_filings                 fiscal_years=[2021] keep=['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'] query='AI risk factor' section=None tickers=['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:47:37 [info     ] passages_shown                 left_out=['GOOGL 2021', 'MSFT 2021', 'NVDA 2021', 'AMZN 2021', 'GOOGL 2021', 'MSFT 2021', 'NVDA 2021'] new=['P11 AAPL 2021 p. 6', 'P12 AMZN 2021 p. 6', 'P13 AAPL 2021 p. 16'] removed=[]
+2026-12-24 15:47:37 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:47:37 [info     ] groq_limits                    day_left=80 day_limit=100 day_reset=4h48m0s minute_left=4521 status=413
+2026-12-24 15:47:37 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8044, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:47:37 [info     ] finished                       seconds=16.5
+
+=== Tokens per Groq request ===
+1. 1,735 in (0 cached), 369 out
+2. 4,286 in (1,536 cached), 792 out
+Total: 7,182, or 5,646 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

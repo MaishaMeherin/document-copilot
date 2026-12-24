@@ -1,14 +1,24 @@
+import ast
+import json
+import re
 from datetime import date
+from pathlib import Path
 from uuid import UUID
 
 import pytest
 from pydantic_ai import RunContext
-from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.messages import ModelResponse, ThinkingPart, ToolCallPart
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RequestUsage, RunUsage
 
 from app.assistant import context
-from app.assistant.context import make_room, show_passages, write_out
+from app.assistant.context import (
+    drop_passages,
+    make_room,
+    shorten_messages,
+    show_passages,
+    write_out,
+)
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.groq_limits import (
     CORRECTION_TOKENS,
@@ -103,6 +113,16 @@ def test_a_kept_passage_is_never_removed(deps: DocumentAgentDeps) -> None:
     assert deps.visible == ["P1", "P2"]
 
 
+def test_what_a_rejected_answer_cites_is_never_removed(deps: DocumentAgentDeps) -> None:
+    """The model may search again to correct its answer, and still needs these."""
+    show(deps, ONE, TWO)
+    deps.cited = ["P1", "P9"]
+    show(deps, THREE, keep=(), room=0)
+    assert deps.visible == ["P1", "P3"]
+    assert "no room for 1 more" in show(deps, make_passage(4), keep=("P3",), room=0)
+    assert deps.visible == ["P1", "P3"]
+
+
 def test_a_passage_found_again_stays_even_if_it_was_not_kept(deps: DocumentAgentDeps) -> None:
     show(deps, ONE, TWO)
     shown = show(deps, THREE, ONE, keep=(), room=0)
@@ -170,3 +190,101 @@ def test_without_a_token_count_the_rejected_answer_is_estimated(
     # The answer and the message each need the room of one passage, and a few tokens more.
     make_room(ctx, "word " * (SIZE - 20), keep=[])
     assert deps.visible == ["P3"]
+
+
+def test_reasoning_that_is_left_out_makes_room_first(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO)
+    ctx = make_context(deps, room=0)
+    # The count of the last response includes all reasoning so far.
+    ctx.messages[-1].parts = [ThinkingPart("word " * SIZE), ToolCallPart("final_result", {})]
+    make_room(ctx, MESSAGE, keep=[])
+    assert deps.visible == ["P1", "P2"]
+
+
+def test_only_a_correction_leaves_the_reasoning_out(deps: DocumentAgentDeps) -> None:
+    thinking, call = ThinkingPart("I should search."), ToolCallPart("search_filings", {})
+    messages = [ModelResponse(parts=[thinking, call]), ModelResponse(parts=[thinking])]
+    ctx = make_context(deps, room=0)
+    assert shorten_messages(ctx, messages) == messages
+    deps.has_failed_check = True
+    first, second = shorten_messages(ctx, messages)
+    assert first.parts == [call]
+    # Nothing else would be left of this one, and Groq needs something to read.
+    assert second.parts == [thinking]
+
+
+@pytest.mark.parametrize(
+    ("tokens", "dropped"),
+    [
+        (1, ["P1"]),
+        (SIZE, ["P1"]),
+        (SIZE + 1, ["P1", "P3"]),
+        # Those that the model wanted to keep only go when the others are not enough.
+        (2 * SIZE + 1, ["P1", "P3", "P2"]),
+        (4 * SIZE, ["P1", "P3", "P2", "P4"]),
+    ],
+)
+def test_drops_the_oldest_passages_that_are_not_kept_first(
+    deps: DocumentAgentDeps, tokens: int, dropped: list[str]
+) -> None:
+    show(deps, ONE, TWO, THREE, make_passage(4))
+    deps.keep = ["P4", "P2"]
+    assert drop_passages(deps, tokens) == dropped
+    assert deps.visible == [each for each in ["P1", "P2", "P3", "P4"] if each not in dropped]
+    # A citation of one can still be checked.
+    assert list(deps.passages) == ["P1", "P2", "P3", "P4"]
+
+
+def test_drops_nothing_when_that_would_not_be_enough(deps: DocumentAgentDeps) -> None:
+    show(deps, ONE, TWO, THREE)
+    # The rejected answer cites P2, and P9 was never shown.
+    deps.cited = ["P2", "P9"]
+    assert drop_passages(deps, 2 * SIZE + 1) == []
+    assert deps.visible == ["P1", "P2", "P3"]
+    assert drop_passages(deps, 2 * SIZE) == ["P1", "P3"]
+
+
+ANSWERS = Path(__file__).parents[2] / "evals" / "answers"
+
+
+def read_refused(number: int) -> tuple[DocumentAgentDeps, int]:
+    """Return what the model saw when Groq refused one of the brief's questions, and by how much."""
+    log = (ANSWERS / f"question_{number:02}.txt").read_text(encoding="utf-8")
+    saved = json.loads((ANSWERS / f"question_{number:02}.json").read_text(encoding="utf-8"))
+    passages = {each: SourcePassage(**passage) for each, passage in saved["passages"].items()}
+    deps = DocumentAgentDeps(retriever=None, passages=passages)
+    for line in log.splitlines():
+        if "] passages_shown " in line:
+            new = ast.literal_eval(re.search(r"new=(\[.*?\])", line)[1])
+            deps.visible += [each.split()[0] for each in new]
+        for each in ast.literal_eval((re.search(r"removed=(\[.*?\])", line) or [0, "[]"])[1]):
+            deps.visible.remove(each)
+        if keep := re.search(r"keep=(\[.*?\])", line):
+            deps.keep = ast.literal_eval(keep[1])
+    limit, requested = re.search(r"Limit (\d+), Requested (\d+)", log).groups()
+    return deps, int(requested) - int(limit)
+
+
+@pytest.mark.parametrize(
+    ("number", "over", "dropped"),
+    [
+        (3, 567, ["P9", "P10"]),
+        (4, 45, ["P1"]),
+        (5, 793, ["P9", "P11", "P12"]),
+        (6, 44, ["P11"]),
+        (7, 79, ["P7"]),
+        (8, 1502, ["P12", "P19", "P20", "P21", "P22"]),
+        (9, 771, ["P4", "P5"]),
+    ],
+)
+def test_the_refused_questions_can_be_made_smaller(
+    number: int, over: int, dropped: list[str]
+) -> None:
+    """The real passages, and the sizes that Groq gave on 2026-12-24."""
+    deps, excess = read_refused(number)
+    assert excess == over
+    assert drop_passages(deps, excess) == dropped
+    freed = [estimate_tokens(write_out(each, deps.passages[each])) for each in dropped]
+    # At least as much as Groq asked, and no passage more than needed.
+    assert sum(freed) >= excess > sum(freed[:-1])
+    assert not set(dropped) & set(deps.keep)

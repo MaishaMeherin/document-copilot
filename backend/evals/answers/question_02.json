@@ -1,0 +1,223 @@
+{
+  "question": "For Amazon, compare AWS operating income and margin against North America and International from 2021–2025. In which years did AWS appear to fund losses or weaker profitability elsewhere?",
+  "asked_at": "2026-12-24T09:39:52+00:00",
+  "seconds": 129.2,
+  "tokens": [
+    {
+      "in": 1731,
+      "cached": 0,
+      "out": 250
+    },
+    {
+      "in": 3869,
+      "cached": 0,
+      "out": 265
+    },
+    {
+      "in": 0,
+      "cached": 0,
+      "out": 0
+    },
+    {
+      "in": 5790,
+      "cached": 0,
+      "out": 2126
+    },
+    {
+      "in": 0,
+      "cached": 0,
+      "out": 0
+    }
+  ],
+  "problem": "The model gave no usable answer, after at most 6 searches. Ask again, or try a narrower question, such as one about a single company and year.",
+  "answer": null,
+  "passages": {
+    "P1": {
+      "chunk_id": "1c21021b-403d-44d4-808e-d49987577d74",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 22,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. These segments reflect the way the Company evaluates its business performance and manages its operations. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 10 - Segment Information.\"",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P2": {
+      "chunk_id": "17961f27-a01c-4d77-a1bc-570bc7836cce",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 66,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. We allocate to segment results the operating expenses \"Fulfillment,\" \"Technology and content,\" \"Sales and marketing,\" and \"General and administrative\" based on usage, which is generally reflected in the segment in which the costs are incurred. The majority of technology infrastructure costs are allocated to the AWS segment based on usage. The majority of the remaining non-infrastructure technology costs are incurred in the U.S. and are allocated to our North America segment. There are no internal revenue transactions between our reportable segments. These segments reflect the way our chief operating decision maker evaluates the Company's business performance and manages its operations.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P3": {
+      "chunk_id": "dcd97f71-cc44-4077-afcb-922e5c240ce9",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 68,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. We allocate to segment results the operating expenses \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" and \"General and administrative\" based on usage, which is generally reflected in the segment in which the costs are incurred. The majority of technology costs recorded in \"Technology and infrastructure\" are incurred in the U.S. and are included in our North America and AWS segments. The majority of infrastructure costs recorded in \"Technology and infrastructure\" are allocated to the AWS segment based on usage. There are no internal revenue transactions between our reportable segments. Our chief operating decision maker (\"CODM\") regularly reviews consolidated net sales, consolidated operating expenses, and consolidated operating income (loss) by segment. Amounts included in consolidated operating expenses include \"Cost of sales,\" \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" \"General and administrative,\" and \"Other operating expense (income), net.\" Our CODM manages our business by reviewing annual forecasts and consolidated results by segment on a quarterly basis.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P4": {
+      "chunk_id": "beac8163-09bf-4309-abcb-00a32fe3d430",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-07",
+      "page": 27,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2023 | 2024 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $14,877 | $24,967 |\n| - International | (2,656) | 3,792 |\n| - AWS | 24,631 | 39,834 |\n| - - Consolidated | $36,852 | $68,593 |\n\nOperating income was $36.9 billion and $68.6 billion for 2023 and 2024. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services. For more information on the operating expenses that impact segment operating income, see \"Operating Expenses\" and the descriptions of operating expense line item changes on pages 25 to 27, and \"Note 10 - Segment Information\" on page 65.\n\nThe increase in North America operating income in 2024, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment and shipping costs.\n\nThe International operating income in 2024, as compared to the operating loss in the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased shipping and fulfillment costs. Changes in foreign exchange rates did not significantly impact operating income in 2024.\n\nThe increase in AWS operating income in 2024, compared to the prior year, is primarily due to increased sales, decreased payroll and related expenses, and a reduction in depreciation and amortization expense from our change in the estimated useful lives of our servers, partially offset by spending on technology infrastructure that was primarily driven by additional investments to support AWS business growth. Changes in foreign exchange rates positively impacted operating income by $240 million in 2024.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    },
+    "P5": {
+      "chunk_id": "81463679-a96f-47c9-9ceb-67024845c24c",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 67,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. We allocate to segment results the operating expenses \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" and \"General and administrative\" based on usage, which is generally reflected in the segment in which the costs are incurred. The majority of technology costs recorded in \"Technology and infrastructure\" are incurred in the U.S. and are included in our North America and AWS segments. The majority of infrastructure costs recorded in \"Technology and infrastructure\" are allocated to the AWS segment based on usage. There are no internal revenue transactions between our reportable segments. Our chief operating decision maker (\"CODM\") is our President and Chief Executive Officer. Our CODM regularly reviews consolidated net sales, consolidated operating expenses, and consolidated operating income (loss) by segment. Amounts included in consolidated operating expenses include \"Cost of sales,\" \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" \"General and administrative,\" and \"Other operating expense (income), net.\" Our CODM manages our business primarily by reviewing consolidated results by segment on a quarterly basis, and using those results along with forecasts and other non-financial information in our annual budgeting process.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P6": {
+      "chunk_id": "eb1cbe4f-d404-427a-a0cd-26be20f448af",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 64,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. We allocate to segment results the operating expenses \"Fulfillment,\" \"Technology and content,\" \"Marketing,\" and \"General and administrative\" based on usage, which is generally reflected in the segment in which the costs are incurred. The majority of technology infrastructure costs are allocated to the AWS segment based on usage. The majority of the remaining non-infrastructure technology costs are incurred in the U.S. and are allocated to our North America segment. There are no internal revenue transactions between our reportable segments. These segments reflect the way our chief operating decision maker evaluates the Company's business performance and manages its operations.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P7": {
+      "chunk_id": "620060d1-5ddf-4610-a06d-73da7668dc64",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. These segments reflect the way the Company evaluates its business performance and manages its operations. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 10 - Segment Information.\"",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P8": {
+      "chunk_id": "e675ee22-e8e8-4e71-974f-b87046bd9e06",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. These segments reflect the way the Company evaluates its business performance and manages its operations. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 10 - Segment Information.\"",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P9": {
+      "chunk_id": "f24af76b-2bf2-4472-b6f0-1dc0f3b919f5",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-07",
+      "page": 65,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. We allocate to segment results the operating expenses \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" and \"General and administrative\" based on usage, which is generally reflected in the segment in which the costs are incurred. The majority of technology costs recorded in \"Technology and infrastructure\" are incurred in the U.S. and are included in our North America and AWS segments. The majority of infrastructure costs recorded in \"Technology and infrastructure\" are allocated to the AWS segment based on usage. There are no internal revenue transactions between our reportable segments. Our chief operating decision maker (\"CODM\") is our President and Chief Executive Officer. Our CODM regularly reviews consolidated net sales, consolidated operating expenses, and consolidated operating income (loss) by segment. Amounts included in consolidated operating expenses include \"Cost of sales,\" \"Fulfillment,\" \"Technology and infrastructure,\" \"Sales and marketing,\" \"General and administrative,\" and \"Other operating expense (income), net.\" Our CODM manages our business primarily by reviewing consolidated results by segment on a quarterly basis, and using those results along with forecasts and other non-financial information in our annual budgeting process.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    },
+    "P10": {
+      "chunk_id": "f8ef75f6-6109-4047-b8ec-3499b67d0fbf",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations",
+      "text": "We have organized our operations into three segments: North America, International, and AWS. These segments reflect the way the Company evaluates its business performance and manages its operations. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 10 - Segment Information.\"",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P11": {
+      "chunk_id": "e08df5e0-d9dd-4038-aca6-53b18ec935c7",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2020 | 2021 |\n| - | - | - |\n| Operating Income (Loss): |  |  |\n| - North America | $8,651 | $7,271 |\n| - International | 717 | (924) |\n| - AWS | 13,531 | 18,532 |\n| - - Consolidated | $22,899 | $24,879 |\n\nOperating income was $22.9 billion and $24.9 billion for 2020 and 2021. We believe that operating income (loss) is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe decrease in North America operating income in absolute dollars in 2021, compared to the prior year, is primarily due to increased shipping and fulfillment costs, due in part to increased investments in our fulfillment network, increased wage rates and incentives, increased carrier rates, and fulfillment network inefficiencies, and growth in certain operating expenses, including marketing, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign exchange rates impacted operating income by $8 million and $88 million for 2020 and 2021.\n\nThe International operating loss in 2021, as compared to the operating income in the prior year, is primarily due to increased shipping and fulfillment costs, due in part to increased investments in our fulfillment network, increased wage rates and incentives, and increased carrier rates, and growth in certain operating expenses, including marketing, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign exchange rates impacted operating income (loss) by $411 million and $435 million for 2020 and 2021.\n\nThe increase in AWS operating income in absolute dollars in 2021, compared to the prior year, is primarily due to increased customer usage and cost structure productivity, partially offset by increased spending on technology infrastructure and payroll and related expenses, all of which were primarily driven by additional investments to support the business growth, and reduced prices for our customers. Changes in foreign exchange rates impacted operating income by $30 million and $(372) million for 2020 and 2021.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P12": {
+      "chunk_id": "8cbc647c-93d3-4606-bba9-4fc54089c8d2",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2021 | 2022 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $7,271 | $(2,847) |\n| - International | (924) | (7,746) |\n| - AWS | 18,532 | 22,841 |\n| - - Consolidated | $24,879 | $12,248 |\n\nOperating income was $24.9 billion and $12.2 billion for 2021 and 2022. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe North America operating loss in 2022, as compared to the operating income in the prior year, is primarily due to increased fulfillment and shipping costs, due in part to increases in investments in our fulfillment network, transportation costs, and wage rates and incentives, increased technology and content costs, and growth in certain operating expenses, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign currency exchange rates positively impacted operating loss by $274 million in 2022.\n\nThe increase in International operating loss in absolute dollars in 2022, compared to the prior year, is primarily due to increased fulfillment and shipping costs, due in part to increases in investments in our fulfillment network, transportation costs, and wage rates and incentives, increased technology and content costs, and growth in certain operating expenses, partially offset by increased advertising sales and increased unit sales, including sales by third-party sellers. Changes in foreign currency exchange rates negatively impacted operating loss by $857 million in 2022.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P13": {
+      "chunk_id": "ab551be7-6100-413d-8651-60ff57b66410",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 25,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2022 | 2023 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $(2,847) | $14,877 |\n| - International | (7,746) | (2,656) |\n| - AWS | 22,841 | 24,631 |\n| - - Consolidated | $12,248 | $36,852 |\n\nOperating income was $12.2 billion and $36.9 billion for 2022 and 2023. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe North America operating income in 2023, as compared to the operating loss in the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased shipping and fulfillment costs and increased technology and infrastructure costs.\n\nThe decrease in International operating loss in absolute dollars in 2023, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment and shipping costs and increased technology and infrastructure costs. Changes in foreign exchange rates positively impacted operating loss by $246 million in 2023.\n\nThe increase in AWS operating income in absolute dollars in 2023, compared to the prior year, is primarily due to increased sales, partially offset by increased payroll and related expenses and spending on technology infrastructure, both of which were primarily driven by additional investments to support AWS business growth. Changes in foreign exchange rates positively impacted operating income by $220 million in 2023.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P14": {
+      "chunk_id": "88ea1a72-e60c-48c5-9e7a-13bf988ba7fd",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 68,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "The AWS segment consists of amounts earned from global sales of compute, storage, database, and other services for start-ups, enterprises, government agencies, and academic institutions.\n\nInformation on reportable segments and reconciliation to consolidated net income is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2023 | 2024 | 2025 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $352,828 | $387,497 | $426,305 |\n| - Operating expenses | 337,951 | 362,530 | 396,686 |\n| - Operating income | $14,877 | $24,967 | $29,619 |\n| International |  |  |  |\n| - Net sales | $131,200 | $142,906 | $161,894 |\n| - Operating expenses | 133,856 | 139,114 | 157,144 |\n| - Operating income (loss) | $(2,656) | $3,792 | $4,750 |\n| AWS |  |  |  |\n| - Net sales | $90,757 | $107,556 | $128,725 |\n| - Operating expenses | 66,126 | 67,722 | 83,119 |\n| - Operating income | $24,631 | $39,834 | $45,606 |\n| Consolidated |  |  |  |\n| - Net sales | $574,785 | $637,959 | $716,924 |\n| - Operating expenses | 537,933 | 569,366 | 636,949 |\n| - Operating income | 36,852 | 68,593 | 79,975 |\n| - Total non-operating income | 705 | 21 | 17,336 |\n| - Provision for income taxes | (7,120) | (9,265) | (19,087) |\n| - Equity-method investment activity, net of tax | (12) | (101) | (554) |\n| - Net income | $30,425 | $59,248 | $77,670 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P15": {
+      "chunk_id": "8e114517-3521-42bb-ba7a-9375bfff7418",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 65,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "Information on reportable segments and reconciliation to consolidated net income (loss) is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2019 | 2020 | 2021 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $170,773 | $236,282 | $279,833 |\n| - Operating expenses | 163,740 | 227,631 | 272,562 |\n| - Operating income | $7,033 | $8,651 | $7,271 |\n| International |  |  |  |\n| - Net sales | $74,723 | $104,412 | $127,787 |\n| - Operating expenses | 76,416 | 103,695 | 128,711 |\n| - Operating income (loss) | $(1,693) | $717 | $(924) |\n| AWS |  |  |  |\n| - Net sales | $35,026 | $45,370 | $62,202 |\n| - Operating expenses | 25,825 | 31,839 | 43,670 |\n| - Operating income | $9,201 | $13,531 | $18,532 |\n| Consolidated |  |  |  |\n| - Net sales | $280,522 | $386,064 | $469,822 |\n| - Operating expenses | 265,981 | 363,165 | 444,943 |\n| - Operating income | 14,541 | 22,899 | 24,879 |\n| - Total non-operating income (expense) | (565) | 1,279 | 13,272 |\n| - Provision for income taxes | (2,374) | (2,863) | (4,791) |\n| - Equity-method investment activity, net of tax | (14) | 16 | 4 |\n| - Net income | $11,588 | $21,331 | $33,364 |\n\nNet sales by groups of similar products and services, which also have similar economic characteristics, is as follows (in millions):",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P16": {
+      "chunk_id": "2a2e95f9-c7b5-45e9-84a6-0727f16c19e3",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 66,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "The AWS segment consists of amounts earned from global sales of compute, storage, database, and other services for start-ups, enterprises, government agencies, and academic institutions.\n\nInformation on reportable segments and reconciliation to consolidated net income (loss) is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2020 | 2021 | 2022 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $236,282 | $279,833 | $315,880 |\n| - Operating expenses | 227,631 | 272,562 | 318,727 |\n| - Operating income (loss) | $8,651 | $7,271 | $(2,847) |\n| International |  |  |  |\n| - Net sales | $104,412 | $127,787 | $118,007 |\n| - Operating expenses | 103,695 | 128,711 | 125,753 |\n| - Operating income (loss) | $717 | $(924) | $(7,746) |\n| AWS |  |  |  |\n| - Net sales | $45,370 | $62,202 | $80,096 |\n| - Operating expenses | 31,839 | 43,670 | 57,255 |\n| - Operating income | $13,531 | $18,532 | $22,841 |\n| Consolidated |  |  |  |\n| - Net sales | $386,064 | $469,822 | $513,983 |\n| - Operating expenses | 363,165 | 444,943 | 501,735 |\n| - Operating income | 22,899 | 24,879 | 12,248 |\n| - Total non-operating income (expense) | 1,279 | 13,272 | (18,184) |\n| - Benefit (provision) for income taxes | (2,863) | (4,791) | 3,217 |\n| - Equity-method investment activity, net of tax | 16 | 4 | (3) |\n| - Net income (loss) | $21,331 | $33,364 | $(2,722) |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P17": {
+      "chunk_id": "7460a19e-c73a-4836-8846-7e9967d5c176",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 68,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "| (in millions) | Year Ended December 31, - 2021 | 2022 | 2023 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $279,833 | $315,880 | $352,828 |\n| - Operating expenses | 272,562 | 318,727 | 337,951 |\n| - Operating income (loss) | $7,271 | $(2,847) | $14,877 |\n| International |  |  |  |\n| - Net sales | $127,787 | $118,007 | $131,200 |\n| - Operating expenses | 128,711 | 125,753 | 133,856 |\n| - Operating loss | $(924) | $(7,746) | $(2,656) |\n| AWS |  |  |  |\n| - Net sales | $62,202 | $80,096 | $90,757 |\n| - Operating expenses | 43,670 | 57,255 | 66,126 |\n| - Operating income | $18,532 | $22,841 | $24,631 |\n| Consolidated |  |  |  |\n| - Net sales | $469,822 | $513,983 | $574,785 |\n| - Operating expenses | 444,943 | 501,735 | 537,933 |\n| - Operating income | 24,879 | 12,248 | 36,852 |\n| - Total non-operating income (expense) | 13,272 | (18,184) | 705 |\n| - Benefit (provision) for income taxes | (4,791) | 3,217 | (7,120) |\n| - Equity-method investment activity, net of tax | 4 | (3) | (12) |\n| - Net income (loss) | $33,364 | $(2,722) | $30,425 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    }
+  }
+}

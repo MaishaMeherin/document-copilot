@@ -1,0 +1,24 @@
+How did NVIDIA describe demand drivers, customer concentration, and supply constraints for its Data Center business from fiscal 2021 through fiscal 2025?
+2026-12-24 15:44:07 [info     ] question_asked                 question='How did NVIDIA describe demand drivers, customer concentration, and supply constraints for its Data Center business from fiscal 2021 through fiscal 2025?'
+2026-12-24 15:44:07 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:44:08 [info     ] groq_limits                    day_left=86 day_limit=100 day_reset=3h21m36s minute_left=5930 status=200
+2026-12-24 15:44:08 [info     ] groq_replied                   tokens_in=1724 tokens_out=236
+2026-12-24 15:44:08 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='Data Center demand drivers customer concentration supply constraints' section=None tickers=['NVDA']
+2026-12-24 15:44:16 [info     ] passages_shown                 left_out=['NVDA 2024', 'NVDA 2025'] new=['P1 NVDA 2021 p. 16', 'P2 NVDA 2022 p. 15', 'P3 NVDA 2023 p. 19', 'P4 NVDA 2024 p. 16', 'P5 NVDA 2025 p. 17', 'P6 NVDA 2021 p. 17', 'P7 NVDA 2022 p. 15', 'P8 NVDA 2023 p. 19'] removed=[]
+2026-12-24 15:44:17 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:44:17 [info     ] groq_limits                    day_left=86 day_limit=100 day_reset=3h21m36s minute_left=7248 status=429
+2026-12-24 15:44:17 [info     ] waiting_for_groq               seconds=6.0
+2026-12-24 15:44:24 [info     ] groq_limits                    day_left=85 day_limit=100 day_reset=3h36m0s minute_left=2689 status=200
+2026-12-24 15:44:24 [info     ] groq_replied                   tokens_in=4997 tokens_out=290
+2026-12-24 15:44:24 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=['P1', 'P2', 'P3', 'P4', 'P5'] query='customer concentration Data Center' section=None tickers=['NVDA']
+2026-12-24 15:44:27 [info     ] passages_shown                 left_out=['NVDA 2022', 'NVDA 2023', 'NVDA 2024', 'NVDA 2025'] new=['P9 NVDA 2021 p. 13', 'P10 NVDA 2022 p. 14', 'P11 NVDA 2023 p. 42', 'P12 NVDA 2025 p. 24', 'P13 NVDA 2021 p. 9'] removed=['P6', 'P7', 'P8']
+2026-12-24 15:44:27 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:44:27 [info     ] groq_limits                    day_left=85 day_limit=100 day_reset=3h36m0s minute_left=3593 status=413
+2026-12-24 15:44:27 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8567, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:44:27 [info     ] finished                       seconds=20.3
+
+=== Tokens per Groq request ===
+1. 1,724 in (0 cached), 236 out
+2. 4,997 in (256 cached), 290 out
+Total: 7,247, or 6,991 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

@@ -1,0 +1,81 @@
+{
+  "question": "For Amazon, compare AWS operating income and margin against North America and International from 2021–2025. In which years did AWS appear to fund losses or weaker profitability elsewhere?",
+  "answer": "Amazon’s segment operating income and calculated operating margin (operating income ÷ net sales) for 2021‑2025 are:\n\n| Fiscal Year | Segment | Operating Income (millions) | Operating Margin |\n|-------------|---------|-----------------------------|------------------|\n| 2021 | North America | $7,271 [P15] | 2.6% (calculated) |\n| 2021 | International | $(924) [P15] | -0.7% (calculated) |\n| 2021 | AWS | $18,532 [P15] | 29.8% (calculated) |\n| 2022 | North America | $(2,847) [P16] | -0.9% (calculated) |\n| 2022 | International | $(7,746) [P16] | -6.6% (calculated) |\n| 2022 | AWS | $22,841 [P16] | 28.5% (calculated) |\n| 2023 | North America | $14,877 [P17] | 4.2% (calculated) |\n| 2023 | International | $(2,656) [P17] | -2.0% (calculated) |\n| 2023 | AWS | $24,631 [P17] | 27.2% (calculated) |\n| 2024 | North America | $24,967 [P14] | 6.4% (calculated) |\n| 2024 | International | $3,792 [P14] | 2.6% (calculated) |\n| 2024 | AWS | $39,834 [P14] | 37.0% (calculated) |\n| 2025 | North America | $29,619 [P14] | 7.0% (calculated) |\n| 2025 | International | $4,750 [P14] | 2.9% (calculated) |\n| 2025 | AWS | $45,606 [P14] | 35.4% (calculated) |\n\nAWS consistently posted strong operating income and high margins, while North America and International segments showed losses or modest margins in 2021‑2023. The years in which AWS appeared to fund losses or weaker profitability elsewhere are 2021, 2022, and 2023, when International (and in 2022, North America) recorded operating losses or negative margins while AWS delivered robust profitability.",
+  "citations": [
+    {
+      "passage_id": "P14"
+    },
+    {
+      "passage_id": "P15"
+    },
+    {
+      "passage_id": "P16"
+    },
+    {
+      "passage_id": "P17"
+    }
+  ],
+  "calculations": [
+    "7,271 / 279,833 = 2.6% [P15]",
+    "(924) / 127,787 = -0.7% [P15]",
+    "18,532 / 62,202 = 29.8% [P15]",
+    "(2,847) / 315,880 = -0.9% [P16]",
+    "(7,746) / 118,007 = -6.6% [P16]",
+    "22,841 / 80,096 = 28.5% [P16]",
+    "14,877 / 352,828 = 4.2% [P17]",
+    "(2,656) / 131,200 = -2.0% [P17]",
+    "24,631 / 90,757 = 27.2% [P17]",
+    "24,967 / 387,497 = 6.4% [P14]",
+    "3,792 / 142,906 = 2.6% [P14]",
+    "39,834 / 107,556 = 37.0% [P14]",
+    "29,619 / 426,305 = 7.0% [P14]",
+    "4,750 / 161,894 = 2.9% [P14]",
+    "45,606 / 128,725 = 35.4% [P14]"
+  ],
+  "passages": {
+    "P14": {
+      "chunk_id": "88ea1a72-e60c-48c5-9e7a-13bf988ba7fd",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 68,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "The AWS segment consists of amounts earned from global sales of compute, storage, database, and other services for start-ups, enterprises, government agencies, and academic institutions.\n\nInformation on reportable segments and reconciliation to consolidated net income is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2023 | 2024 | 2025 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $352,828 | $387,497 | $426,305 |\n| - Operating expenses | 337,951 | 362,530 | 396,686 |\n| - Operating income | $14,877 | $24,967 | $29,619 |\n| International |  |  |  |\n| - Net sales | $131,200 | $142,906 | $161,894 |\n| - Operating expenses | 133,856 | 139,114 | 157,144 |\n| - Operating income (loss) | $(2,656) | $3,792 | $4,750 |\n| AWS |  |  |  |\n| - Net sales | $90,757 | $107,556 | $128,725 |\n| - Operating expenses | 66,126 | 67,722 | 83,119 |\n| - Operating income | $24,631 | $39,834 | $45,606 |\n| Consolidated |  |  |  |\n| - Net sales | $574,785 | $637,959 | $716,924 |\n| - Operating expenses | 537,933 | 569,366 | 636,949 |\n| - Operating income | 36,852 | 68,593 | 79,975 |\n| - Total non-operating income | 705 | 21 | 17,336 |\n| - Provision for income taxes | (7,120) | (9,265) | (19,087) |\n| - Equity-method investment activity, net of tax | (12) | (101) | (554) |\n| - Net income | $30,425 | $59,248 | $77,670 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P15": {
+      "chunk_id": "8e114517-3521-42bb-ba7a-9375bfff7418",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 65,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "Information on reportable segments and reconciliation to consolidated net income (loss) is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2019 | 2020 | 2021 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $170,773 | $236,282 | $279,833 |\n| - Operating expenses | 163,740 | 227,631 | 272,562 |\n| - Operating income | $7,033 | $8,651 | $7,271 |\n| International |  |  |  |\n| - Net sales | $74,723 | $104,412 | $127,787 |\n| - Operating expenses | 76,416 | 103,695 | 128,711 |\n| - Operating income (loss) | $(1,693) | $717 | $(924) |\n| AWS |  |  |  |\n| - Net sales | $35,026 | $45,370 | $62,202 |\n| - Operating expenses | 25,825 | 31,839 | 43,670 |\n| - Operating income | $9,201 | $13,531 | $18,532 |\n| Consolidated |  |  |  |\n| - Net sales | $280,522 | $386,064 | $469,822 |\n| - Operating expenses | 265,981 | 363,165 | 444,943 |\n| - Operating income | 14,541 | 22,899 | 24,879 |\n| - Total non-operating income (expense) | (565) | 1,279 | 13,272 |\n| - Provision for income taxes | (2,374) | (2,863) | (4,791) |\n| - Equity-method investment activity, net of tax | (14) | 16 | 4 |\n| - Net income | $11,588 | $21,331 | $33,364 |\n\nNet sales by groups of similar products and services, which also have similar economic characteristics, is as follows (in millions):",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P16": {
+      "chunk_id": "2a2e95f9-c7b5-45e9-84a6-0727f16c19e3",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 66,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "The AWS segment consists of amounts earned from global sales of compute, storage, database, and other services for start-ups, enterprises, government agencies, and academic institutions.\n\nInformation on reportable segments and reconciliation to consolidated net income (loss) is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2020 | 2021 | 2022 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $236,282 | $279,833 | $315,880 |\n| - Operating expenses | 227,631 | 272,562 | 318,727 |\n| - Operating income (loss) | $8,651 | $7,271 | $(2,847) |\n| International |  |  |  |\n| - Net sales | $104,412 | $127,787 | $118,007 |\n| - Operating expenses | 103,695 | 128,711 | 125,753 |\n| - Operating income (loss) | $717 | $(924) | $(7,746) |\n| AWS |  |  |  |\n| - Net sales | $45,370 | $62,202 | $80,096 |\n| - Operating expenses | 31,839 | 43,670 | 57,255 |\n| - Operating income | $13,531 | $18,532 | $22,841 |\n| Consolidated |  |  |  |\n| - Net sales | $386,064 | $469,822 | $513,983 |\n| - Operating expenses | 363,165 | 444,943 | 501,735 |\n| - Operating income | 22,899 | 24,879 | 12,248 |\n| - Total non-operating income (expense) | 1,279 | 13,272 | (18,184) |\n| - Benefit (provision) for income taxes | (2,863) | (4,791) | 3,217 |\n| - Equity-method investment activity, net of tax | 16 | 4 | (3) |\n| - Net income (loss) | $21,331 | $33,364 | $(2,722) |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P17": {
+      "chunk_id": "7460a19e-c73a-4836-8846-7e9967d5c176",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 68,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 10 - SEGMENT INFORMATION > AWS",
+      "text": "| (in millions) | Year Ended December 31, - 2021 | 2022 | 2023 |\n| - | - | - | - |\n| North America |  |  |  |\n| - Net sales | $279,833 | $315,880 | $352,828 |\n| - Operating expenses | 272,562 | 318,727 | 337,951 |\n| - Operating income (loss) | $7,271 | $(2,847) | $14,877 |\n| International |  |  |  |\n| - Net sales | $127,787 | $118,007 | $131,200 |\n| - Operating expenses | 128,711 | 125,753 | 133,856 |\n| - Operating loss | $(924) | $(7,746) | $(2,656) |\n| AWS |  |  |  |\n| - Net sales | $62,202 | $80,096 | $90,757 |\n| - Operating expenses | 43,670 | 57,255 | 66,126 |\n| - Operating income | $18,532 | $22,841 | $24,631 |\n| Consolidated |  |  |  |\n| - Net sales | $469,822 | $513,983 | $574,785 |\n| - Operating expenses | 444,943 | 501,735 | 537,933 |\n| - Operating income | 24,879 | 12,248 | 36,852 |\n| - Total non-operating income (expense) | 13,272 | (18,184) | 705 |\n| - Benefit (provision) for income taxes | (4,791) | 3,217 | (7,120) |\n| - Equity-method investment activity, net of tax | 4 | (3) | (12) |\n| - Net income (loss) | $33,364 | $(2,722) | $30,425 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    }
+  }
+}

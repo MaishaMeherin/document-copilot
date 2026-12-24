@@ -1,0 +1,46 @@
+Compare capital expenditures and purchase commitments for Microsoft, Alphabet, Amazon, and NVIDIA. What do the filings imply about the scale and timing of AI/cloud infrastructure investment?
+2026-12-24 15:49:24 [info     ] question_asked                 question='Compare capital expenditures and purchase commitments for Microsoft, Alphabet, Amazon, and NVIDIA. What do the filings imply about the scale and timing of AI/cloud infrastructure investment?'
+2026-12-24 15:49:24 [info     ] asking_groq                    at_most=9 request=1
+2026-12-24 15:49:25 [info     ] groq_limits                    day_left=77 day_limit=100 day_reset=5h31m12s minute_left=5481 status=200
+2026-12-24 15:49:25 [info     ] groq_replied                   tokens_in=1727 tokens_out=350
+2026-12-24 15:49:25 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=[] query='capital expenditures' section=None tickers=['MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:49:31 [info     ] passages_shown                 left_out=[] new=['P1 NVDA 2023 p. 45', 'P2 GOOGL 2022 p. 38', 'P3 GOOGL 2023 p. 42', 'P4 NVDA 2025 p. 45', 'P5 AMZN 2021 p. 21', 'P6 MSFT 2022 p. 49', 'P7 AMZN 2022 p. 22', 'P8 NVDA 2022 p. 39', 'P9 AMZN 2025 p. 23', 'P10 GOOGL 2021 p. 40'] removed=[]
+2026-12-24 15:49:31 [info     ] asking_groq                    at_most=9 request=2
+2026-12-24 15:49:32 [info     ] groq_limits                    day_left=76 day_limit=100 day_reset=5h45m36s minute_left=299 status=200
+2026-12-24 15:49:32 [info     ] groq_replied                   tokens_in=4747 tokens_out=193
+2026-12-24 15:49:32 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=['P2', 'P3', 'P4', 'P5', 'P7', 'P9', 'P10'] query='capital expenditures Microsoft' section=None tickers=['MSFT']
+2026-12-24 15:49:36 [info     ] passages_shown                 left_out=['MSFT 2022', 'MSFT 2023', 'MSFT 2024', 'MSFT 2025'] new=['P11 MSFT 2021 p. 51', 'P12 MSFT 2023 p. 50', 'P13 MSFT 2024 p. 50', 'P14 MSFT 2025 p. 45', 'P15 MSFT 2021 p. 43'] removed=['P1', 'P8']
+2026-12-24 15:49:36 [info     ] asking_groq                    at_most=9 request=3
+2026-12-24 15:49:36 [info     ] groq_limits                    day_left=76 day_limit=100 day_reset=5h45m36s minute_left=3730 status=429
+2026-12-24 15:49:36 [info     ] waiting_for_groq               seconds=18.0
+2026-12-24 15:49:55 [info     ] groq_limits                    day_left=75 day_limit=100 day_reset=6h0m0s minute_left=85 status=200
+2026-12-24 15:49:55 [info     ] groq_replied                   tokens_in=5676 tokens_out=353
+2026-12-24 15:49:55 [info     ] search_filings                 fiscal_years=[2021, 2022, 2023, 2024, 2025] keep=['P2', 'P3', 'P4', 'P5', 'P7', 'P9', 'P10', 'P11', 'P13', 'P14', 'P15'] query='purchase commitments' section=None tickers=['MSFT', 'GOOGL', 'AMZN', 'NVDA']
+2026-12-24 15:49:58 [info     ] passages_shown                 left_out=['GOOGL 2024', 'NVDA 2022', 'NVDA 2025', 'MSFT 2021', 'NVDA 2023', 'GOOGL 2023', 'NVDA 2025', 'AMZN 2021'] new=['P16 NVDA 2024 p. 73', 'P17 NVDA 2023 p. 79'] removed=['P6', 'P12']
+2026-12-24 15:49:58 [info     ] asking_groq                    at_most=9 request=4
+2026-12-24 15:49:58 [info     ] groq_limits                    day_left=75 day_limit=100 day_reset=6h0m0s minute_left=589 status=429
+2026-12-24 15:49:58 [info     ] waiting_for_groq               seconds=46.0
+2026-12-24 15:50:45 [info     ] groq_limits                    day_left=74 day_limit=100 day_reset=6h14m24s minute_left=446 status=200
+2026-12-24 15:50:45 [info     ] groq_replied                   tokens_in=5888 tokens_out=252
+2026-12-24 15:50:45 [info     ] search_filings                 fiscal_years=[2023, 2024, 2025] keep=['P11', 'P13', 'P14'] query='capital expenditures Microsoft' section=None tickers=['MSFT']
+2026-12-24 15:50:48 [info     ] passages_shown                 left_out=[] new=['P12 MSFT 2023 p. 50', 'P18 MSFT 2023 p. 40', 'P19 MSFT 2024 p. 48', 'P20 MSFT 2025 p. 85', 'P21 MSFT 2023 p. 44', 'P22 MSFT 2024 p. 39', 'P23 MSFT 2025 p. 35'] removed=['P2', 'P3', 'P4', 'P5', 'P7', 'P9', 'P10']
+2026-12-24 15:50:48 [info     ] asking_groq                    at_most=9 request=5
+2026-12-24 15:50:48 [info     ] groq_limits                    day_left=74 day_limit=100 day_reset=6h14m24s minute_left=1414 status=429
+2026-12-24 15:50:48 [info     ] waiting_for_groq               seconds=38.0
+2026-12-24 15:51:27 [info     ] groq_limits                    day_left=73 day_limit=100 day_reset=6h28m48s minute_left=76 status=200
+2026-12-24 15:51:27 [info     ] groq_replied                   tokens_in=6019 tokens_out=138
+2026-12-24 15:51:27 [info     ] search_filings                 fiscal_years=[2023, 2024, 2025] keep=['P11', 'P13', 'P14'] query='capital expenditures $' section=None tickers=['MSFT']
+2026-12-24 15:51:31 [info     ] passages_shown                 left_out=[] new=['P24 MSFT 2023 p. 84', 'P25 MSFT 2025 p. 43', 'P26 MSFT 2023 p. 52', 'P27 MSFT 2024 p. 83', 'P28 MSFT 2025 p. 43'] removed=['P15', 'P16', 'P17', 'P18']
+2026-12-24 15:51:31 [info     ] asking_groq                    at_most=9 request=6
+2026-12-24 15:51:31 [info     ] groq_limits                    day_left=73 day_limit=100 day_reset=6h28m48s minute_left=2527 status=413
+2026-12-24 15:51:31 [warning  ] request_too_large              groq_says={'error': {'message': 'Request too large for model `openai/gpt-oss-120b` in organization `org_...` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9502, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-12-24 15:51:31 [info     ] finished                       seconds=127.4
+
+=== Tokens per Groq request ===
+1. 1,727 in (1,536 cached), 350 out
+2. 4,747 in (0 cached), 193 out
+3. 5,676 in (0 cached), 353 out
+4. 5,888 in (256 cached), 252 out
+5. 6,019 in (1,536 cached), 138 out
+Total: 25,343, or 22,015 without the cached ones
+PROBLEM: This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.

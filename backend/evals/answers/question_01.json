@@ -1,0 +1,120 @@
+{
+  "question": "Across Apple's 2021–2025 10-Ks, how did the revenue mix between iPhone, Services, Mac, iPad, and Wearables change, and which category appears to have contributed most to any mix shift?",
+  "asked_at": "2026-12-24T09:43:10+00:00",
+  "seconds": 73.9,
+  "tokens": [
+    {
+      "in": 1742,
+      "cached": 0,
+      "out": 178
+    },
+    {
+      "in": 5492,
+      "cached": 256,
+      "out": 2954
+    }
+  ],
+  "problem": "This question needs more text than Groq accepts at once. Try a narrower question, such as one about a single company and year.",
+  "answer": null,
+  "passages": {
+    "P1": {
+      "chunk_id": "8292fe6e-665c-47e3-874d-c5ca8b9f04a0",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2021-10-29",
+      "page": 37,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 2 - Revenue Recognition > Disaggregated Revenue",
+      "text": "Net sales disaggregated by significant products and services for 2021, 2020 and 2019 were as follows (in millions):\n\n| (in millions) | 2021 | 2020 | 2019 |\n| - | - | - | - |\n| iPhone (1) | $191,973 | $137,781 | $142,381 |\n| Mac (1) | 35,190 | 28,622 | 25,740 |\n| iPad (1) | 31,862 | 23,724 | 21,280 |\n| Wearables, Home and Accessories (1)(2) | 38,367 | 30,620 | 24,482 |\n| Services (3) | 68,425 | 53,768 | 46,291 |\n| - Total net sales (4) | $365,817 | $274,515 | $260,174 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Wearables, Home and Accessories net sales include sales of AirPods, Apple TV, Apple Watch, Beats products, HomePod, iPod touch and accessories.\n\n(3)Services net sales include sales from the Company's advertising, AppleCare, cloud, digital content, payment and other services. Services net sales also include amortization of the deferred value of services bundled in the sales price of certain products.\n\n(4)Includes $6.7 billion of revenue recognized in 2021 that was included in deferred revenue as of September 26, 2020, $5.0 billion of revenue recognized in 2020 that was included in deferred revenue as of September 28, 2019, and $5.9 billion of revenue recognized in 2019 that was included in deferred revenue as of September 29, 2018.\n\nThe Company's proportion of net sales by disaggregated revenue source was generally consistent for each reportable segment in Note 11, \"Segment Information and Geographic Data\" for 2021, 2020 and 2019.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm"
+    },
+    "P2": {
+      "chunk_id": "202a3755-de0c-447a-9358-34b3ea19b34f",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2022-10-28",
+      "page": 37,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 2 - Revenue",
+      "text": "Net sales disaggregated by significant products and services for 2022, 2021 and 2020 were as follows (in millions):\n\n| (in millions) | 2022 | 2021 | 2020 |\n| - | - | - | - |\n| iPhone (1) | $205,489 | $191,973 | $137,781 |\n| Mac (1) | 40,177 | 35,190 | 28,622 |\n| iPad (1) | 29,292 | 31,862 | 23,724 |\n| Wearables, Home and Accessories (1)(2) | 41,241 | 38,367 | 30,620 |\n| Services (3) | 78,129 | 68,425 | 53,768 |\n| - Total net sales (4) | $394,328 | $365,817 | $274,515 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Wearables, Home and Accessories net sales include sales of AirPods, Apple TV, Apple Watch, Beats products, HomePod mini and accessories.\n\n(3)Services net sales include sales from the Company's advertising, AppleCare, cloud, digital content, payment and other services. Services net sales also include amortization of the deferred value of services bundled in the sales price of certain products.\n\n(4)Includes $7.5 billion of revenue recognized in 2022 that was included in deferred revenue as of September 25, 2021, $6.7 billion of revenue recognized in 2021 that was included in deferred revenue as of September 26, 2020, and $5.0 billion of revenue recognized in 2020 that was included in deferred revenue as of September 28, 2019.\n\nThe Company's proportion of net sales by disaggregated revenue source was generally consistent for each reportable segment in Note 11, \"Segment Information and Geographic Data\" for 2022, 2021 and 2020, except in Greater China, where iPhone revenue represented a moderately higher proportion of net sales in 2022 and 2021.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+    },
+    "P3": {
+      "chunk_id": "ee68bd21-d1aa-48fb-9c02-5d2989263290",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2023-11-03",
+      "page": 35,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 2 - Revenue",
+      "text": "Net sales disaggregated by significant products and services for 2023, 2022 and 2021 were as follows (in millions):\n\n| (in millions) | 2023 | 2022 | 2021 |\n| - | - | - | - |\n| iPhone (1) | $200,583 | $205,489 | $191,973 |\n| Mac (1) | 29,357 | 40,177 | 35,190 |\n| iPad (1) | 28,300 | 29,292 | 31,862 |\n| Wearables, Home and Accessories (1) | 39,845 | 41,241 | 38,367 |\n| Services (2) | 85,200 | 78,129 | 68,425 |\n| - Total net sales | $383,285 | $394,328 | $365,817 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.\n\nTotal net sales include $8.2 billion of revenue recognized in 2023 that was included in deferred revenue as of September 24, 2022, $7.5 billion of revenue recognized in 2022 that was included in deferred revenue as of September 25, 2021, and $6.7 billion of revenue recognized in 2021 that was included in deferred revenue as of September 26, 2020.\n\nThe Company's proportion of net sales by disaggregated revenue source was generally consistent for each reportable segment in Note 13, \"Segment Information and Geographic Data\" for 2023, 2022 and 2021, except in Greater China, where iPhone revenue represented a moderately higher proportion of net sales.\n\nAs of September 30, 2023 and September 24, 2022, the Company had total deferred revenue of $12.1 billion and $12.4 billion, respectively. As of September 30, 2023, the Company expects 67% of total deferred revenue to be realized in less than a year, 25% within one-to-two years, 7% within two-to-three years and 1% in greater than three years.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm"
+    },
+    "P4": {
+      "chunk_id": "2668740f-2950-4aaa-82f7-871ee158eb0c",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 35,
+      "section": "PART II > Item 8. Financial Statements and Supplementary Data > Note 2 - Revenue",
+      "text": "| (in millions) | 2024 | 2023 | 2022 |\n| - | - | - | - |\n| iPhone | $201,183 | $200,583 | $205,489 |\n| Mac | 29,984 | 29,357 | 40,177 |\n| iPad | 26,694 | 28,300 | 29,292 |\n| Wearables, Home and Accessories | 37,005 | 39,845 | 41,241 |\n| Services (1) | 96,169 | 85,200 | 78,129 |\n| - Total net sales | $391,035 | $383,285 | $394,328 |\n\n(1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.\n\nTotal net sales include $7.7 billion of revenue recognized in 2024 that was included in deferred revenue as of September 30, 2023, $8.2 billion of revenue recognized in 2023 that was included in deferred revenue as of September 24, 2022, and $7.5 billion of revenue recognized in 2022 that was included in deferred revenue as of September 25, 2021.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P5": {
+      "chunk_id": "d2299393-cb1a-466a-9d6d-a9cb3af3817c",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2025-10-31",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Products and Services Performance",
+      "text": "The following table shows net sales by category for 2025, 2024 and 2023 (dollars in millions):\n\n| (dollars in millions) | 2025 | Change | 2024 | Change | 2023 |\n| - | - | - | - | - | - |\n| iPhone | $209,586 | 4% | $201,183 | -% | $200,583 |\n| Mac | 33,708 | 12% | 29,984 | 2% | 29,357 |\n| iPad | 28,023 | 5% | 26,694 | (6)% | 28,300 |\n| Wearables, Home and Accessories | 35,686 | (4)% | 37,005 | (7)% | 39,845 |\n| Services (1) | 109,158 | 14% | 96,169 | 13% | 85,200 |\n| - Total net sales | $416,161 | 6% | $391,035 | 2% | $383,285 |\n\n(1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+    },
+    "P6": {
+      "chunk_id": "7812537b-173d-4531-8f94-c612892318d4",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2021-10-29",
+      "page": 21,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Products and Services Performance",
+      "text": "The following table shows net sales by category for 2021, 2020 and 2019 (dollars in millions):\n\n| (dollars in millions) | 2021 | Change | 2020 | Change | 2019 |\n| - | - | - | - | - | - |\n| Net sales by category: |  |  |  |  |  |\n| - iPhone (1) | $191,973 | 39% | $137,781 | (3)% | $142,381 |\n| - Mac (1) | 35,190 | 23% | 28,622 | 11% | 25,740 |\n| - iPad (1) | 31,862 | 34% | 23,724 | 11% | 21,280 |\n| - Wearables, Home and Accessories (1)(2) | 38,367 | 25% | 30,620 | 25% | 24,482 |\n| - Services (3) | 68,425 | 27% | 53,768 | 16% | 46,291 |\n| - - Total net sales | $365,817 | 33% | $274,515 | 6% | $260,174 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Wearables, Home and Accessories net sales include sales of AirPods, Apple TV, Apple Watch, Beats products, HomePod, iPod touch and accessories.\n\n(3)Services net sales include sales from the Company's advertising, AppleCare, cloud, digital content, payment and other services. Services net sales also include amortization of the deferred value of services bundled in the sales price of certain products.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm"
+    },
+    "P7": {
+      "chunk_id": "a6ca1b23-8edf-4857-b3e1-fb5968a6a224",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2022-10-28",
+      "page": 21,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Products and Services Performance",
+      "text": "The following table shows net sales by category for 2022, 2021 and 2020 (dollars in millions):\n\n| (dollars in millions) | 2022 | Change | 2021 | Change | 2020 |\n| - | - | - | - | - | - |\n| Net sales by category: |  |  |  |  |  |\n| - iPhone (1) | $205,489 | 7% | $191,973 | 39% | $137,781 |\n| - Mac (1) | 40,177 | 14% | 35,190 | 23% | 28,622 |\n| - iPad (1) | 29,292 | (8)% | 31,862 | 34% | 23,724 |\n| - Wearables, Home and Accessories (1)(2) | 41,241 | 7% | 38,367 | 25% | 30,620 |\n| - Services (3) | 78,129 | 14% | 68,425 | 27% | 53,768 |\n| - - Total net sales | $394,328 | 8% | $365,817 | 33% | $274,515 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Wearables, Home and Accessories net sales include sales of AirPods, Apple TV, Apple Watch, Beats products, HomePod mini and accessories.\n\n(3)Services net sales include sales from the Company's advertising, AppleCare, cloud, digital content, payment and other services. Services net sales also include amortization of the deferred value of services bundled in the sales price of certain products.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+    },
+    "P8": {
+      "chunk_id": "a0bbb83e-006c-49f8-9822-5d7f1ade1c11",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2023-11-03",
+      "page": 22,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Products and Services Performance",
+      "text": "The following table shows net sales by category for 2023, 2022 and 2021 (dollars in millions):\n\n| (dollars in millions) | 2023 | Change | 2022 | Change | 2021 |\n| - | - | - | - | - | - |\n| Net sales by category: |  |  |  |  |  |\n| - iPhone (1) | $200,583 | (2)% | $205,489 | 7% | $191,973 |\n| - Mac (1) | 29,357 | (27)% | 40,177 | 14% | 35,190 |\n| - iPad (1) | 28,300 | (3)% | 29,292 | (8)% | 31,862 |\n| - Wearables, Home and Accessories (1) | 39,845 | (3)% | 41,241 | 7% | 38,367 |\n| - Services (2) | 85,200 | 9% | 78,129 | 14% | 68,425 |\n| - - Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817 |\n\n(1)Products net sales include amortization of the deferred value of unspecified software upgrade rights, which are bundled in the sales price of the respective product.\n\n(2)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm"
+    },
+    "P9": {
+      "chunk_id": "8121375e-a64d-4f85-b991-54146f5038f2",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Products and Services Performance",
+      "text": "The following table shows net sales by category for 2024, 2023 and 2022 (dollars in millions):\n\n| (dollars in millions) | 2024 | Change | 2023 | Change | 2022 |\n| - | - | - | - | - | - |\n| iPhone | $201,183 | -% | $200,583 | (2)% | $205,489 |\n| Mac | 29,984 | 2% | 29,357 | (27)% | 40,177 |\n| iPad | 26,694 | (6)% | 28,300 | (3)% | 29,292 |\n| Wearables, Home and Accessories | 37,005 | (7)% | 39,845 | (3)% | 41,241 |\n| Services (1) | 96,169 | 13% | 85,200 | 9% | 78,129 |\n| - Total net sales | $391,035 | 2% | $383,285 | (3)% | $394,328 |\n\n(1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    }
+  }
+}

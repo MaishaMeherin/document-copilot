@@ -1,0 +1,359 @@
+{
+  "question": "If an analyst asks whether the filings prove that generative AI improved margins for any of these companies, what evidence exists in the corpus, and where should the bot refuse to infer beyond the filings?",
+  "asked_at": "2026-12-24T10:24:06+00:00",
+  "seconds": 54.2,
+  "tokens": [
+    {
+      "in": 1881,
+      "cached": 1280,
+      "out": 287
+    },
+    {
+      "in": 4265,
+      "cached": 1792,
+      "out": 313
+    },
+    {
+      "in": 5433,
+      "cached": 1024,
+      "out": 282
+    },
+    {
+      "in": 5925,
+      "cached": 0,
+      "out": 617
+    }
+  ],
+  "problem": null,
+  "answer": {
+    "calculations": [],
+    "answer": "The only filing that directly links generative AI to margin improvement is Microsoft’s FY2024 filing, which says that gross margin percentage increased slightly, primarily driven by improvement in Azure and scaling of its AI infrastructure (including generative AI) [P10].\n\nThe filings for Apple, Alphabet, Amazon, and NVIDIA do not contain any statements that generative AI led to higher margins. Therefore, the bot must not infer a margin impact for those companies beyond what the filings explicitly state.",
+    "citations": [
+      {
+        "passage_id": "P10"
+      }
+    ],
+    "answered": true
+  },
+  "passages": {
+    "P1": {
+      "chunk_id": "9d3cb1fd-5a8c-4270-aef7-c9708062dfcb",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-01-31",
+      "page": 5,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Improve Knowledge, Learning, Creativity, and Productivity",
+      "text": "Things that we now consider routine - like spell check, mobile check deposit, or Google Search, Google Translate, and Google Maps - all use AI. As AI continues to improve rapidly, we are focused on giving helpful features to our users as we continue to deliver on our mission to organize the world's information and make it universally accessible and useful.\n\nWhile we have been integrating AI into our products for years, we are now embedding the power of generative AI to continue helping our users express themselves and get things done. For example, Duet AI in Google Workspace helps users write, organize, visualize, accelerate workflows, and have richer meetings. Bard allows users to collaborate with experimental AI with new features that include image capabilities, coding support, and app integration. Dream Screen, a new experimental feature in YouTube, allows for the creation of AI-generated video or image backgrounds to Shorts by typing an idea into a prompt.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm"
+    },
+    "P2": {
+      "chunk_id": "d45a013a-cae9-4306-9ccf-568ef7350d74",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-05",
+      "page": 6,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Improve Knowledge, Learning, Creativity, and Productivity",
+      "text": "make that even easier with AI. For example, advertisers are able to use our updated image generation in Google Ads to produce high-quality imagery for their campaigns, and Demand Gen helps them reach their target audiences.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm"
+    },
+    "P3": {
+      "chunk_id": "067bf253-3ae4-415d-9833-31a57ab5e79e",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-05",
+      "page": 5,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Improve Knowledge, Learning, Creativity, and Productivity",
+      "text": "As AI continues to improve rapidly, we are focused on transforming our products to provide our users the most helpful tools. Examples include AI Overviews, which allow users to ask their most complex questions, break down concepts in a format that is useful for them, or take a video and ask a question out loud, and NotebookLM, which helps users understand complex information by summarizing sources and providing relevant quotes. We are embedding the power of generative AI to continue helping our users express themselves and get things done. For example, the Gemini app allows users to collaborate with new AI features that include image generation capabilities, coding support, and app integration. Gemini for Google Workspace helps users write, organize, visualize, accelerate workflows, and have richer meetings. Additionally, we are using Gemini to improve recommendations on YouTube. We also know businesses of all sizes around the world rely on Google Ads to find customers and grow their businesses - and we",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm"
+    },
+    "P4": {
+      "chunk_id": "f3e9ea75-e756-4481-8bcc-2b8103020b31",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 17,
+      "section": "Part I > Item 1A. Risk Factors > Failure to estimate customer demand accurately has led and could lead to mismatches between supply and demand.",
+      "text": "We build technology and introduce products for new and innovative use cases and applications, such as NVIDIA DGX Cloud services, NVIDIA AI Foundations, Omniverse platform, LLMs, and generative AI models. Our demand estimates for new use cases, applications, and services can be incorrect and create volatility in our revenue or supply levels, and we may not be able to generate significant revenue from these use cases, applications, and services. Recent technologies, such as generative AI models, have emerged, and while they have driven increased demand for Data Center, the long-term trajectory is unknown. Because our products may be used in multiple use cases and applications, it is difficult for us to estimate with any reasonable degree of precision the impact of generative AI models on our reported revenue or forecasted demand. Additionally, we started shipping our CPU product offerings, the Grace CPU and Grace Hopper Superchips, in the third quarter of fiscal year 2024. Our ability to adequately predict our CPU demand may create volatility in our revenue or supply levels.\n\nChallenges in estimating demand could become more pronounced or volatile in the future on both a global and regional basis. Extended lead times may occur if we experience other supply constraints caused by natural disasters, pandemics or other events. In addition, geopolitical tensions, such as those involving Taiwan and China, which comprise a significant portion of our revenue and where we have suppliers, contract manufacturers, and assembly partners who are critical to our supply continuity, could have a material adverse impact on us.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P5": {
+      "chunk_id": "df4f441b-f684-47a3-b4c6-4562ecbe5193",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-05",
+      "page": 28,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > As we continue to grow our business and meet the evolving behaviors and needs of our users and customers, our revenue growth and mix along with our cost and margin profiles are being influenced by a number of factors, including:",
+      "text": "Expanded AI Offerings in our Products and Services: The continuing evolution of the online world has contributed to the growth of our business. We expect that this evolution, including user engagement with AI products and services, will continue to benefit our business and our revenues. As we continue to incorporate AI into our products and services, such as with AI Overviews and AI Mode in Search, and with enterprise AI solutions on our Google Cloud Platform, we may monetize differently than our historical consumer and enterprise offerings which could affect revenue growth rates and margin trends. When developing new products and services we generally focus first on user experience and then on monetization. At the same time, we face increasing competition, including from other developers and providers of AI products and services, which may affect our revenues.\n\nIncreasing Revenues Beyond Advertising: Revenues from cloud, consumer subscriptions, platforms, and devices, which may have differing characteristics than our advertising revenues, have grown over time. Certain of these revenues have been growing at a rate higher than our advertising revenues, becoming a larger percentage of our consolidated revenues, and we expect this trend to continue. The margins on these revenues vary significantly and are generally lower than the margins on our advertising revenues.\n\nIncreased Investment in Technical Infrastructure: We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally. We invested heavily in capital expenditures in 2025 and in 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers. The costs associated with operating our technical infrastructure - depreciation, energy, equipment, and network capacity - are expected to significantly increase as developing and serving AI offerings require more compute power than our historical consumer and enterprise offerings. While our technical infrastructure costs increase, we expect to continue to drive efficiencies in our data centers, for example, through the design of our AI models and our TPU and GPU-based technical infrastructure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+    },
+    "P6": {
+      "chunk_id": "bf590af0-f06c-434b-b1d0-42fcb629596e",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-05",
+      "page": 10,
+      "section": "PART I > ITEM 1A. RISK FACTORS > Risks Specific to our Company > We face intense competition. If we do not continue to innovate and provide products and services that are useful to users, customers, and other partners, we may not remain competitive, which could harm our business, financial condition, and operating results.",
+      "text": "We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers. AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development, and operational costs. Our ability to deploy certain AI technologies critical for our products and services and for our business strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure operations costs, including network capacity, energy, and equipment costs. Additionally, other companies may develop",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+    },
+    "P7": {
+      "chunk_id": "257ab913-e52a-47f0-9ef1-d33b5a259c0a",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-01-31",
+      "page": 5,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Enable Organizations and Developers to Innovate on Google Cloud",
+      "text": "AI is not only a powerful enabler, it is also a major platform shift. Globally, businesses from startups to large enterprises, and the public sector are thinking about how to drive transformation. That is why we are focused on making it easy and scalable for others to innovate, and grow, with AI. That means providing the most advanced computing infrastructure and expanding access to Google's latest AI models that have been rigorously tested in our own products. Our Vertex AI platform gives developers the ability to train, tune, augment, and deploy applications using generative AI models and services such as Enterprise Search and Conversations. Duet AI for Google Cloud provides pre-packaged AI agents that assist developers to write, test, document, and operate software.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm"
+    },
+    "P8": {
+      "chunk_id": "4fbce903-c252-4afd-af0e-408de4593e20",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-01-31",
+      "page": 6,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Improve Knowledge, Learning, Creativity, and Productivity",
+      "text": "We also know businesses of all sizes around the world rely on Google Ads to find customers and grow their businesses - and we make that even easier with AI. With Performance Max, advertisers simply tell us their campaign goals and share their creative assets, and AI will automatically produce and run a highly effective ad campaign across all of Google's properties, to meet their budget. Product Studio brings the benefits of AI to businesses of all sizes, helping them easily create uniquely-tailored imagery featuring their products - for free. Additionally, we are experimenting with Search and Shopping ads that are directly integrated into the AI-powered snapshot and conversational mode in Search Generative Experience.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm"
+    },
+    "P9": {
+      "chunk_id": "018854b4-af03-47c4-8b6d-a751bc29390d",
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-05",
+      "page": 5,
+      "section": "PART I > ITEM 1. BUSINESS > Overview > Enable Organizations and Developers to Innovate on Google Cloud",
+      "text": "AI is a major technology shift for enterprises. Globally, businesses from startups to large enterprises, and the public sector are thinking about how to drive transformation. That is why we are focused on making it easy and scalable for others to innovate, and grow, with AI. That means providing advanced computing infrastructure and expanding access to Google's latest AI models. Our Vertex AI platform gives developers the ability to train, tune, augment, test, and deploy applications using Gemini, Imagen, Veo, and other generative AI models. Gemini for Google Cloud provides pre-packaged AI agents that can assist developers to write, document, test, and operate software as well as assist cybersecurity teams to analyze, detect, protect, and respond to threats.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm"
+    },
+    "P10": {
+      "chunk_id": "bd68e378-dfb4-429f-9d7a-6b25ae79f0a8",
+      "ticker": "MSFT",
+      "company": "Microsoft Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-07-30",
+      "page": 45,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > SEGMENT RESULTS OF OPERATIONS > Reportable Segments > Fiscal Year 2024 Compared with Fiscal Year 2023 > Intelligent Cloud",
+      "text": "Operating income increased $11.7 billion or 31%.\n\n•Gross margin increased $11.6 billion or 19% driven by growth in Azure. Gross margin percentage decreased slightly. Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly primarily driven by improvement in Azure, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.\n\n•Operating expenses decreased slightly primarily driven by the prior year Q2 charge, offset in part by investments in Azure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+    },
+    "P11": {
+      "chunk_id": "9c3e0030-c692-4bca-bd0c-1dc196f9cb39",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2021-10-29",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Gross Margin > Services Gross Margin",
+      "text": "Services gross margin increased during 2021 compared to 2020 due primarily to higher Services net sales and a different Services mix. Services gross margin percentage increased during 2021 compared to 2020 due primarily to a different Services mix and improved leverage, partially offset by higher Services costs.\n\nThe Company's future gross margins can be impacted by a variety of factors, as discussed in Part I, Item 1A of this Form 10-K under the heading \"Risk Factors.\" As a result, the Company believes, in general, gross margins will be subject to volatility and downward pressure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm"
+    },
+    "P12": {
+      "chunk_id": "824e66d2-4891-4009-b67d-97d5887e3f49",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2022-10-28",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Gross Margin > Services Gross Margin",
+      "text": "Services gross margin increased during 2022 compared to 2021 due primarily to higher Services net sales, partially offset by the weakness in foreign currencies relative to the U.S. dollar.\n\nServices gross margin percentage increased during 2022 compared to 2021 due primarily to improved leverage and a different Services mix, partially offset by the weakness in foreign currencies relative to the U.S. dollar.\n\nThe Company's future gross margins can be impacted by a variety of factors, as discussed in Part I, Item 1A of this Form 10-K under the heading \"Risk Factors.\" As a result, the Company believes, in general, gross margins will be subject to volatility and downward pressure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+    },
+    "P13": {
+      "chunk_id": "ec40b228-14f9-43e6-8d17-cbb8e4292444",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2023-11-03",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Gross Margin > Services Gross Margin",
+      "text": "Services gross margin increased during 2023 compared to 2022 due primarily to higher Services net sales, partially offset by the weakness in foreign currencies relative to the U.S. dollar and higher Services costs.\n\nServices gross margin percentage decreased during 2023 compared to 2022 due to higher Services costs and the weakness in foreign currencies relative to the U.S. dollar, partially offset by a different Services mix.\n\nThe Company's future gross margins can be impacted by a variety of factors, as discussed in Part I, Item 1A of this Form 10-K under the heading \"Risk Factors.\" As a result, the Company believes, in general, gross margins will be subject to volatility and downward pressure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm"
+    },
+    "P14": {
+      "chunk_id": "ee532e5d-c6a6-4d7c-97ea-453007bcb017",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2024-11-01",
+      "page": 15,
+      "section": "PART I > Item 1A. Risk Factors > Financial Risks > The Company expects its quarterly net sales and results of operations to fluctuate.",
+      "text": "The Company's profit margins vary across its products, services, geographic segments and distribution channels. For example, the gross margins on the Company's products and services vary significantly and can change over time. The Company's gross margins are subject to volatility and downward pressure due to a variety of factors, including: continued industry-wide global product pricing pressures and product pricing actions that the Company may take in response to such pressures; increased competition; the Company's ability to effectively stimulate demand for certain of its products and services; compressed product life cycles; supply shortages; potential increases in the cost of components, outside manufacturing services, and developing, acquiring and delivering content for the Company's services; the Company's ability to manage product quality and warranty costs effectively; shifts in the mix of products and services, or in the geographic, currency or channel mix, including to the extent that regulatory changes require the Company to modify its product and service offerings; fluctuations in foreign exchange rates; inflation and other macroeconomic pressures; and the introduction of new products or services, including new products or services with lower profit margins. These and other factors could have a materially adverse impact on the Company's results of operations and financial condition.\n\nThe Company has historically experienced higher net sales in its first quarter compared to other quarters in its fiscal year due in part to seasonal holiday demand. Additionally, new product and service introductions can significantly impact net sales, cost of sales and operating expenses. Further, the Company generates a significant portion of its net sales from a single product and a decline in demand for that product could significantly impact quarterly net sales. The Company could also be subject to unexpected developments, such as lower-than-anticipated demand for the Company's products or services, issues with new product or service introductions, information technology system failures or network disruptions, or failure of one of the Company's logistics, supply or manufacturing partners.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+    },
+    "P15": {
+      "chunk_id": "8720d796-2b88-4df0-a078-3be4debfb971",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2025-10-31",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Gross Margin > Services Gross Margin",
+      "text": "Services gross margin increased during 2025 compared to 2024 primarily due to higher Services net sales and a different mix of services.\n\nServices gross margin percentage increased during 2025 compared to 2024 primarily due to a different mix of services, partially offset by higher costs.\n\nThe Company's future gross margins can be impacted by a variety of factors, as discussed in Part I, Item 1A of this Form 10-K under the heading \"Risk Factors.\" As a result, the Company believes, in general, gross margins will be subject to volatility and downward pressure.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+    },
+    "P16": {
+      "chunk_id": "85bf05b8-da7b-441a-9a19-7e6c837bf352",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 21,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "We believe that cash flows generated from operations and our cash, cash equivalents, and marketable securities balances, as well as our borrowing arrangements, will be sufficient to meet our anticipated operating cash needs for at least the next twelve months. However, any projections of future cash needs and cash flows are subject to substantial uncertainty. See Item 1A of Part I, \"Risk Factors.\" We continually evaluate opportunities to sell additional equity or debt securities, obtain credit facilities, obtain finance and operating lease arrangements, enter into financing obligations, repurchase common stock, pay dividends, or repurchase, refinance, or otherwise restructure our debt for strategic reasons or to further strengthen our financial position. We expect to fund the acquisition of MGM Holdings Inc. with cash on hand.\n\nThe sale of additional equity or convertible debt securities would be dilutive to our shareholders. In addition, we will, from time to time, consider the acquisition of, or investment in, complementary businesses, products, services, capital infrastructure, and technologies, which might affect our liquidity requirements or cause us to secure additional financing, or issue additional equity or debt securities. There can be no assurance that additional credit lines or financing instruments will be available in amounts or on terms acceptable to us, if at all.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P17": {
+      "chunk_id": "129ea412-166d-4315-a81d-5cdd077d294d",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 22,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "We believe that cash flows generated from operations and our cash, cash equivalents, and marketable securities balances, as well as our borrowing arrangements, will be sufficient to meet our anticipated operating cash needs for at least the next twelve months. However, any projections of future cash needs and cash flows are subject to substantial uncertainty. See Item 1A of Part I, \"Risk Factors.\" We continually evaluate opportunities to sell additional equity or debt securities, obtain credit facilities, obtain finance and operating lease arrangements, enter into financing obligations, repurchase common stock, pay dividends, or repurchase, refinance, or otherwise restructure our debt for strategic reasons or to further strengthen our financial position.\n\nThe sale of additional equity or convertible debt securities would be dilutive to our shareholders. In addition, we will, from time to time, consider the acquisition of, or investment in, complementary businesses, products, services, capital infrastructure, and technologies, which might affect our liquidity requirements or cause us to secure additional financing, or issue additional equity or debt securities. There can be no assurance that additional credit lines or financing instruments will be available in amounts or on terms acceptable to us, if at all. In addition, economic conditions and actions by policymaking bodies are contributing to rising interest rates and significant capital market volatility, which, along with increases in our borrowing levels, could increase our future borrowing costs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P18": {
+      "chunk_id": "24c79de6-3f36-48b6-bbd9-c82f3d728311",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "As of December 31, 2022 and 2023, restricted cash, cash equivalents, and marketable securities were $365 million and $503 million. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 6 - Debt\" and \"Financial Statements and Supplementary Data - Note 7 - Commitments and Contingencies\" for additional discussion of our principal contractual commitments, as well as our pledged assets. Additionally, we have purchase obligations and open purchase orders, including for inventory and capital expenditures, that support normal operations and are primarily due in the next twelve months. These purchase obligations and open purchase orders are generally cancellable in full or in part through the contractual provisions.\n\nWe believe that cash flows generated from operations and our cash, cash equivalents, and marketable securities balances, as well as our borrowing arrangements, will be sufficient to meet our anticipated operating cash needs for at least the next twelve months. However, any projections of future cash needs and cash flows are subject to substantial uncertainty. See Item 1A of Part I, \"Risk Factors.\" We continually evaluate opportunities to sell additional equity or debt securities, obtain credit facilities, obtain finance and operating lease arrangements, enter into financing obligations, repurchase common stock, pay dividends, or repurchase, refinance, or otherwise restructure our debt for strategic reasons or to further strengthen our financial position.\n\nThe sale of additional equity or convertible debt securities would be dilutive to our shareholders. In addition, we will, from time to time, consider the acquisition of, or investment in, complementary businesses, products, services, capital infrastructure, and technologies, which might affect our liquidity requirements or cause us to secure additional financing, or issue additional equity or debt securities. There can be no assurance that additional credit lines or financing instruments will be available in amounts or on terms acceptable to us, if at all. In addition, economic conditions and actions by policymaking bodies are contributing to changing interest rates and significant capital market volatility, which, along with any increases in our borrowing levels, could increase our future borrowing costs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P19": {
+      "chunk_id": "7743b0b0-8801-4ffc-b4ea-9e1ab4b40706",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-07",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "We believe that cash flows generated from operations and our cash, cash equivalents, and marketable securities balances, as well as our borrowing arrangements, will be sufficient to meet our anticipated operating cash needs for at least the next twelve months. However, any projections of future cash needs and cash flows are subject to substantial uncertainty. See Item 1A of Part I, \"Risk Factors.\" We continually evaluate opportunities to sell additional equity or debt securities, obtain credit facilities, obtain finance and operating lease arrangements, enter into financing obligations, repurchase common stock, pay dividends, or repurchase, refinance, or otherwise restructure our debt for strategic reasons or to further strengthen our financial position.\n\nThe sale of additional equity or convertible debt securities would be dilutive to our shareholders. In addition, we will, from time to time, consider the acquisition of, or investment in, complementary businesses, products, services, capital infrastructure, and technologies, which might affect our liquidity requirements or cause us to secure additional financing, or issue additional equity or debt securities. There can be no assurance that additional credit lines or financing instruments will be available in amounts or on terms acceptable to us, if at all. In addition, economic conditions and actions by policymaking bodies are contributing to changing interest rates and significant capital market volatility, which, along with any increases in our borrowing levels, could increase our future borrowing costs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    },
+    "P20": {
+      "chunk_id": "01953d29-36e0-4b3a-96e2-e2a832c2fe5f",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources",
+      "text": "As of December 31, 2024 and 2025, restricted cash, cash equivalents, and marketable securities were $3.5 billion and $3.3 billion. See Item 8 of Part II, \"Financial Statements and Supplementary Data - Note 6 - Debt\" and \"Financial Statements and Supplementary Data - Note 7 - Commitments and Contingencies\" for additional discussion of our principal contractual commitments, as well as our pledged assets. Additionally, we have purchase obligations and open purchase orders, including for inventory and capital expenditures, that support normal operations and are primarily due in the next twelve months. These purchase obligations and open purchase orders are generally cancellable in full or in part through the contractual provisions.\n\nWe believe that cash flows generated from operations and our cash, cash equivalents, and marketable securities balances, as well as our borrowing arrangements, will be sufficient to meet our anticipated operating cash needs for at least the next twelve months. However, any projections of future cash needs and cash flows are subject to substantial uncertainty. See Item 1A of Part I, \"Risk Factors.\" We continually evaluate opportunities to sell additional equity or debt securities, obtain credit facilities, obtain finance and operating lease arrangements, enter into financing obligations, repurchase common stock, pay dividends, repurchase, refinance, or otherwise restructure our debt, or access capital through other financing arrangements for strategic reasons or to further strengthen our financial position.\n\nThe sale of additional equity or convertible debt securities would be dilutive to our shareholders. In addition, we will, from time to time, consider the acquisition of, or investment in, complementary businesses, products, services, capital infrastructure, and technologies, which might affect our liquidity requirements or cause us to secure additional financing, or issue additional equity or debt securities. There can be no assurance that additional credit lines or financing instruments will be available in amounts or on terms acceptable to us, if at all. In addition, economic conditions and actions by policymaking bodies are contributing to changing interest rates and significant capital market volatility, which, along with any increases in our borrowing levels, could increase our future borrowing costs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P21": {
+      "chunk_id": "86f8acc2-237f-4cb6-9b46-86c12b40e243",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 7,
+      "section": "PART I > ITEM 1. BUSINESS > Automotive",
+      "text": "NVIDIA's Automotive market is comprised of cockpit infotainment solutions, AV platforms, and associated development agreements. Leveraging our technology leadership in AI and building on our long-standing automotive relationships, we are delivering a complete end-to-end solution for the AV market under the DRIVE brand. NVIDIA has demonstrated multiple applications of AI within the car: AI can drive the car itself as a pilot in fully autonomous mode or it can also be a co-pilot, assisting the human driver while creating a safer driving experience.\n\nNVIDIA is working with several hundred partners in the automotive ecosystem including automakers, truck makers, tier-one suppliers, sensor manufacturers, automotive research institutions, HD mapping companies, and startups to develop and deploy AI systems for self-driving vehicles. Our unified AI computing architecture starts with training deep neural networks using our GPUs, and then running a full perception, planning and control stack within the vehicle on the NVIDIA DRIVE computing platform. The in-vehicle platform consists of the high-performance, energy efficient DRIVE AGX computing hardware, and open, modular software, including DRIVE AV for autonomous driving and DRIVE IX for in-vehicle intelligent experience and AI assistants.\n\nNVIDIA DRIVE can perceive and understand in real-time what is happening around the vehicle, precisely locate itself on an HD map, and plan a safe path forward. This advanced self-driving car platform combines deep learning, sensor fusion, and surround vision to change the driving experience. Our DRIVE platform scales from a palm-sized, energy-efficient module for automated highway-driving capabilities to a configuration with multiple systems aimed at enabling driverless cars. Our Xavier system-on-a-chip, or SoC, which started shipping in 2018, enables vehicles to use deep neural networks to process data from multiple cameras and sensors. It powers the DRIVE AutoPilot, NVIDIA's Level 2+ automated driving solution, combining the DRIVE AV self-driving solution with the DRIVE IX cockpit software, including a visualization system for allowing the driver to see what the car sees and plans to do. In fiscal year 2020, we announced our next-generation SoC, Orin.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P22": {
+      "chunk_id": "bd5d8c01-b62b-46de-b7cd-a0de88a4dbb3",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 7,
+      "section": "PART I > ITEM 1. BUSINESS > Automotive",
+      "text": "NVIDIA's Automotive market is comprised of cockpit AV platforms, AI cockpit and infotainment solutions, and associated development agreements. Leveraging our technology leadership in AI and building on our long-standing automotive relationships, we are delivering a complete end-to-end solution for the AV market under the DRIVE brand. NVIDIA has demonstrated multiple applications of AI within the car: AI can drive the car itself as a pilot in fully autonomous mode or it can also be a co-pilot, assisting the human driver while creating a safer driving experience.\n\nNVIDIA is working with several hundred partners in the automotive ecosystem including automakers, truck makers, tier-one suppliers, sensor manufacturers, automotive research institutions, HD mapping companies, and startups to develop and deploy AI systems for self-driving vehicles. Our unified AI computing architecture starts with training deep neural networks using our GPUs, and then running a full perception, planning and control stack within the vehicle on the NVIDIA DRIVE Hyperion platform. The DRIVE Hyperion platform consists of the high-performance, energy efficient DRIVE AGX computing hardware, a reference sensor set that supports full self-driving capability as well as an open, modular DRIVE Software platform. We recently announced for future release the DRIVE Software platform that includes DRIVE Chauffeur - based on NVIDIA DRIVE AV software to enable autonomous driving, mapping and parking services; and Drive Concierge - based on NVIDIA DRIVE IX software for intelligent in-vehicle experiences and NVIDIA Omniverse Avatar software for real time conversational AI capability.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P23": {
+      "chunk_id": "7bc198c7-6a4f-4fea-9755-8a3f14c50f97",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 20,
+      "section": "PART I > ITEM 1A. RISK FACTORS > Failure to estimate customer demand properly has led and could lead to mismatches between supply and demand.",
+      "text": "revenue has sequentially declined. All of these factors may negatively impact our gross margins and financial results.\n\nWe build technology and products for use cases and applications that may be new or may not yet exist. Examples include our Omniverse platform and third-party large language models and generative models. Our demand estimates for these use cases and applications can be incorrect and create volatility in our revenue or supply levels, and we may not be able to generate any revenue from these use cases and applications.\n\nChallenges in estimating demand could become more pronounced or volatile in the future on both a global and regional basis. Extended lead times may occur if we experience other supply constraints caused by natural disasters, pandemics or other events, such as the COVID-19 pandemic. In addition, geopolitical tensions, such as those involving Taiwan and China, which comprise a significant portion of our revenue and where we have suppliers, contract manufacturers, and assembly partners who are critical to our supply continuity, could have a material adverse impact on us.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P24": {
+      "chunk_id": "fc21160d-0810-48c0-aa09-dd7f56799ee6",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 36,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Demand and Supply",
+      "text": "Revenue growth in fiscal year 2025 was driven by data center compute and networking platforms for accelerated computing and AI solutions. Demand for our Hopper architecture drove our significant growth for the full year. We began shipping production systems of the Blackwell architecture in the fourth quarter of fiscal year 2025.\n\nDemand estimates for our products, applications, and services can be incorrect and create volatility in our revenue or supply levels. We may not be able to generate significant revenue from them. Advancements in accelerated computing and generative AI models, along with the growth in model complexity and scale, have driven increased demand for our Data Center systems.\n\nWe continue to increase our supply and capacity purchases with existing and new suppliers to support our demand projections and increasing complexity of our data center products. With these additions, we have also entered and may continue to enter into prepaid manufacturing and capacity agreements to supply both current and future products. The increased purchase volumes and integration of new suppliers and contract manufacturers into our supply chain creates more complexity in managing multiple suppliers with variations in production planning, execution and logistics. Our expanding product portfolio and varying component compatibility and quality may lead to increased inventory levels. We have incurred and may in the future incur inventory provisions or impairments if our inventory or supply or capacity commitments exceed demand for our products or demand declines.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P25": {
+      "chunk_id": "67c308db-d5e0-491d-b6ad-badfd26d3bb7",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 36,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Gross Profit and Gross Margin",
+      "text": "revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing.\n\nOur overall gross margin was 62.3% and 62.0% for fiscal years 2021 and 2020, respectively. The increase in fiscal year 2021 was driven by product mix with higher Data Center and lower Automotive revenue, partially offset by Mellanox acquisition-related charges, including a non-recurring inventory step-up charge of $161 million and ongoing intangible asset amortization of $263 million.\n\nInventory provisions totaled $116 million and $161 million for fiscal years 2021 and 2020, respectively. Sales of inventory that was previously written-off or written-down totaled $145 million for both fiscal years 2021 and 2020. As a result, the overall net effect on our gross margin was insignificant in both fiscal years 2021 and 2020.\n\nA discussion of our gross margin results for each of our reportable segments is as follows:\n\nGraphics - The gross margin of our Graphics segment increased during fiscal year 2021 when compared to fiscal year 2020, primarily driven by product mix with lower legacy automotive infotainment revenue and higher margin mix within Quadro/Nvidia RTX.\n\nCompute & Networking - The gross margin of our Compute & Networking segment increased during fiscal year 2021 when compared to fiscal year 2020, primarily driven by the addition of Mellanox products, higher margins in Data Center compute systems, and lower product mix of certain Automotive solutions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P26": {
+      "chunk_id": "471f7291-80e3-4b03-993e-59a0d9130fd1",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 5,
+      "section": "PART I > ITEM 1. BUSINESS > Data Center",
+      "text": "The NVIDIA computing platform is focused on accelerating the most compute-intensive workloads, such as AI, data analytics, graphics and scientific computing, across hyperscale, cloud, enterprise, public sector, and edge data centers. The platform consists of our energy efficient GPUs, data processing units, or DPUs, interconnects and systems, our CUDA programming model, and a growing body of software libraries, software development kits, or SDKs, which are both integrated and sold standalone, application frameworks and services.\n\nIn the field of AI, NVIDIA's platform accelerates both deep learning and machine learning workloads. Deep learning is a computer science approach where neural networks are trained to recognize patterns from massive amounts of data in the form of images, sounds and text - in some instances better than humans - and in turn provide predictions in production use cases. Machine learning is a related approach that leverages algorithms as well as data to learn how to make determinations or predictions, and is often used in data science. HPC, also referred to as scientific computing, uses numerical computational approaches to solve large and complex problems. For both AI and HPC applications, the",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P27": {
+      "chunk_id": "2706f4e9-d265-4d8a-a033-22f1a91296e2",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 19,
+      "section": "PART I > ITEM 1A. RISK FACTORS > Failure to estimate customer demand properly has led and could lead to mismatches between supply and demand.",
+      "text": "•new product introductions and transitions resulting in less demand for existing products;\n\n•new or unexpected end use cases;\n\n•increase in demand for competitive products, including competitive actions;\n\n•business decisions made by third parties;\n\n•the demand for accelerated or AI-related cloud services, including our own software and AI cloud service offerings;\n\n•the demand for cryptocurrency mining; or\n\n•government actions or changes in governmental policies, such as increased restrictions on gaming usage.\n\nOur supply, which includes inventory on hand, purchase obligations and prepaid supply agreements, has grown significantly due to current supply chain conditions, complexity of our products, and recent reductions in demand. At the end of fiscal year 2023, purchase obligations and prepaid supply agreements represented more than half of our total supply. We may incur inventory provisions if our inventory or supply commitments are misaligned with demand for our products.\n\nOur demand predictions may not be correct, as we have experienced from time to time. Product transitions are complex and frequently negatively impact our revenue as we often ship both new and legacy architecture products simultaneously and we and our channel partners prepare to ship and support new products. Our architecture transitions of Data Center, Professional Visualization, and Gaming products may impair our ability to predict demand and impact our supply mix. Qualification time for new products, customers anticipating product transitions and channel partners reducing channel inventory of legacy architectures ahead of new product introductions can create reductions or volatility in our revenue. We have experienced and may in the future experience reduced demand for current generation architectures when customers anticipate transitions, and we may be unable to sell multiple product architectures at the same time for current and future architecture transitions. While we have managed prior product transitions and have previously sold multiple product architectures at the same time, these transitions are difficult and prior trends may not continue. If we are unable to execute our architectural transitions as planned for any reason, our financial results may be negatively impacted.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P28": {
+      "chunk_id": "2c11356b-4ee7-43c3-ab69-ea2722b1721d",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 36,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Market Platform Highlights",
+      "text": "Data Center revenue for fiscal year 2024 was $47.5 billion, up 217% from fiscal year 2023. In Data Center, we launched AI inference platforms that combine our full-stack inference software with NVIDIA Ada, NVIDIA Hopper and NVIDIA Grace Hopper processors optimized for generative AI, LLMs and other AI workloads. We introduced NVIDIA DGX Cloud and AI Foundations to help businesses create and operate custom large language models and generative AI models. As AV algorithms move to video transformers, and more cars are equipped with cameras, we expect NVIDIA's automotive data center processing demand to grow significantly. We estimate that in fiscal year 2024, approximately 40% of Data Center revenue was for AI inference. In the fourth quarter of fiscal year 2024, large cloud providers represented more than half of our Data Center revenue, supporting both internal workloads and external customers. We announced NVIDIA Spectrum-X, an accelerated networking platform for AI.\n\nGaming revenue for fiscal year 2024 was $10.4 billion, up 15% from fiscal year 2023. In Gaming, we launched the GeForce RTX 4060 and 4070 GPUs based on the NVIDIA Ada Lovelace architecture. We announced NVIDIA Avatar Cloud Engine for Games, a custom AI model foundry service using AI-powered natural language interactions to transform games and launched DLSS 3.5 Ray Reconstruction. Additionally, we released TensorRT-LLM for Windows and launched GeForce RTX 40-Series SUPER GPUs. Gaming reached a milestone of 500 AI-powered RTX games and applications utilizing NVIDIA DLSS, ray tracing and other NVIDIA RTX technologies.\n\nProfessional Visualization revenue for fiscal year 2024 was $1.6 billion, up 1% from fiscal year 2023. In Professional Visualization, we announced new GPUs based on the NVIDIA RTX Ada Lovelace architecture, and announced NVIDIA Omniverse Cloud, a fully managed service running in Microsoft Azure, for the development and deployment of industrial metaverse applications.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P29": {
+      "chunk_id": "8e5149c8-ff2a-4356-8165-5e983499971c",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 17,
+      "section": "Part I > Item 1A. Risk Factors > Long manufacturing lead times and uncertain supply and component availability, combined with a failure to estimate customer demand accurately, has led and could lead to mismatches between supply and demand.",
+      "text": "Product transitions are complex and we often ship both new and prior architecture products simultaneously as our channel partners prepare to ship and support new products. We are generally in various stages of transitioning the architectures of our Data Center, Gaming, Professional Visualization, and Automotive products. The computing industry is experiencing a broader and faster launch cadence of accelerated computing platforms to meet a growing and diverse set of AI opportunities. We have introduced a new product and architecture cadence of our Data Center solutions where we seek to complete new computing solutions each year and provide a greater variety of Data Center offerings. The increased frequency of these transitions and the larger number of products and product configurations may magnify the challenges associated with managing our supply and demand which may further create volatility in our revenue. Qualification time for new products, customers anticipating product transitions, and channel partners reducing channel inventory of prior architectures ahead of new product introductions can reduce, or create volatility in, our revenue. We have experienced and may in the future experience reduced demand for current generation architectures when customers anticipate transitions, and we may be unable to sell multiple product architectures at the same time for current and future architecture transitions. Our financial results have been and may in the future be negatively impacted if we are unable to execute our architectural transitions as planned for any reason. The increased frequency and complexity of newly introduced products could result in unanticipated quality or production issues that could increase the magnitude of inventory provisions, warranty, or other costs or result in product delays. For example, our gross margins in the second quarter of fiscal year 2025 were negatively impacted by inventory provisions for low-yielding Blackwell material.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    }
+  }
+}

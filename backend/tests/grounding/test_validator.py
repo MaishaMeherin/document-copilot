@@ -49,6 +49,10 @@ APPLE_SEGMENTS = """\
 | Selling and marketing | (10,174) | - | (19,524) |
 | General and administrative | - | (8,077) | (8,077) |
 | - Operating income/(loss) | $72,480 | $(42,627) | $133,050 |"""
+UNSEEN = (
+    "You do not see {}: it was removed, or never shown to you. Cite only passages that you see "
+    "now. Search for it again, or leave out what you cite it for."
+)
 NOTHING_FOUND = "I did not find this in the filings."
 
 
@@ -165,7 +169,7 @@ def test_finds_a_missing_minus_sign() -> None:
 
 def test_finds_a_passage_that_was_never_shown() -> None:
     assert plant("18,532 [P1]", "18,532 [P99]") == [
-        "P99 was never shown to you.",
+        UNSEEN.format("P99"),
         "P99 is cited in the answer but missing from `citations`.",
     ]
 
@@ -476,9 +480,7 @@ def test_the_passages_of_a_calculation_are_cited_too() -> None:
     assert check(text, calculations=[GROWTH]) == [
         "P1 is cited in the answer but missing from `citations`."
     ]
-    assert "P9 was never shown to you." in check(
-        text, "P9", calculations=[GROWTH.replace("P1", "P9")]
-    )
+    assert UNSEEN.format("P9") in check(text, "P9", calculations=[GROWTH.replace("P1", "P9")])
 
 
 def test_a_citation_of_the_first_cell_does_not_cover_the_rest_of_its_row() -> None:
