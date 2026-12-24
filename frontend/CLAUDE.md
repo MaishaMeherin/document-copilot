@@ -77,7 +77,9 @@ Keep imports consistent with the `@/*` alias (e.g. `@/lib/api`, `@/components/ui
 
 ## Testing
 
-**No frontend tests.** Do not write `*.test.ts` / `*.test.tsx` files or introduce a test runner. We verify the frontend manually in the browser plus `pnpm tsc -b` and `pnpm lint`. If you find yourself reaching for vitest, Playwright, or Cypress — stop. That's not what this project does. Correctness for shared logic comes from keeping it simple and well-typed, not from a test suite.
+**Playwright only**, in `e2e/`, for what the user does and sees in the chat (decided by the user on 2026-12-24; before that there were no frontend tests). It is set up in task 4 of [Phase 8](../docs/todo.md#phase-8-cited-answers-in-the-chat). The tests use a small fake backend and a made-up session, and never Groq, the database or a real sign-in. No unit test runner such as vitest: correctness for shared logic comes from keeping it simple and well-typed.
+
+Also look at every changed screen in the browser with the `ui-review` skill, and run `pnpm tsc -b` and `pnpm lint`. There is no phone layout: check at 1024, 1280 and 1440 pixels. How screens are built is in the [chat plan](../docs/plans/chat.md#how-the-screens-are-built).
 
 ## Anti-patterns (rejected)
 

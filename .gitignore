@@ -41,3 +41,13 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Third-party design skills, copied from the Study Helper prototype (see docs/plans/chat.md)
+/.claude/skills/*
+!/.claude/skills/ui-review/
+/.claude/settings.local.json
+
+# Playwright
+/.playwright-mcp/
+/frontend/test-results/
+/frontend/playwright-report/

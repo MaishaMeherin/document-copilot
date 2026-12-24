@@ -8,7 +8,7 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 
 **Phase 7 is paused, not finished.** The user decided on 2026-12-24 to build the frontend (Phase 8) and deploy (Phase 9) first, and then come back to it. What is left is under [Open from Phase 7](#open-from-phase-7).
 
-**Next: Phase 8**, [cited answers in the chat](#phase-8-cited-answers-in-the-chat). Start with a plan that splits its tasks into small pieces, each with its own check, and build after the user has approved it. The user reads the documentation afterwards, so long explanations along the way are not needed.
+**Next: Phase 8**, [cited answers in the chat](#phase-8-cited-answers-in-the-chat). The user approved the [chat plan](plans/chat.md) and its seven [decisions](plans/chat.md#decisions) on 2026-12-24. **Nothing is built yet: start with task 1,** and build one task at a time, in order. The user reads the documentation afterwards, so long explanations along the way are not needed.
 
 **Know this before connecting the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure.
 
@@ -17,7 +17,7 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 Decisions for the user:
 
 - [ ] **How to check claims in words?** Recommended: a second request to Groq that compares each claim with its cited passage. The user decided against it once, before the last wrong answer. The [plan](plans/grounding.md#what-is-left-to-decide) also has two cheaper options.
-- [ ] **Must the chat say that claims in words are not checked?** Recommended: yes, a short note with each answer from Phase 8 on, until that is solved.
+- [x] **Must the chat say that claims in words are not checked?** Yes, a short note with each answer from Phase 8 on, until that is solved. Decided by the user on 2026-12-24, and built in task 20 of Phase 8.
 - [ ] **Who may use the live site before Phase 7 is finished?** Recommended: only the user and one tester, and no pilot (Phase 10). The exception above covers only Phases 8 and 9.
 
 Work, after those decisions:
@@ -404,26 +404,104 @@ No tuning is needed, because the target is met.
 
 *Video: 2:20:05*
 
-Started before Phase 7 is finished, as the user decided on 2026-12-24.
+Started before Phase 7 is finished, as the user decided on 2026-12-24. The [chat plan](plans/chat.md) explains what is there, what the backend sends, that there is no phone layout, what is taken from the user's Study Helper prototype, and why.
 
-What is there already:
+- [x] Plan, with the tasks below
+- [x] The user approved the plan and its [decisions](plans/chat.md#decisions) on 2026-12-24
 
-- `run_turn` in `backend/app/chat/orchestrator.py` sends the placeholder. It already saves the turn before sending it, which must stay.
-- `answer_question(question, deps)` in `backend/app/assistant/agent.py` returns only a checked answer, or raises an `AssistantError`. Make a new `DocumentAgentDeps` for each question. `ask` in `backend/evals/ask.py` shows how to call it.
-- The search engine and the embedding model are not created in `backend/app/main.py` yet. Make them once at startup, not for each question.
-- `deps.passages` has the passage behind each ID that the answer cites. `message_citations` and the `usage` column exist. There is no column for the calculations, and a migration needs the user's permission.
-- A question can take a few seconds to several minutes, because of Groq's limit per minute. The steps are only in the log so far, so the progress needs a way from the agent to the chat.
-- The agent answers each question on its own. It does not see earlier messages of the conversation.
+Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing tests, in the matching file under `backend/tests/`. From task 5 on, each frontend task adds its Playwright test in `frontend/e2e/`, and each new screen passes `/ui-review`. "Stand-in" is the app without Groq, from task 3. The docs that a task affects are updated with it.
 
+### Step A: The agent answers
 
-- [ ] Replace the placeholder reply with the agent from Phase 7: `answer_question`, whose `AssistantError` messages are written for the user
-- [ ] Validate **before** sending answer text; stream progress such as "Searching filings…" meanwhile. Streaming raw model text would show claims that validation may then reject
-- [ ] Save citations, calculations and token usage with each answer
-- [ ] Clickable citations that open the passage, in the filing's own words and not the model's quote, with company, filing, date, page and a link to the SEC source
-- [ ] [Faster search](plans/retrieval.md#searching-faster): send the index settings once, and perhaps use 4 connections (decided by the user on 2026-12-24 to do here)
-- [ ] Show the calculation behind each figure marked "(calculated)", from the answer's `calculations`
-- [ ] If the user agrees: a short note that claims in words are not checked ([decision](#open-from-phase-7))
-- [ ] Empty, loading, error and "not enough evidence" states
+- [ ] **1. Create the search engine and the embedding model at startup,** once, and close the engine at shutdown
+  - Files: `app/main.py`, `app/retrieval/retriever.py`
+  - Done when: the app starts, logs how long loading took, and `/health` answers. The fast tests still need no database
+- [ ] **2. Replace the placeholder with `answer_question`,** with new `DocumentAgentDeps` for each question. Only the text for now
+  - Files: `app/chat/orchestrator.py`, `app/api/chat.py`
+  - Done when: tests show that a checked answer is saved and then sent, and that a failed save or an answer that fails the check sends no answer text
+- [ ] **3. Start the app without Groq,** with a stand-in model whose behaviour depends on a word in the question
+  - Files: `evals/chat_without_groq.py`
+  - Done when: in the browser, a question gets a checked answer with `[P1]` in it, a reload shows the same text, and the log has no request to Groq
+- [ ] **4. Set up Playwright,** with a small fake backend and a made-up session, so that tests need no Groq, database or sign-in
+  - Files: `frontend/package.json`, `frontend/playwright.config.ts`, `frontend/e2e/`
+  - Done when: `pnpm test` asks a question and sees the reply, which was recorded from task 3, and passes without a network connection
+- [ ] **5. Show errors as they are meant:** an `AssistantError` as written, and a clear message for other failures
+  - Files: `app/chat/streaming.py`, `lib/chat.ts`, `lib/http.ts`, `components/chat/conversation.tsx`
+  - Done when: the browser shows the right message for each row of the [error table](plans/chat.md#errors), and no internal details
+
+### Step B: Progress
+
+- [ ] **6. Let the agent report its steps,** where it already logs them, including waiting for Groq and correcting an answer
+  - Files: `app/assistant/deps.py`, `agent.py` and `groq_limits.py`
+  - Done when: a test gets the texts of the [progress table](plans/chat.md#progress) in the right order, and the model's search words are never among them
+- [ ] **7. Send the steps while the agent works,** repeat the last one after 15 quiet seconds, and stop the run when the browser disconnects
+  - Files: `app/chat/orchestrator.py`
+  - Done when: tests show that progress arrives before the answer is ready, and that closing the stream cancels the run and saves nothing
+- [ ] **8. Show the steps in the chat,** as a list with the finished ones ticked and the time so far
+  - Files: `components/chat/progress.tsx`, `components/chat/conversation.tsx`, `lib/chat.ts`
+  - Done when: with the stand-in, each step is added to the list, a wait is shown with its seconds, a repeated step adds no line, and the list is gone once the answer is there
+
+### Step C: Evidence is sent and saved
+
+- [ ] **9. Send the citations and calculations** as `data-evidence`, and save them in the message's `parts`
+  - Files: `app/chat/evidence.py`, `app/chat/orchestrator.py`, `app/retrieval/passages.py` and `queries.py` (for the kind of filing)
+  - Done when: tests show the citations in order of first use with every field, a page that is null, and an answer without citations. What is saved equals what is sent
+- [ ] **10. Save a turn in one transaction** over the direct connection
+  - Files: `app/database/chats.py`, `app/api/chat.py`, `app/chat/orchestrator.py`
+  - Done when: with the stand-in, two questions in a row are saved in order with a title, and a forced failure halfway leaves nothing behind
+- [ ] **11. Save the cited chunks and the token usage** in that transaction
+  - Files: `app/database/chats.py`, `app/chat/orchestrator.py`
+  - Done when: a read-only query after a stand-in question shows one `message_citations` row per citation, in order, and the `usage` of the answer
+- [ ] **12. Save a question only once,** with an ID that the browser creates
+  - Files: `app/chat/messages.py`, `app/database/chats.py`, `lib/chat.ts`
+  - Done when: sending the same question twice at the same time saves it once, and "Try again" then shows the saved answer
+
+### Step D: Evidence is shown
+
+[How the screens are built](plans/chat.md#how-the-screens-are-built) names the skill for each moment.
+
+- [ ] **13. Take over the prototype's look:** colours and fonts, in the existing theme variables
+  - Files: `index.css`, `fonts/`, `package.json`
+  - Done when: sign-in, sidebar and chat show the new look without changes to their components, and the text contrast is at least 4.5 to 1
+- [ ] **14. Show answers with tables, bold text, lists and headings,** with `react-markdown` and `remark-gfm`
+  - Files: `package.json`, `components/chat/markdown.tsx`, `components/chat/message.tsx`, `components/chat/conversation.tsx`
+  - Done when: the saved Amazon answer from `backend/tests/grounding/` shows as a table, one that is too wide scrolls inside the answer, HTML in an answer is not run, and a new answer is shown from its start
+- [ ] **15. Turn passage IDs into numbered citations**
+  - Files: `lib/citations.ts`, `components/chat/citation.tsx`, `components/chat/markdown.tsx`
+  - Done when: `[P3]`, `[P1][P2]`, `[P1, P2]` and `【P1】` all become the right numbers, also inside tables, and each can be reached with the keyboard
+- [ ] **16. Open the passage with one click,** in a panel with company, filing, date, page, section and SEC link
+  - Files: `components/chat/source-panel.tsx`, `components/chat/passage.tsx`, `components/chat/message.tsx`
+  - Done when: three passages, one with a table and one without a page number, have the same words as in the database, and the link opens the right filing
+- [ ] **17. Show a preview on hover** and on keyboard focus, with company, filing, page and the start of the passage
+  - Files: `components/ui/hover-card.tsx` (from shadcn), `components/chat/citation.tsx`
+  - Done when: it opens with the mouse and with Tab, closes with Esc, does not cover the cited line, and a click still opens the whole passage
+- [ ] **18. List the sources under the answer,** and highlight the one that is open
+  - Files: `components/chat/source-list.tsx`, `components/chat/message.tsx`
+  - Done when: the numbers are the same as in the text, a click opens the same panel, and the open source is highlighted in the list and in the text
+- [ ] **19. Show the calculations** under the answer, with the result first and their sources to click
+  - Files: `components/chat/calculations.tsx`, `components/chat/message.tsx`
+  - Done when: every figure marked "(calculated)" in a stand-in answer has its line, and an answer without calculations shows no list
+- [ ] **20. Add the two notes:** claims in words are not checked, and each question is answered on its own
+  - Files: `components/chat/message.tsx`, `components/chat/message-input.tsx`
+  - Done when: the first is under every answer that cites something, also after a reload, and the second is at the input
+
+### Step E: Finish
+
+- [ ] **21. Allow a new question after an error.** The failed one goes back into the input, and leaves the conversation unless it was saved after all
+  - Files: `components/chat/conversation.tsx`, `components/chat/message-input.tsx`, `lib/chat.ts`
+  - Done when: after an `AssistantError`, "Try again", a changed question and a new one all work, and a reload shows the same messages as before it
+- [ ] **22. Finish the empty, loading and "not enough evidence" states,** with example questions that fill the input
+  - Files: `pages/chat/new-chat-page.tsx`, `pages/chat/conversation-page.tsx`, `components/chat/message.tsx`
+  - Done when: each state was seen in the browser, an example is not sent before the user sends it, and an answer with `answered` false is clearly marked
+- [ ] **23. [Search faster](plans/retrieval.md#searching-faster):** send the index settings once per search, not once per filing
+  - Files: `app/retrieval/queries.py`, `app/retrieval/retriever.py`
+  - Done when: the same chunks come back in the same order as before for three questions, and the new time is in the retrieval plan
+- [ ] **24. Try to break the screens** with difficult but realistic data, and fix what breaks
+  - Files: those of steps B and D
+  - Done when: a question of 4,000 characters, a table with seven columns, 15 calculations, a very long section name, one source and ten sources all look right at 1024, 1280 and 1440 pixels
+- [ ] **25. Check everything together**
+  - Files: `tests/api/test_chat_live.py`, and all affected docs
+  - Done when: the [four rules](plans/chat.md#goal) were checked in the browser with the stand-in. Then, **with the user's permission,** the live test passes, and one real question to Groq gives an answer whose citations were compared with the filing
 
 **Done when:** you can ask a question, verify a citation in one click, refresh, and still see the cited answer.
 
