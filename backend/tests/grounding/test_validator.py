@@ -34,6 +34,21 @@ Results were as follows (in millions, except per share amounts):
 | Diluted earnings per share | $6.08 | $7.46 |
 
 We had approximately 164,000 employees as of September 27, 2025. Cash fell by $2.5 billion."""
+# From Apple's 10-K for fiscal 2025, pages 23 and 47. The second has its expenses in brackets.
+APPLE_SALES = """\
+| (dollars in millions) | 2025 | Change | 2024 |
+| - | - | - | - |
+| Services (1) | 109,158 | 14% | 96,169 |
+| - Total net sales | $416,161 | 6% | $391,035 |"""
+APPLE_SEGMENTS = """\
+| (in millions) | 2025 - Americas | Corporate | Total |
+| - | - | - | - |
+| Net sales | $178,353 | $- | $416,161 |
+| Cost of sales | (95,699) | - | (220,960) |
+| Research and development | - | (34,550) | (34,550) |
+| Selling and marketing | (10,174) | - | (19,524) |
+| General and administrative | - | (8,077) | (8,077) |
+| - Operating income/(loss) | $72,480 | $(42,627) | $133,050 |"""
 NOTHING_FOUND = "I did not find this in the filings."
 
 
@@ -52,6 +67,7 @@ def make_passage(text: str) -> SourcePassage:
 
 
 PASSAGES = {"P1": make_passage(TABLE), "P2": make_passage("Demand was strong in 45 countries.")}
+PASSAGES |= {"P4": make_passage(APPLE_SEGMENTS), "P6": make_passage(APPLE_SALES)}
 
 
 GROWTH = "34,550 / 31,370 - 1 = 10.1% [P1]"
@@ -281,6 +297,163 @@ def test_a_calculated_figure_may_be_written_in_other_ways(text: str, calculation
 def test_reports_a_calculated_figure_that_says_something_else(text: str, calculation: str) -> None:
     (problem,) = check(text, "P1", calculations=[calculation])
     assert "nothing in `calculations` gives it" in problem
+
+
+SERVICES_SHARE = "109,158 / 416,161 = 26.2% [P6]"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Services were 26.2% (calculated) of total net sales in fiscal 2025 [P6].",
+        "Services were 26.2% of total net sales in fiscal 2025 (calculated) [P6].",
+        "Services were 26.2% of total net sales in fiscal 2025 [P6] (calculated).",
+        "Services were 26.2% [P6] of Apple Inc. net sales in fiscal 2025 (calculated).",
+        "Services were $109,158 million [P6], or 26.2% of net sales in fiscal 2025 (calculated).",
+    ],
+)
+def test_the_mark_may_come_later_in_the_sentence(text: str) -> None:
+    assert check(text, "P6", calculations=[SERVICES_SHARE]) == []
+    # The calculation is the proof, and not the mark.
+    assert len(check(text.replace("26.2%", "26.3%"), "P6", calculations=[SERVICES_SHARE])) == 1
+    assert len(check(text, "P6")) == 1
+
+
+def test_one_mark_may_cover_several_figures_of_its_sentence() -> None:
+    text = "R&D grew by $3,180 million, or 10.1%, in fiscal 2025 (calculated) [P1]."
+    lines = ["34,550 - 31,370 = 3,180 [P1]", GROWTH]
+    assert check(text, "P1", calculations=lines) == []
+    assert check(text.replace("$3,180 million", "$3.18 billion"), "P1", calculations=lines) == []
+    (problem,) = check(text, "P1", calculations=lines[1:])
+    assert problem.startswith("$3,180 million is not in P1")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # The mark is in another sentence, or before the figure.
+        "R&D grew 10.1% in 2025 [P1]. This was (calculated).",
+        "As (calculated) from the table, R&D grew 10.1% [P1].",
+        # The line gives 10.1%, so a rounded one needs the mark directly after it.
+        "Net sales grew 10% [P1], and R&D grew 10.1% (calculated).",
+        "R&D grew by $3,180 billion in 2025 (calculated) [P1].",
+        "R&D fell to -10.1% in 2025 (calculated) [P1].",
+    ],
+)
+def test_a_later_mark_needs_exactly_the_result_of_a_calculation(text: str) -> None:
+    lines = [GROWTH, "34,550 - 31,370 = 3,180 [P1]"]
+    (problem,) = check(text, "P1", calculations=lines)
+    assert "is not in P1" in problem
+    assert "write (calculated) directly after it" in problem
+
+
+def test_a_later_mark_does_not_replace_a_citation() -> None:
+    text = "R&D was $34,550 million, up 10.1% (calculated)."
+    assert check(text, "P1", calculations=[GROWTH]) == [
+        "$34,550 million has no citation, and no line in `calculations` gives exactly that."
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "calculation"),
+    [
+        ("R&D was 8.3% (calculated) of net sales [P4].", "34,550 / 416,161 = 8.3% [P4]"),
+        ("R&D was 8.3% (calculated) of net sales [P4].", "(34,550) / 416,161 = 8.3% [P4]"),
+        ("R&D was 8.3% (calculated) of net sales [P4].", "(34,550) / 416,161 = -8.3% [P4]"),
+        (
+            "R&D was 8.3% of net sales ($34,550 million of $416,161 million) (calculated) [P4].",
+            "34,550 / 416,161 = 8.3% [P4]",
+        ),
+        ("The gross margin was 46.9% (calculated).", "(416,161 - 220,960) / 416,161 = 46.9% [P4]"),
+    ],
+)
+def test_an_expense_in_brackets_may_be_a_positive_figure(text: str, calculation: str) -> None:
+    assert check(text, "P4", calculations=[calculation]) == []
+
+
+def test_every_usual_expense_row_may_be_a_positive_figure() -> None:
+    text = (
+        "Of net sales, $220,960 million was cost of sales, $34.6 billion R&D, $19,524 million "
+        "selling and marketing, and $8,077 million general and administrative [P4]."
+    )
+    assert check(text, "P4") == []
+    for old, wrong in [("220,960", "220,961"), ("34.6", "34.5"), ("8,077", "8,078")]:
+        assert len(check(text.replace(old, wrong), "P4")) == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "calculation", "reported"),
+    [
+        ("Corporate had operating income of $42,627 million [P4].", None, "$42,627 million"),
+        ("It was 10.2% (calculated).", "42,627 / 416,161 = 10.2% [P4]", "42,627, which is not in"),
+        ("It was 10.2% (calculated).", "(42,627) / 416,161 = 10.2% [P4]", "it is -10.2%, not"),
+        ("It was 10.2% (calculated).", "(42,627) / 416,161 = -10.2% [P4]", "nothing in"),
+    ],
+)
+def test_a_real_loss_is_still_not_a_positive_figure(
+    text: str, calculation: str | None, reported: str
+) -> None:
+    (problem,) = check(text, "P4", calculations=[calculation] if calculation else [])
+    assert reported in problem
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Research and development expense",
+        "- Sales and marketing",
+        "Selling, general and administrative",
+        "Cost of revenues",
+    ],
+)
+def test_other_names_of_the_same_expenses(name: str) -> None:
+    passages = {"P1": make_passage(f"| (in millions) | 2025 |\n| - | - |\n| {name} | (1,049) |")}
+    answer = GroundedAnswer(
+        answer="Of net sales, it was $1,049 million [P1].", citations=[Citation(passage_id="P1")]
+    )
+    assert find_problems(answer, passages) == []
+
+
+def test_the_brackets_of_an_expense_do_not_allow_another_result() -> None:
+    line = "416,161 + (34,550) = 381,611 [P4]"
+    for text, count in [("381,611", 0), ("450,711", 1)]:
+        answer = f"The rest was ${text} million (calculated)."
+        assert len(check(answer, "P4", calculations=[line])) == count
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        # A fall in spending, a tax credit and an amortization, all from the filings.
+        "| General and administrative | (1,049)% |",
+        "| Research and development credit | (1,049) |",
+        "| Marketing-related | (1,049) |",
+    ],
+)
+def test_rows_that_only_look_like_an_expense(row: str) -> None:
+    passages = {"P1": make_passage(f"| (in millions) | 2025 |\n| - | - |\n{row}")}
+    unit = "%" if "%" in row else " million"
+    answer = GroundedAnswer(
+        answer=f"Net sales were 1,049{unit} [P1].", citations=[Citation(passage_id="P1")]
+    )
+    assert len(find_problems(answer, passages)) == 1
+
+
+def test_a_fall_in_an_expense_is_not_a_rise() -> None:
+    """Amazon gives the growth of its expenses without a percent sign, as in "(4)"."""
+    table = "| Year-over-year growth: | 2024 |\n| - | - |\n| - General and administrative | (4) |"
+    passages = {"P1": make_passage(table)}
+    citations = [Citation(passage_id="P1")]
+    for text, count in [("fell 4%", 0), ("rose 4%", 1)]:
+        answer = GroundedAnswer(answer=f"The expense {text} [P1].", citations=citations)
+        assert len(find_problems(answer, passages)) == count
+    for line, count in [
+        ("100% - 4% = 96% [P1]", 1),
+        ("100% + (4%) = 96% [P1]", 0),
+        ("100% + (4%) = 104% [P1]", 1),
+    ]:
+        answer = GroundedAnswer(answer="It fell [P1].", citations=citations, calculations=[line])
+        assert len(find_problems(answer, passages)) == count
 
 
 def test_a_marked_figure_may_also_be_in_its_passage() -> None:

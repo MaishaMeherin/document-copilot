@@ -107,7 +107,7 @@ from evals.ask import ask
 await ask("How much did Apple spend on R&D in fiscal 2025?")
 ```
 
-To follow one question through the search, the agent and the grounding check, one step per cell, open `notebooks/research_pipeline.ipynb` with the `.venv` kernel. The [assistant README](app/assistant/README.md) explains the same steps with diagrams. Running all cells asks Groq two questions, and stops at section 2.2 if the answer to the first is refused. For now, that often happens with [questions that need a calculation](../docs/plans/grounding.md#correct-answers-that-were-refused), even when the answer is right.
+To follow one question through the search, the agent and the grounding check, one step per cell, open `notebooks/research_pipeline.ipynb` with the `.venv` kernel. The [assistant README](app/assistant/README.md) explains the same steps with diagrams. Running all cells asks Groq two questions, and stops at section 2.2 if the answer to the first is refused. [Some correct answers](app/grounding/README.md#what-it-still-wrongly-refuses) are still sent back for a correction, which costs another request.
 
 - **This calls Groq.** A question takes 2 to 9 requests of the 100 a day.
 - **`asking_groq` and `groq_replied`**: one request, and the tokens it took. A long gap between them is Groq working on its reply.

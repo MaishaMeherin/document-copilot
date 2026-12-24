@@ -11,6 +11,7 @@ TABLE = """\
 | International operating income (loss) | 3,792 | $ (924) |
 | Diluted earnings per share | $6.08 | $7.46 |
 | Share of net sales | 12% | 11 |
+| Cost of sales | (18,000) | (20,000) |
 
 We had approximately 164,000 employees. Cash fell by $2.5 billion."""
 FOUND = {"P1": read_passage(TABLE), "P2": read_passage("Demand was strong in 45 countries.")}
@@ -45,6 +46,13 @@ def check(*texts: str) -> list[str]:
         "(924) / 34,550 / 100 = 0.0 [P1]",
         # Filings put spending in brackets, but it is used as a positive figure.
         "131,819 / 34,550 = 3.8x [P1]",
+        "20,000 / 34,550 = 57.9% [P1]",
+        # Its brackets may stay, with either sign for the result.
+        "(20,000) / 34,550 = 57.9% [P1]",
+        "(20,000) / 34,550 = -57.9% [P1]",
+        "(20,000) / (18,000) - 1 = 11.1% [P1]",
+        "(20,000) - (18,000) = 2,000 [P1]",
+        "34,550 - (20,000) = 14,550 [P1]",
         # In different units, if each is given.
         "2.5 billion / 34,550 million = 7.2% [P1]",
         "$34,550 million / 164,000 = $210,671 [P1]",
@@ -63,6 +71,10 @@ def test_accepts_a_right_calculation(text: str) -> None:
         ("34,550 + 31,370 = 65,900 [P1]", "it is 65,920, not 65,900"),
         ("34,550 + 31,370 = $65.8 billion [P1]", "it is 65.9, not $65.8 billion"),
         ("34,550 / 31,370 * 100 = 1.1% [P1]", "it is 110.1%, not 1.1%"),
+        ("(20,000) / 34,550 = 57.8% [P1]", "it is 57.9%, not 57.8%"),
+        ("20,000 / 34,550 = -57.9% [P1]", "it is 57.9%, not -57.9%"),
+        # A loss, unlike an expense, keeps its sign.
+        ("(924) / 34,550 = 2.7% [P1]", "it is -2.7%, not 2.7%"),
     ],
 )
 def test_gives_the_right_result_of_a_wrong_calculation(text: str, message: str) -> None:

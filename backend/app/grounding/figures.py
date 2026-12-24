@@ -79,6 +79,12 @@ DIRECTION = re.compile(
     rf"|{POSITIVE})\b",
     re.IGNORECASE,
 )
+# The whole name of a row, because "Research and development credit" is not an expense.
+EXPENSE_ROW = re.compile(
+    r"\W*(?:research and development|costs? of (?:sales|revenues?)|general and administrative"
+    r"|(?:selling|sales)(?: and marketing|, general and administrative))(?: expenses?)?\W*",
+    re.IGNORECASE,
+)
 # After "fell to" or "compared with", a figure is the amount itself, and not the change.
 LEVEL = re.compile(r"\b(?:to|from|at|with|versus|vs\.|reached|reaching)\s*$", re.IGNORECASE)
 # As in "Operating income (loss)", which names the row and says nothing about the figure.
@@ -102,6 +108,8 @@ class Figure:
     is_negative: bool | None
     # Whether words such as "loss" or "spent" say that the amount is negative.
     has_negative_words: bool
+    # Whether it is in brackets because its table's row is an expense, such as (34,550) for R&D.
+    is_expense: bool
     is_percent: bool
     # What it may be counted in: 1,000,000 for "million". Empty if neither the figure nor its
     # table's heading says so.
@@ -112,6 +120,8 @@ class Figure:
     # The passages cited for it. Always empty for a figure in a passage.
     passage_ids: tuple[str, ...]
     is_marked_calculated: bool
+    # Whether the mark comes later in the sentence, as in "26.2% of net sales (calculated)".
+    is_marked_later: bool
 
     @property
     def may_be_percent(self) -> bool:
@@ -237,17 +247,20 @@ def build_figure(span: Span, match: re.Match[str]) -> Figure:
         scales = frozenset([SCALES[unit.lower()]])
     else:
         scales = frozenset([1]) if is_percent else read_scales(context)
+    is_negative = read_sign(match, after, starts_span=not before.strip())
     return Figure(
         text=match.group().strip(),
         value=Decimal(match["digits"].replace(",", "")),
-        is_negative=read_sign(match, after, starts_span=not before.strip()),
+        is_negative=is_negative,
         has_negative_words=has_negative_words(f"{context} {before}", after, is_percent),
+        is_expense=bool(is_negative and EXPENSE_ROW.fullmatch(span.label)),
         is_percent=is_percent,
         scales=scales,
         is_plain=is_plain(match),
         in_table=span.in_table,
         passage_ids=find_citation(span, before, after),
         is_marked_calculated=bool(MARK.match(after) or CALCULATED.search(context)),
+        is_marked_later=bool(CALCULATED.search(after)),
     )
 
 

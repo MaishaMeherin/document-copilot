@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested.** Step 3, trying it with Groq, has started. Its first answer led to the [check of calculations](#the-check-of-calculations). That check found a wrong margin in the next answer, but [the correction did not fit](#a-correction-that-did-not-fit), so the user got no answer. [What to do about that](#next-avoid-corrections-that-do-not-fit) is next.
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested.** Step 3, trying it with Groq, has started. Its first answer led to the [check of calculations](#the-check-of-calculations). That check found a wrong margin in the next answer, but [the correction did not fit](#a-correction-that-did-not-fit), so the user got no answer. Two rules that [refused correct answers](#correct-answers-that-were-refused) were changed after that. [What to do about corrections that do not fit](#next-avoid-corrections-that-do-not-fit) is next.
 
 ## Goal
 
@@ -21,10 +21,10 @@ The check is ordinary Python code. It uses no LLM, network or database.
 
 | Question | Decision |
 | --- | --- |
-| How does the model mark a calculated figure? | The word "calculated" right after it, as in "29.8% (calculated)", or in its table's column heading or row label. Since the first live answer, the calculation is needed too, and is repeated ([below](#the-check-of-calculations)) |
+| How does the model mark a calculated figure? | The word "calculated" right after it, as in "29.8% (calculated)", or in its table's column heading or row label. Since the first live answer, the calculation is needed too, and is repeated ([below](#the-check-of-calculations)). Since the change [below](#correct-answers-that-were-refused), the mark may also come later in the same sentence, if a calculation gives exactly that figure |
 | Which numbers count as figures? | All except years, dates, passage IDs, names such as "10-K" and "Windows 11", and whole numbers up to 10 without a unit |
 | May the model round, such as "$34.6 billion" for "$34,550 million"? | Yes, if the passage's figure rounds to exactly what the answer says. The unit must be right too |
-| When may an answer leave out the minus sign or brackets? | When its words give the direction: "a loss of $924 million", "spent $131.8 billion". Filings also put ordinary spending in brackets, so a stricter rule would reject correct answers about capital expenditures |
+| When may an answer leave out the minus sign or brackets? | When its words give the direction: "a loss of $924 million", "spent $131.8 billion". Filings also put ordinary spending in brackets, so a stricter rule would reject correct answers about capital expenditures. The usual expense rows, such as R&D, need no such words ([below](#correct-answers-that-were-refused)) |
 | What happens when an answer fails? | Tell the model what is wrong and let it correct the answer once. If that fails too, the user gets an `AssistantError`. Three requests are kept for the answer instead of two, so at most 9 per question |
 | When may an answer have no citations? | Only if it has no figures and the model sets the new field `answered` to false, because the filings do not answer the question or it must decline |
 | What does the `quote` field become? | It was removed in step 2. In the Amazon answer, the quotes were about a third of the output tokens |
@@ -165,6 +165,8 @@ The Amazon question's second try, on 2026-12-24, by our estimate:
 
 #### Correct answers that were refused
 
+**Fixed on 2026-12-24**, with two rule changes that the user approved ([below](#the-two-rule-changes)). What follows first is how it was before.
+
 Found on 2026-12-24 with `backend/notebooks/research_pipeline.ipynb`. **Two questions that need a calculation gave no answer in three live runs.** The first run's output was not kept. In the other two, the check refused figures that are right:
 
 | Question | Requests, tokens | Wrongly refused |
@@ -176,7 +178,7 @@ The first answer to the R&D question also had a real fault: 10.1% without a mark
 
 Both causes were then reproduced without Groq, with the real passages:
 
-**1. The mark must be directly after the figure.** The model often writes it at the end of the sentence:
+**1. The mark had to be directly after the figure.** The model often writes it at the end of the sentence:
 
 | Answer, with `109,158 / 416,161 = 26.2% [P6]` in `calculations` | Result |
 | --- | --- |
@@ -185,22 +187,43 @@ Both causes were then reproduced without Groq, with the real passages:
 
 The problem that the model gets says "write (calculated) after it". It had done that, so it could not tell what to change.
 
-**2. An expense in brackets cannot be used in a calculation.** Apple's segment table (fiscal 2025, page 47) has R&D as `(34,550)`:
+**2. An expense in brackets could not be used in a calculation.** Apple's segment table (fiscal 2025, page 47) has R&D as `(34,550)`:
 
 | Calculation | Result |
 | --- | --- |
 | `34,550 / 416,161 = 8.3%` | Refused: "34,550 is not in P4", because the check reads it as negative |
 | `(34,550) / 416,161 = 8.3%` | Refused: "it is -8.3%, not 8.3%" |
 
-- **No way of writing it passes** with the positive share that an analyst expects. The first message asks for the brackets, and so leads to the second.
-- **The same happens with** "Selling and marketing" and "General and administrative", which are not in the list `SPENDING` in `figures.py`, and with "Cost of sales". "Cost" is in the list, but "sales" comes after it, and the last word counts.
-- **In a sentence it depends on the words before it.** "R&D expense was $34,550 million" passes. "8.3% of net sales ($34,550 million of $416,161 million)" does not, because "sales" is the last word that gives a direction.
+- **No way of writing it passed** with the positive share that an analyst expects. The first message asks for the brackets, and so leads to the second.
+- **The same happened with** "Selling and marketing" and "General and administrative", which are not in the list `SPENDING` in `figures.py`, and with "Cost of sales". "Cost" is in the list, but "sales" comes after it, and the last word counts.
+- **In a sentence it depended on the words before it.** "R&D expense was $34,550 million" passes. "8.3% of net sales ($34,550 million of $416,161 million)" does not, because "sales" is the last word that gives a direction.
 
-**Not decided.** The rules were settled with the user, so ask first. Suggestion:
+##### The two rule changes
 
-- **The mark:** accept it anywhere later in the same sentence, if a calculation gives exactly that figure. The calculation is the real proof. If the [program fills in the results](#next-avoid-corrections-that-do-not-fit), it can also write the mark, and this problem is gone.
-- **The brackets:** treat the usual expense rows as spending, "Cost of sales" included, for calculations and for sentences. Letting the program do the arithmetic does not solve this one. A real loss, such as `(924)` for operating income, must still be refused as a positive figure.
-- Add the sentences above to the tests first.
+The user approved both on 2026-12-24:
+
+- **The mark** counts anywhere later in the same sentence, if a line in `calculations` gives exactly that figure. Exactly means not rounded further: with a line that gives 3,180, "$3.18 billion" passes and "$3.2 billion" does not. A mark directly after the figure still allows rounding. The reason is that a later mark may belong to another figure.
+- **The usual expense rows** count as spending when their amount is in brackets: R&D, cost of sales or revenue, selling (or sales) and marketing, and general and administrative. `34,550 / 416,161`, `(34,550) / 416,161` and "8.3% of net sales ($34,550 million of $416,161 million)" all pass. A real loss, such as `(924)` for operating income, is still refused as a positive figure.
+
+The [README](../../backend/app/grounding/README.md#expenses-in-brackets) has the rules with examples.
+
+**Tested without Groq:**
+
+- The sentences above were added as failing tests first. No existing test had to change.
+- The three saved Amazon answers give the same results as before. So do 6,963 copies of them with one planted mistake each: a changed digit, or a sign or citation taken out. The old and the new code were compared on all of them. Two messages to the model are worded differently.
+- In the 25 filings, only two kinds of rows are affected: 60 amounts in Apple's segment tables, and 7 of Amazon's percentage changes, such as `(4)`. "Rose 4%" is still refused for those.
+- The new code was broken on purpose in 30 ways, and each made at least one test fail. At first, 8 of 32 did not. Two of those showed conditions that were not needed, which were removed, and six showed missing tests.
+
+**With Groq,** both questions got an answer, each after one correction. Every figure was checked against the cited pages, and is right:
+
+| Question | Requests, tokens | Answer |
+| --- | --- | --- |
+| Apple's R&D | 3, 14,170 | $31.4 billion to $34.6 billion, $3.2 billion more. 8.0% of net sales in 2024, and 8.3% in 2025 |
+| Apple's Services | 4, 10,781 | $96,169 million to $109,158 million, $12,989 million more. 24.6% of net sales in 2024, and 26.2% in 2025 |
+
+- **The R&D answer needed both changes.** The old rules find four problems in it. The Services answer would have passed the old rules too, because its marks came directly after the figures.
+- **Both first answers were sent back.** The first one about R&D had figures in its text without a citation or mark. The first one about Services was right, with three right calculations, but had no "(calculated)" anywhere. That costs a request, and is not covered by the two changes. If the [program fills in the results](#next-avoid-corrections-that-do-not-fit), it can also write the mark.
+- **Groq rejected one response** to the Services question, which was empty. The spare request covered it.
 
 **What did work with Groq, for the first time:** the request for a correction was accepted both times, and the model did change its answer. A question about buying NVIDIA stock was declined with `answered` set to false, in each of two runs. A question without a calculation passed on the first try, in 2 requests and 4,714 tokens.
 
@@ -216,6 +239,18 @@ The problem that the model gets says "write (calculated) after it". It had done 
    - Do it only for corrections at first. Between searches, the model may need its earlier reasoning.
 3. **Log what Groq says when it refuses a request.** `answer_question` in `agent.py` turns the error with status 413 into a message for the user, and its `body` is lost. It would show what Groq counts.
 4. **Accept `Item 8` as a section.** Groq compares the call with the list of allowed names, and rejects it before our code runs. If `section` were plain text, the tool could translate it. This cost one request in two of the three Amazon runs.
+
+##### What to build to finish this phase
+
+**Recommended on 2026-12-24, after the live runs above, and not confirmed by the user yet.** The aim is to close Phase 7 with as little new work as possible.
+
+- **Instead of 1: let the program repair small slips.** The model keeps writing its calculations as it does now, so nothing about the prompt or the format has to be settled. The program changes the answer only in two cases, and logs each change:
+  - **The last digit is one off,** as in 27.2% for 27.1%. It puts the right result in the line and at the marked figure. All three wrong margins seen so far were like this.
+  - **The mark is missing,** but the figure is exactly the result of a right calculation. It adds "(calculated)". This was the only fault in the first answer about Apple's Services.
+  - Anything else still goes back to the model, such as a result that is further off or a figure that is not in its passage. The repaired answer goes through the whole check again.
+- **Build 2, 3 and 4 as they are.** They are small. 2 is the one that makes a correction fit.
+- **Then ask the 10 brief questions,** and one outside the filings. A right answer, a partial one that says what is missing, and a clear message instead of an answer all count as safe. An invented or wrong statement does not. Questions 6 and 9 cover all five companies, and may be too large for Groq's free plan. If so, write that down as a limit, and do not build around it.
+- **Leave everything else for later,** such as checking rows and columns, and the [faster search](retrieval.md#searching-faster).
 
 **Check:** with the saved answer, no correction is needed for the margin. With another mistake planted in it, the request for the correction is under 8,000 tokens, although every passage is cited.
 
@@ -235,10 +270,11 @@ The `calculations` in both files are not from the model, which was not asked for
 
 ## Known limits
 
+- **A mark in the same sentence can cover a wrong figure,** if that figure is exactly the result of a calculation. A rounded one is not enough: "Net sales grew 10%, and R&D grew 10.1% (calculated)" is refused if net sales did not grow 10%.
 - **A calculation may use the wrong figures.** If they are in the cited passage and the arithmetic is right, it passes, even for another year or segment.
 - **One calculation can cover two figures.** If two margins are both 2.9%, a line for one is enough.
 - **Whole numbers up to 10, and 100, count as part of the formula.** An amount of 5 in a table in millions is therefore read as 5, and the calculation is reported as wrong.
-- **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word. It [happened](#correct-answers-that-were-refused), and one more word is not always enough.
+- **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word. The usual expense rows no longer depend on it, but others still do, such as "Other corporate expenses, net".
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.
 - **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says. An answer can even contradict its own table, which [happened live](#a-correction-that-did-not-fit).

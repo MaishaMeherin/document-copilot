@@ -319,5 +319,6 @@ For comparison, one search with the whole question finds 26 in its top 5 and 46 
 Three questions, each asked twice, for Apple and Amazon in all five years. The two searches gave the same chunks in the same order every time. The times leave out finding the filings and loading the passages.
 
 - **Suggestion:** 4 connections. Sending the settings once costs nothing, and is worth doing anyway.
+- **When:** in Phase 8 or later, recommended on 2026-12-24 and not confirmed by the user yet. In the last live questions, waiting for Groq took 31 to 106 seconds, so 3 seconds less for a search would hardly be noticed. Start with sending the settings once, which needs no extra connections.
 - **The catch:** each search then uses twice as many connections, which matters when several people use the chat. The database allows 60 in total.
 - **Not worth running in parallel:** the requests to Groq, because each depends on the reply before it and the limit is tokens per minute, and the grounding check, which takes about 5 milliseconds.

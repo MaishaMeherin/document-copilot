@@ -132,7 +132,7 @@ flowchart TD
     L -->|"correct results"| N
     F --> N{"<b>3.3</b> Where is each<br/>figure from?"}
     N -->|"in the passage cited,<br/>same unit and sign"| OK["Supported"]
-    N -->|"marked (calculated),<br/>and a calculation gives it"| OK
+    N -->|"marked (calculated) in<br/>its sentence or table, and<br/>a calculation gives it"| OK
     N -->|"neither"| BAD
     I -->|"no"| BAD["Problem, written as a<br/>sentence for the model"]
     L -->|"no"| BAD
@@ -209,12 +209,12 @@ There is only one correction, because each one costs a full request. The rejecte
 | The arithmetic is right | That the right figures were used |
 | | That a claim in words is true |
 
-**It is also too strict in two cases,** seen on 2026-12-24. Both refuse a correct answer, and neither is fixed yet:
+**It can also be too strict.** Two cases that refused correct answers were fixed on 2026-12-24:
 
-- "(calculated)" at the end of the sentence, and not directly after the figure.
-- A calculation with an expense that its table has in brackets, such as `(34,550)` for R&D.
+- "(calculated)" may now come later in the sentence, if a calculation gives exactly that figure.
+- An expense that its table has in brackets, such as `(34,550)` for R&D, may be used as 34,550. A real loss may not.
 
-The [grounding README](../grounding/README.md) has all the rules with examples, and the [plan](../../../docs/plans/grounding.md#correct-answers-that-were-refused) has the details of these two cases.
+A calculated figure without any mark is still sent back, even if its calculation is right. The [grounding README](../grounding/README.md) has all the rules with examples, and [what is still refused](../grounding/README.md#what-it-still-wrongly-refuses).
 
 ## Stage 4: Show and save
 

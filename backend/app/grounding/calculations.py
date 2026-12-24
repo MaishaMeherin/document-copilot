@@ -4,7 +4,7 @@ import ast
 import operator
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from app.grounding.figures import (
@@ -114,18 +114,29 @@ def check_calculation(
     numbers = iter(range(len(inputs)))
     tree = INPUT.sub(lambda match: f"x{next(numbers)}", formula).replace("^", "**")
     is_times_100 = any(each.text == "100" for each in inputs)
+    # An expense may keep its brackets, but it is still an amount that was spent.
+    positive = [
+        replace(each, value=abs(each.value)) if is_expense(each, sources) else each
+        for each in inputs
+    ]
     try:
         body = ast.parse(tree, mode="eval").body
-        values = [
-            evaluate(body, {f"x{i}": get_value(each, scale) for i, each in enumerate(inputs)})
-            # As in "24,631 / 90,757 * 100 = 27.1%".
-            * (PERCENT if result.is_percent and is_times_100 else 1)
-            for scale, unknown in missing.items()
-            if not unknown
-        ]
-        if any(gives(value, result, get_units(result)) for value in values):
-            return Calculation(tuple(values), result)
-        right = describe_value(values, result)
+        as_written, as_spent = (
+            [
+                evaluate(body, {f"x{i}": get_value(each, scale) for i, each in enumerate(version)})
+                # As in "24,631 / 90,757 * 100 = 27.1%".
+                * (PERCENT if result.is_percent and is_times_100 else 1)
+                for scale, unknown in missing.items()
+                if not unknown
+            ]
+            for version in (inputs, positive)
+        )
+        if any(gives(value, result, get_units(result)) for value in as_written + as_spent):
+            # Even if the line says -8.3%, the answer may say "8.3% of net sales".
+            size = replace(result, is_negative=False)
+            same = [value for value in as_spent if gives(abs(value), size, get_units(size))]
+            return Calculation(tuple(as_written + same), result)
+        right = describe_value(as_written + as_spent, result)
     except (SyntaxError, ValueError, ArithmeticError, RecursionError):
         return unreadable
     return Calculation(
@@ -170,8 +181,21 @@ def is_known(given: Input, scale: int, sources: Iterable[Source]) -> bool:
     return given.is_constant or any(
         has_same_amount(given, scale, source, source_scales)
         # Filings put spending in brackets, and it is used as a positive figure.
-        and (source.is_negative in (None, given.value < 0) or source.has_negative_words)
+        and (
+            source.is_negative in (None, given.value < 0)
+            or source.has_negative_words
+            or (source.is_expense and not given.is_percent)
+        )
         for source, source_scales in sources
+    )
+
+
+def is_expense(given: Input, sources: Iterable[Source]) -> bool:
+    """Whether it has the brackets of an expense in a passage, and not those of a loss."""
+    return not given.is_percent and any(
+        source.is_expense and has_same_amount(given, given.scale or scale, source, [scale])
+        for source, source_scales in sources
+        for scale in source_scales
     )
 
 
@@ -209,6 +233,15 @@ def gives(value: Decimal, figure: Figure, units: Iterable[Decimal | int]) -> boo
     return any(round_like(abs(value) / unit, figure.value) == figure.value for unit in units)
 
 
+def is_stated(figure: Figure, result: Figure | None, units: Iterable[Decimal | int]) -> bool:
+    """Whether the figure is the result that a line gives, and not a rounded one."""
+    return result is not None and any(
+        figure.value * unit == result.value * result_unit
+        for unit in units
+        for result_unit in get_units(result)
+    )
+
+
 def get_units(figure: Figure, otherwise: Iterable[int] = ANY_SCALE) -> Iterable[Decimal | int]:
     """Return what the figure may be counted in, for one that has no unit of its own."""
     return (PERCENT,) if figure.is_percent else figure.scales or otherwise
@@ -230,5 +263,5 @@ def describe_missing(text: str, missing: Sequence[Input], ids: Sequence[str]) ->
     where = f"not in {' or '.join(ids)}" if ids else "not from a passage, because it cites none"
     return (
         f'"{text}" in `calculations` uses {figures}, which is {where}. Use the figures exactly as '
-        "the passage has them, with their brackets, and cite the passage."
+        "the passage has them, with the brackets of a loss, and cite the passage."
     )

@@ -8,7 +8,13 @@ prove that it is the right year or segment.
 from collections.abc import Mapping, Sequence
 
 from app.assistant.outputs import GroundedAnswer
-from app.grounding.calculations import Calculation, check_calculations, get_units, gives
+from app.grounding.calculations import (
+    Calculation,
+    check_calculations,
+    get_units,
+    gives,
+    is_stated,
+)
 from app.grounding.figures import (
     SMALL,
     Figure,
@@ -82,12 +88,18 @@ def check_figure(
     found: Mapping[str, Sequence[Source]],
     calculations: Sequence[Calculation],
 ) -> str | None:
-    if figure.is_marked_calculated and any(
-        gives(value, figure, get_units(figure, scales))
+    units = get_units(figure, scales)
+    if any(
+        gives(value, figure, units)
         for calculation in calculations
+        # A later mark may belong to another figure, so only the exact result counts then.
+        if figure.is_marked_calculated
+        or (figure.is_marked_later and is_stated(figure, calculation.result, units))
         for value in calculation.values
     ):
         return None
+    if not figure.passage_ids and figure.is_marked_later and not figure.is_marked_calculated:
+        return f"{figure.text} has no citation, and no line in `calculations` gives exactly that."
     if not figure.passage_ids and not figure.is_marked_calculated:
         return f"{figure.text} has no citation, and is not marked as (calculated)."
     known = [passage_id for passage_id in figure.passage_ids if passage_id in found]
@@ -102,7 +114,7 @@ def check_figure(
     return (
         f"{figure.text} is not in {' or '.join(known)}, which you cite for it. Check the digits, "
         "the unit, the minus sign and the passage ID. If you calculated it, write (calculated) "
-        "after it, and add the calculation to `calculations`."
+        "directly after it, and add the calculation to `calculations`."
     )
 
 
@@ -129,6 +141,9 @@ def has_same_sign(source: Figure, figure: Figure) -> bool:
     if source.is_negative is None or figure.is_negative is None:
         return True
     if source.is_negative == figure.is_negative:
+        return True
+    # An expense in brackets is still an amount that was spent, whatever the answer calls it.
+    if source.is_expense and not figure.is_percent:
         return True
     # One has a minus sign or brackets. The other must then say it in words, such as "a loss of".
     return figure.has_negative_words if source.is_negative else source.has_negative_words
