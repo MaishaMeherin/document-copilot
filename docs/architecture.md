@@ -99,7 +99,7 @@ Supabase is responsible for authentication and durable product state. Browser ac
 6. FastAPI verifies the token with Supabase Auth before doing any retrieval or LLM work.
 7. FastAPI creates a request-scoped context containing the authenticated user, chat thread, Supabase client, retrieval service, citation policy, and LLM settings.
 8. A PydanticAI agent retrieves relevant document chunks, generates a grounded answer, and returns typed output containing answer text and citations.
-9. The grounding check compares the answer with those chunks. An answer that fails is corrected once, or replaced by an error message.
+9. The grounding check compares the answer with those chunks. Two small slips are repaired. Any other answer that fails is corrected once, or replaced by an error message.
 10. FastAPI streams assistant message parts back to the browser in the format expected by the AI SDK client.
 11. FastAPI persists the final user message, assistant message, cited chunks, and usage metadata to Supabase.
 
@@ -141,7 +141,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks every answer. The agent is not connected to the chat yet (Phase 8). The [assistant README](../backend/app/assistant/README.md) shows the whole pipeline in diagrams, and `backend/notebooks/research_pipeline.ipynb` runs it one step at a time.
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks the figures, calculations, quotes and citations of every answer, but **not claims in other words** ([open](todo.md#open-from-phase-7)). The agent is not connected to the chat yet (Phase 8). The [assistant README](../backend/app/assistant/README.md) shows the whole pipeline in diagrams, and `backend/notebooks/research_pipeline.ipynb` runs it one step at a time.
 
 Recommended backend modules:
 
@@ -158,7 +158,7 @@ backend/app/
 ├── assistant/
 │   ├── agent.py                # The agent, its two tools, and answer_question
 │   ├── context.py              # Which passages the model sees, so that they fit in one request
-│   ├── groq_limits.py          # Groq's limits: caps, waiting, and estimating tokens
+│   ├── groq_limits.py          # Groq's limits: caps, waiting, and counting tokens
 │   ├── deps.py                 # What the tools need for one question
 │   ├── outputs.py              # GroundedAnswer and Citation
 │   └── instructions.md         # System instructions and product contract
@@ -171,6 +171,7 @@ backend/app/
 ├── grounding/
 │   ├── calculations.py         # Repeats the calculations that the model gives
 │   ├── figures.py              # Finds the figures in a text, with their unit, sign and citation
+│   ├── repairs.py              # Puts two small slips right, so that the model need not
 │   └── validator.py            # Compares an answer's citations and figures with its passages
 └── database/
     ├── supabase.py             # Supabase client construction
@@ -189,6 +190,9 @@ class DocumentAgentDeps:
     retriever: DocumentRetriever
     passages: dict[str, SourcePassage]  # every passage shown to the model, by short ID
     visible: list[str]  # the IDs of those that it still sees, oldest first
+    keep: list[str]  # what the model asked to keep with its last tool call
+    cited: list[str]  # what an answer that failed the check cites
+    dropped: list[list[str]]  # taken out of a request that Groq refused as too large
     has_failed_check: bool  # whether an answer already failed the check: only one correction
 
 
@@ -209,17 +213,18 @@ The agent has two tools:
 
 | Tool | Returns |
 | --- | --- |
-| `search_filings(query, keep, tickers, fiscal_years, section)` | Up to 10 passages in full. Up to 10 filings are searched [one by one](../backend/app/retrieval/README.md), so that each gets a share. If no filing matches the filters, a message saying which filings there are |
+| `search_filings(query, keep, tickers, fiscal_years, section)` | Up to 10 passages in full. Up to 10 filings are searched [one by one](../backend/app/retrieval/README.md), so that each gets a share. If no filing matches the filters, a message saying which filings there are. `section` may be a name such as `risk_factors`, or "Item 1A" |
 | `read_surrounding_chunks(passage_id, keep)` | The passages just before and after one that was already shown, because a figure is often in the table next to the text |
 
-`keep` lists the earlier passages that the model still needs. When there is no room for new passages, the others are taken out of the conversation, oldest first, because Groq refuses any request over 8,000 tokens, however long you wait. New passages that still do not fit are left out, and the model is told which filings they were from. Removed passages stay in `passages`, so a citation can still be checked.
+`keep` lists the earlier passages that the model still needs. When there is no room for new passages, the others are taken out of the conversation, oldest first, because Groq refuses any request over 8,000 tokens, however long you wait. New passages that still do not fit are left out, and the model is told which filings they were from. Removed passages stay in `passages`, so one that is found again keeps its ID, but an answer may no longer cite them.
 
 `answer_question` in `agent.py` is the only way to run the agent, because it applies the limits:
 
 - **At most 6 tool calls and 9 model requests per question.** Groq allows 100 requests a day.
-- **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left. A request to correct an answer is brought down to about 6,000, by removing passages that the answer does not cite, because the model has to write the whole answer again.
+- **At most about 7,000 tokens per request.** Groq reports the size of each request, and the size of new passages is estimated. Room is also reserved for the tool calls that are left. A request to correct an answer is brought down to about 6,000, by removing passages that the answer does not cite, because the model has to write the whole answer again. Its earlier reasoning is left out too. **Groq counts requests as larger than this estimate,** so it still refuses some ([numbers](plans/grounding.md#the-size-that-groq-counts)).
+- **A request that Groq refuses as too large is made smaller.** `make_smaller` in `context.py` reads from Groq's message how many tokens were too many, takes out passages with at least that many, and sends the request again, at most twice. Passages that the model did not `keep` go first, and those that a rejected answer cites always stay. The model is told which were taken out. If that is not possible, the user gets a message.
 - **The last three requests are for the answer.** Each tool result says how many calls are left, and after the sixth, Groq is told to call the answer tool by name. Without this, the model used its last request for another search and gave no answer. One is to give it, one to correct it, and one is a spare, because Groq sometimes rejects an answer whose tool call is malformed.
-- **It only returns an answer that passed the [grounding check](../backend/app/grounding/README.md).** The model may correct a failed one once. If that fails too, the user gets a message instead of the answer.
+- **It only returns an answer that passed the [grounding check](../backend/app/grounding/README.md).** The program repairs two small slips itself: a calculated result whose last digit is one off, and a missing "(calculated)". For anything else, the model may correct its answer once. If that fails too, the user gets a message instead of the answer.
 - **It waits for the limit per minute.** When Groq says to wait up to a minute, the agent does, logs `waiting_for_groq`, and sends the same request again, up to three times. The Groq library's own waiting is turned off, because it is silent. For a longer wait, which means the daily limit, the user gets a message instead.
 
 The instructions, in `instructions.md`, encode the product contract:
@@ -280,7 +285,7 @@ Recommended backend units:
 
 ## Streaming Contract
 
-The frontend should receive incremental assistant output, not wait for a full answer. FastAPI should expose a streaming endpoint that emits AI SDK-compatible message parts.
+The frontend should show progress while the agent works, because an answer can take minutes. The answer itself arrives once it is checked and saved. FastAPI should expose a streaming endpoint that emits AI SDK-compatible message parts.
 
 Recommended endpoint:
 
@@ -311,7 +316,7 @@ The other chat endpoints return JSON with camelCase fields:
 
 Streaming responsibilities:
 
-- Send text deltas as the answer is generated.
+- Send progress while the agent works, and the answer's text only after it passed the grounding check. The model's raw text could show a claim that the check then refuses.
 - Send citation/source metadata as structured parts once available.
 - Send clear error events for authentication failures, missing threads, retrieval failures, and grounding failures.
 - Check the token, request body and thread before streaming starts, while an error status can still be sent. Later failures arrive as an `error` event with a generic message.
@@ -378,11 +383,14 @@ The backend should enforce these invariants:
 - Every citation maps to a retrieved source passage.
 - Every figure is in the passage cited for it, or is marked as calculated.
 - Every calculated figure is the result of a calculation that the backend has repeated, with figures from the cited passages.
+- Words in quotation marks are in the passage cited for them.
 - Cited passages include enough metadata for the frontend to show company, filing, date, page or section, and excerpt.
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the `passages` in the agent's dependencies and repeats its calculations. The model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model gives no quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
+`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the passages that the model still sees, repeats its calculations, and looks up the words in quotation marks. `repair_slips` in `grounding/repairs.py` puts two small slips right, and the result must pass the whole check. Otherwise the model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model is not asked for quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
+
+**Claims without figures are only checked for a citation.** So an answer can misstate a passage in words and still be shown, which [happened live](plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) in three answers on 2026-12-24. What to do about it is an [open decision](todo.md#open-from-phase-7), for after Phases 8 and 9.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 

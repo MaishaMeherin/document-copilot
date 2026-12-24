@@ -32,6 +32,7 @@ flowchart TD
     end
 
     W --> G
+    G -->|"only small slips:<br/>the program repairs them"| V
     G -->|"no, first time:<br/>list of problems"| A
     G -->|"no, second time"| X["<b>3.8</b> An error message,<br/>and never the answer"]
     G -->|"yes"| V["<b>4.1</b> Answer with<br/>its sources"]
@@ -116,9 +117,17 @@ The model has two tools, and one way to answer:
 | --- | --- |
 | 100 requests a day | At most 9 for each question: up to 6 tool calls, and 3 kept for the answer |
 | 8,000 tokens a minute | Waits as long as Groq asks, up to a minute at a time |
-| 8,000 tokens in one request | Takes out earlier passages that the model no longer needs, oldest first |
+| 8,000 tokens in one request | Takes out earlier passages that the model no longer needs, oldest first. If Groq still refuses, takes out more and sends it again, at most twice |
 
-A passage that was taken out can still be checked, because our code keeps it. The code is in [`groq_limits.py`](groq_limits.py) and [`context.py`](context.py).
+**This does not always work.** Groq counts a request as larger than its text, by 1,900 to 3,100 tokens in the ones that it refused on 2026-12-24. It is [not known why](../../../docs/plans/grounding.md#the-size-that-groq-counts). So when Groq refuses one, `make_smaller` reads from its message how many tokens were too many, and takes out passages with at least that many:
+
+1. First those that the model did not list in `keep` with its last tool call, oldest first.
+2. Then the others, oldest first.
+3. Never one that a rejected answer cites.
+
+The model gets a note that says which were taken out, and that it may search again. If this cannot free enough, or Groq refuses a third time, the analyst gets a message.
+
+A passage that was taken out keeps its ID, in case it is found again. **The model may not cite it any more,** because it would write about it from memory, which [went wrong live](../../../docs/plans/grounding.md#question-10-again). What a rejected answer cites is never taken out. The code is in [`groq_limits.py`](groq_limits.py) and [`context.py`](context.py).
 
 ## Stage 3: Grounding checks the answer
 
@@ -148,9 +157,10 @@ flowchart TD
     class BAD,FAIL bad
 ```
 
-- **3.1 Citations:** each ID must be in the text, in the list of citations, and among the passages that the model was shown.
+- **3.1 Citations:** each ID must be in the text, in the list of citations, and among the passages that the model still sees.
 - **3.2 Calculations:** the figures must be in the passages cited, and the arithmetic must be right.
 - **3.3 Figures:** years, dates, names such as "10-K" and small whole numbers are skipped. All others need a source.
+- **Quotes:** words in quotation marks must be in the passage cited for them. The notebook does not show this.
 - **3.4 Verdict:** one problem is enough for the whole answer to fail.
 
 ### The example, checked by hand
@@ -178,7 +188,7 @@ The model writes each calculation as a line, such as this one from the saved ans
 
 1. Are `24,631` and `90,757` in `P5`? Yes.
 2. Is the result right? No: it is 27.1394%, so it rounds to 27.1%.
-3. The model is told: "it is 27.1%, not 27.2%. Correct it there and in the answer."
+3. The last digit is only one off, so the program corrects it, here and in the answer. If it were further off, the model would be told: "it is 27.1%, not 27.4%. Correct it there and in the answer."
 
 ### When an answer fails
 
@@ -190,15 +200,17 @@ stateDiagram-v2
     state "AssistantError: a message,<br/>and no answer" as blocked
 
     [*] --> first
-    first --> shown: passes
+    first --> shown: passes, or only has small slips,<br/>which are repaired
     first --> second: fails, and gets the<br/>list of problems
-    second --> shown: passes
+    second --> shown: passes, or is repaired
     second --> blocked: fails again
     shown --> [*]
     blocked --> [*]
 ```
 
-There is only one correction, because each one costs a full request. The rejected answer is in the log line `answer_failed_check`, and in section 2.3 of the notebook, but the analyst never gets it.
+**Small slips are repaired by the program:** a calculated result whose last digit is one off, and a missing "(calculated)". The [grounding README](../grounding/README.md#small-slips-are-repaired) has the rules. The repaired answer goes through the whole check again.
+
+There is only one correction by the model, because each one costs a full request. Its earlier reasoning is not sent with it, to save room. The rejected answer is in the log line `answer_failed_check`, and in section 2.3 of the notebook, but the analyst never gets it.
 
 ### What it proves, and what it does not
 
@@ -207,14 +219,14 @@ There is only one correction, because each one costs a full request. The rejecte
 | The passage exists, and the model was shown it | That it is the best passage |
 | The number is in that passage | That it is from the right row or year |
 | The arithmetic is right | That the right figures were used |
-| | That a claim in words is true |
+| The words in quotation marks are in that passage | That a claim in other words is true. [This went wrong live](../../../docs/plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes), three times |
 
 **It can also be too strict.** Two cases that refused correct answers were fixed on 2026-12-24:
 
 - "(calculated)" may now come later in the sentence, if a calculation gives exactly that figure.
 - An expense that its table has in brackets, such as `(34,550)` for R&D, may be used as 34,550. A real loss may not.
 
-A calculated figure without any mark is still sent back, even if its calculation is right. The [grounding README](../grounding/README.md) has all the rules with examples, and [what is still refused](../grounding/README.md#what-it-still-wrongly-refuses).
+The [grounding README](../grounding/README.md) has all the rules with examples, and [what is still refused](../grounding/README.md#what-it-still-wrongly-refuses).
 
 ## Stage 4: Show and save
 
@@ -232,6 +244,9 @@ These lines appear below the cells in 2.2 and stage 5, and when you run [`ask.py
 | `search_filings`, `read_surrounding_chunks` | 1 | What the model looked up |
 | `passages_shown` | 1 to 2 | `new`: passages it got. `left_out`: no room for these. `removed`: taken out to make room |
 | `answer_passed_check` | 3 | `answered=False` means that it said the filings do not answer it, or declined |
+| `answer_repaired` | 3 | The program repaired small slips. `changes` lists them, and `answer` is what the model wrote |
+| `request_made_smaller` | 2 | Groq refused a request, by `over_by` tokens. The passages in `removed` were taken out, and it is sent again |
+| `request_too_large` | 2 | Groq refused a request, and it could not be made smaller. `groq_says` has the size that it counted |
 | `answer_failed_check` | 3 | The rejected answer, and its problems |
 | `made_room` | 3 | Passages taken out so that the correction fits |
 

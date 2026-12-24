@@ -1,16 +1,18 @@
 # Grounding
 
-Compares a finished answer with the passages that the agent was shown, repeats its calculations, and lists what does not hold. It is ordinary Python: no LLM, network or database. The agent runs it on every answer, before anyone sees it.
+Compares a finished answer with the passages that the model still sees, repeats its calculations, looks up its quotes, and lists what does not hold. It is ordinary Python: no LLM, network or database. The agent runs it on every answer, before anyone sees it.
 
 - [`validator.py`](validator.py): `find_problems` compares the answer with the passages.
 - [`calculations.py`](calculations.py): repeats the calculations that the model gives.
+- [`repairs.py`](repairs.py): `repair_slips` puts [two small slips](#small-slips-are-repaired) right.
+- [`quotes.py`](quotes.py): `check_quotes` looks up the words in [quotation marks](#quotes).
 - [`figures.py`](figures.py): finds the numbers in a text, each with its unit, sign, citation and mark.
 
 ## How the check works
 
 ```mermaid
 flowchart TD
-    A["Answer, and the passages<br/>shown for this question"] --> I{"Do the passage IDs match<br/>in the text, the list<br/>and the passages?"}
+    A["Answer, and the passages<br/>that the model still sees"] --> I{"Do the passage IDs match<br/>in the text, the list<br/>and the passages?"}
     A --> F["Find every number<br/>in the text"]
     I -->|"no"| P["Problem"]
     F --> S{"Year, date, name, or<br/>up to 10 without a unit?"}
@@ -28,11 +30,30 @@ flowchart TD
     C -->|"yes"| R{"In a cited passage, with<br/>the right unit and sign?"}
     R -->|"yes"| K
     R -->|"no"| P
+    A --> W["Find the words in<br/>quotation marks"]
+    W --> Y{"In a passage<br/>cited for them?"}
+    Y -->|"yes"| K
+    Y -->|"no"| P
 ```
 
 `find_problems` returns one sentence for each problem, written for the model. An empty list means that the answer passes.
 
 An answer without any citation passes only if `answered` is false and it has no figures.
+
+## Quotes
+
+Words in quotation marks must be in a passage that is cited for them, in the same order.
+
+| In the answer | Result |
+| --- | --- |
+| "decreased driven by the impact of scaling our AI infrastructure" | Accepted if the passage has these words |
+| Other capitals, spaces, dashes or punctuation | Accepted |
+| "could affect ... margin trends", or "scaling [its] AI infrastructure" | Accepted if the passage has the parts in this order |
+| The name of a heading above the passage | Accepted |
+| "reduced operating margins", when the passage says "reducing operating margins" | Refused |
+| The right words, with another passage cited, or none | Refused |
+
+The citation is found as for a figure: the next one in the sentence, or else the one before. The model is told to use its own words without quotation marks instead.
 
 ## Calculations
 
@@ -65,10 +86,39 @@ The formula is read with Python's `ast`, and only these signs are carried out. N
 
 `check_answer` in [`agent.py`](../assistant/agent.py) runs the check:
 
-1. The model gets the list of problems, and may correct its answer once. If there is no room for that in Groq's 8,000 tokens, passages that the answer does not cite are removed first, oldest first.
-2. If the corrected answer fails too, the user gets an `AssistantError` with a clear message, and never the answer.
+1. If its only problems are [small slips](#small-slips-are-repaired), the program repairs them, and the answer passes.
+2. Otherwise the model gets the list of problems, and may correct its answer once. Its earlier reasoning is not sent with that. If there is still no room in Groq's 8,000 tokens, passages that the answer does not cite are removed too, oldest first. If Groq still refuses the request, more of them are. If the model searches again first, the cited passages stay too.
+3. If the corrected answer fails too, the user gets an `AssistantError` with a clear message, and never the answer.
 
 Each failure is logged as `answer_failed_check`, with the answer, its calculations and its problems.
+
+## Small slips are repaired
+
+A correction costs a request, and may be too large for Groq. So the program repairs two slips itself. The user chose them on 2026-12-24.
+
+| Slip | Before | After |
+| --- | --- | --- |
+| The last digit of a calculated result is one off | `24,631 / 90,757 = 27.2% [P5]` and "27.2% (calculated)" | 27.1% in both places |
+| "(calculated)" is missing after the exact result of a right calculation | "26.2% of net sales [P6]" | "26.2% (calculated) of net sales [P6]" |
+
+**It is all or nothing.** The repaired answer must pass the whole check. If any other problem is left, the model gets its own answer back, with all the problems.
+
+**It must be clear which figure is meant.** The same number can be right in one place and wrong in another. To tell which calculation a figure is from, the program looks at:
+
+1. The passages cited in its cell of the table, or for it in the sentence. They must be those of the calculation.
+2. The other figures in its row, such as the operating income beside a margin.
+
+If two calculations are still possible, one of them wrong, it does not repair. In a sentence it never chooses between two, because the next citation may belong to another figure.
+
+**These go back to the model:**
+
+- A result that is further off, has the other sign, or should be 0.0%.
+- A result whose figures are not in the passage.
+- A marked figure that differs from its calculation, when the calculation is right.
+- A figure with both slips, so without a mark and one digit off.
+- A figure without a mark that is rounded further than its calculation.
+
+Each change is in the log line `answer_repaired`, with the answer as the model wrote it. The words around a figure are not changed.
 
 ## The rules
 
@@ -127,7 +177,8 @@ Two larger cases were fixed on 2026-12-24: a mark at the end of the sentence, an
 
 | Correct, but refused | Passes |
 | --- | --- |
-| "26.2% of net sales" without any mark, even with its calculation. Seen with Groq | "26.2% of net sales (calculated)" |
+| 'P1 does not mention "generative AI"', because the words are not in `P1` | The same without quotation marks |
+| "26% of net sales" without any mark, when the calculation gives 26.2%. With "26.2%", the [mark is added](#small-slips-are-repaired) | "26% (calculated) of net sales" |
 | "$3.2 billion more than in 2024 (calculated)", when the calculation gives 3,180 | "$3.2 billion (calculated) more than in 2024", or "$3,180 million more than in 2024 (calculated)" |
 | An expense in brackets in a row with another name, such as "Other corporate expenses, net", if no word near the figure says that it was spent | "Apple spent $7,458 million on it" |
 
@@ -137,7 +188,9 @@ Two larger cases were fixed on 2026-12-24: a mark at the end of the sentence, an
 - A calculation with figures from the wrong row or year, if they are in the cited passage and the arithmetic is right.
 - A wrong figure in the same sentence as a mark, if it happens to be exactly the result of a calculation.
 - The direction, if the words and the calculation differ: "fell 10.1%" passes when the calculation gives 10.1%, and not -10.1%.
-- A claim without figures that its passage does not support.
+- A quote that leaves out what comes just before or after it.
+- **A wrong year for a filing,** as in [an answer on 2026-12-24](../../../docs/plans/grounding.md#question-10-again).
+- **A claim without figures that its passage does not support.** This let wrong statements about Microsoft's margins through on 2026-12-24, [the last time](../../../docs/plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) after the instructions were made stricter.
 
 The [plan](../../../docs/plans/grounding.md#known-limits) has the full list, and how often a wrong digit slipped through in a test.
 
@@ -159,7 +212,7 @@ The [plan](../../../docs/plans/grounding.md#known-limits) has the full list, and
   uv run pytest tests/grounding
   ```
 
-  They use three real answers with their passages. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The others have wrong margins that the model gave: [two](../../tests/grounding/amazon_wrong_margins.json) and [one](../../tests/grounding/amazon_refused_correction.json).
+  They use four real answers with their passages, and two answers to question 10 from `evals/answers/` for the quotes. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The others have wrong margins that the model gave: [two](../../tests/grounding/amazon_wrong_margins.json), [one](../../tests/grounding/amazon_refused_correction.json) and [three](../../tests/grounding/amazon_three_slips.json).
 - **A correct answer is rejected:** first add its sentence to the tests, then change the rule. For a minus sign, the fix is usually one more word in a list.
 - **Do not import Pydantic AI here**, so that the check can be tested without the agent.
 
@@ -170,10 +223,11 @@ An answer from `answer_question` has already passed. To check another one:
 ```python
 from app.grounding.validator import find_problems
 
-problems = find_problems(answer, deps.passages)
+passages = {each: deps.passages[each] for each in deps.visible}
+problems = find_problems(answer, passages)
 ```
 
-`answer` is a `GroundedAnswer`, and `deps` is the `DocumentAgentDeps` made for that question. `deps.passages` also holds the passages that were removed to make room, so those can still be cited.
+`answer` is a `GroundedAnswer`, and `deps` is the `DocumentAgentDeps` made for that question. `deps.passages` also holds the passages that were removed to make room. The model no longer sees those, so it may not cite them.
 
 ## More detail
 

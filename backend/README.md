@@ -99,6 +99,8 @@ uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 
 Prints each step as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat does not use the agent yet.
 
+Add `--save answer.json` to keep the result, with all the passages that the model was shown. The file is also written when there is no answer.
+
 In a notebook, the same steps appear below the cell:
 
 ```python
@@ -109,6 +111,8 @@ await ask("How much did Apple spend on R&D in fiscal 2025?")
 
 To follow one question through the search, the agent and the grounding check, one step per cell, open `notebooks/research_pipeline.ipynb` with the `.venv` kernel. The [assistant README](app/assistant/README.md) explains the same steps with diagrams. Running all cells asks Groq two questions, and stops at section 2.2 if the answer to the first is refused. [Some correct answers](app/grounding/README.md#what-it-still-wrongly-refuses) are still sent back for a correction, which costs another request.
 
+To read the answers to the brief's 10 questions, with their passages and a verdict for each, open `notebooks/brief_questions.ipynb`. It reads the saved results in `evals/answers/`, where files that start with `round_2_` or `round_3_` are from the times that question 10 was asked again, and uses neither Groq nor the database.
+
 - **This calls Groq.** A question takes 2 to 9 requests of the 100 a day.
 - **`asking_groq` and `groq_replied`**: one request, and the tokens it took. A long gap between them is Groq working on its reply.
 - **`search_filings` and `passages_shown`**: what the model searched for, and the passages it got, by ID.
@@ -117,12 +121,14 @@ To follow one question through the search, the agent and the grounding check, on
 - **"Groq's daily limit was reached"**: it does not wait for that one. The message says when to try again.
 - **"The model gave no usable answer"**: it ran out of requests, or Groq rejected its answers. Ask again, or about fewer companies or years.
 - **"Groq rejected this response"**, in the token list: the model called a tool wrongly. The line shows what it wrote. It usually gets another try.
-- **`answer_failed_check`**: the answer had a figure or citation that its passages do not support, or a wrong calculation. The line lists the problems. The model may correct it once.
+- **`answer_failed_check`**: the answer had a figure, quote or citation that its passages do not support, or a wrong calculation. The line lists the problems. The model may correct it once.
+- **`answer_repaired`**: the program put [small slips](app/grounding/README.md#small-slips-are-repaired) right, and lists each change.
 - **`made_room`**: passages that the answer does not cite were removed, so that the correction fits.
-- **"This question needs more text than Groq accepts at once"**: a request was over 8,000 tokens. After an `answer_failed_check` line, it was the request to correct the answer.
+- **`request_made_smaller`**: Groq refused a request as too large, by `over_by` tokens. The passages in `removed` were taken out, and the request is sent again, at most twice.
+- **"This question needs more text than Groq accepts at once"**: a request was over 8,000 tokens by Groq's count, and could not be made small enough. The count is in the line `request_too_large`. It is [larger than our own estimate](../docs/plans/grounding.md#the-size-that-groq-counts), so this can happen with questions that need several searches. After an `answer_failed_check` line, it was the request to correct the answer. The line also has your Groq organisation's ID, so take that out before sharing it.
 - **"The model's answer did not match the filings, even after a correction"**: the second try failed too, so there is no answer. The `answer_failed_check` lines show both tries.
 
-Every figure in an answer is in the passage cited for it, or is the result of a calculation that was repeated. The [check](app/grounding/README.md) does not prove that a figure is from the right year or segment, so compare that with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
+Every figure in an answer is in the passage cited for it, or is the result of a calculation that was repeated. The [check](app/grounding/README.md) does not prove that a figure is from the right year or segment, and **claims without figures are not checked at all**. Three answers with [wrong claims](../docs/plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) have passed, so compare it with the filing before relying on it. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 
 ## Change the database
 
