@@ -8,7 +8,7 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 
 **Phase 7 is paused, not finished.** The user decided on 2026-12-24 to build the frontend (Phase 8) and deploy (Phase 9) first, and then come back to it. What is left is under [Open from Phase 7](#open-from-phase-7).
 
-**Next: Phase 8**, [cited answers in the chat](#phase-8-cited-answers-in-the-chat). Go in small steps and explain each one, because the user wants to understand everything.
+**Next: Phase 8**, [cited answers in the chat](#phase-8-cited-answers-in-the-chat). Start with a plan that splits its tasks into small pieces, each with its own check, and build after the user has approved it. The user reads the documentation afterwards, so long explanations along the way are not needed.
 
 **Know this before connecting the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure.
 
