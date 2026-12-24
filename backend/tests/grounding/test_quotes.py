@@ -30,6 +30,7 @@ def make_passage(text: str) -> SourcePassage:
         chunk_id=UUID(int=1),
         ticker="MSFT",
         company="Microsoft Corporation",
+        form="10-K",
         fiscal_year=2025,
         filing_date=date(2025, 7, 30),
         page=40,

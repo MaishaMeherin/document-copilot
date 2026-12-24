@@ -37,7 +37,12 @@ class Finder:
 
     def by_meaning(self, question: str, filters: SearchFilters) -> list[SourcePassage]:
         embedding = embed_question(self.model, question)
-        return self.find(lambda connection: search_by_meaning(connection, embedding, filters))
+
+        async def search(connection: AsyncConnection) -> list[UUID]:
+            [found] = await search_by_meaning(connection, embedding, [filters])
+            return found
+
+        return self.find(search)
 
     def by_keywords(self, question: str, filters: SearchFilters) -> list[SourcePassage]:
         return self.find(lambda connection: search_by_keywords(connection, question, filters))

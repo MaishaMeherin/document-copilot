@@ -187,11 +187,13 @@ def test_search_all_keeps_each_result_with_its_search(monkeypatch: pytest.Monkey
     searches = [(str(number), SearchFilters(fiscal_years=[number])) for number in range(1, 8)]
     engine = StandInEngine()
 
-    async def search_by_meaning(_: object, embedding: str, filters: SearchFilters) -> list[UUID]:
+    async def search_by_meaning(
+        _: object, embedding: str, searches: Sequence[SearchFilters]
+    ) -> list[list[UUID]]:
         number = int(embedding)
-        assert filters.fiscal_years == [number]
+        assert [filters.fiscal_years for filters in searches] == [[number]]
         await asyncio.sleep(0.01 / number)
-        return [UUID(int=number * 100 + 1), UUID(int=number * 100 + 2)]
+        return [[UUID(int=number * 100 + 1), UUID(int=number * 100 + 2)]]
 
     async def search_by_keywords(_: object, question: str, filters: SearchFilters) -> list[UUID]:
         number = int(question)
@@ -220,6 +222,7 @@ def make_passage(chunk_id: UUID, section: str | None = "PART II > Item 7") -> So
         chunk_id=chunk_id,
         ticker="AAPL",
         company="Apple Inc.",
+        form="10-K",
         fiscal_year=2025,
         filing_date=date(2025, 10, 31),
         page=24,

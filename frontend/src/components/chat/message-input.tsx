@@ -1,18 +1,26 @@
 import { ArrowUp } from 'lucide-react'
-import { type FormEvent, type KeyboardEvent, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, type Ref, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { MAX_QUESTION_LENGTH } from '@/lib/chat'
 
 interface MessageInputProps {
+  text: string
+  onTextChange: (text: string) => void
   /** The text is kept if this rejects, so nothing typed is lost. */
   onSend: (text: string) => void | Promise<void>
   isBusy?: boolean
+  inputRef?: Ref<HTMLTextAreaElement>
 }
 
-export function MessageInput({ onSend, isBusy = false }: MessageInputProps) {
-  const [text, setText] = useState('')
+export function MessageInput({
+  text,
+  onTextChange,
+  onSend,
+  isBusy = false,
+  inputRef,
+}: MessageInputProps) {
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const canSend = text.trim() !== '' && !isBusy && !isSending
@@ -24,7 +32,7 @@ export function MessageInput({ onSend, isBusy = false }: MessageInputProps) {
     setIsSending(true)
     try {
       await onSend(text.trim())
-      setText('')
+      onTextChange('')
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
     }
@@ -47,14 +55,15 @@ export function MessageInput({ onSend, isBusy = false }: MessageInputProps) {
       )}
       <div className="relative">
         <Textarea
+          ref={inputRef}
           aria-label="Your question"
           placeholder="Ask about the filings"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onTextChange(event.target.value)}
           onKeyDown={handleKeyDown}
           maxLength={MAX_QUESTION_LENGTH}
           autoFocus
-          className="max-h-48 resize-none bg-background py-3 pr-14 pl-4"
+          className="max-h-48 resize-none bg-background py-3 pr-14 pl-4 focus-visible:ring-0"
         />
         <Button
           type="submit"
@@ -66,6 +75,9 @@ export function MessageInput({ onSend, isBusy = false }: MessageInputProps) {
           <ArrowUp aria-hidden />
         </Button>
       </div>
+      <p className="px-1 text-xs text-muted-foreground">
+        Each question is answered on its own, so name the company and year.
+      </p>
     </form>
   )
 }

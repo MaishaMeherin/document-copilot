@@ -22,7 +22,35 @@ uv run uvicorn app.main:app --reload
 
 Every `/chat` endpoint needs a Supabase access token as `Authorization: Bearer <token>`. The endpoints are described under Streaming Contract in [architecture.md](../docs/architecture.md#streaming-contract).
 
+**Every question in the chat uses Groq:** 2 to 9 of the 100 requests that it allows a day.
+
 Press `Ctrl+C` to stop. Restart after changing `.env`; code changes reload automatically.
+
+### Run without Groq
+
+```bash
+uv run evals/chat_without_groq.py
+```
+
+Starts the same app with a stand-in for the model, and can never call Groq. The search, the grounding check and saving are the real ones, so **conversations are saved in the live database**. A word in the question chooses what happens:
+
+| Word | What happens |
+| --- | --- |
+| none of these | A short answer |
+| `table` | A long answer with a table and 15 calculations |
+| `long` | The same with seven columns, and with every passage found as a source |
+| `cover` | An answer from a page without a number |
+| `wait` | Groq's limit per minute is reached, so the agent waits for 20 seconds |
+| `correct` | The first answer fails the check, and the second passes |
+| `wrong` | Both answers fail the check |
+| `nothing` | The filings do not answer the question |
+| `crash` | An unexpected failure |
+
+When what the chat sends has changed, record the replies for the frontend's tests again. This only reads the database:
+
+```bash
+uv run evals/chat_without_groq.py --record ../frontend/e2e/replies
+```
 
 ## Test and lint
 

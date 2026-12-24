@@ -43,12 +43,12 @@ def engine(monkeypatch: pytest.MonkeyPatch) -> StandInEngine:
         return [model, question]
 
     async def search_by_meaning(
-        connection: int, embedding: list[str], filters: SearchFilters
-    ) -> list[UUID]:
-        assert (embedding, filters) == (["model", "Why?"], FILTERS)
+        connection: int, embedding: list[str], searches: Sequence[SearchFilters]
+    ) -> list[list[UUID]]:
+        assert (embedding, searches) == (["model", "Why?"], [FILTERS])
         await both_started.wait()
         assert len(engine.open) == 2
-        return [*ONLY_BY_MEANING, SHARED]
+        return [[*ONLY_BY_MEANING, SHARED]]
 
     async def search_by_keywords(
         connection: int, question: str, filters: SearchFilters
@@ -120,8 +120,11 @@ class StandInRankings:
         return [question]
 
     async def search_by_meaning(
-        self, connection: int, embedding: list[str], filters: SearchFilters
-    ) -> list[UUID]:
+        self, connection: int, embedding: list[str], searches: Sequence[SearchFilters]
+    ) -> list[list[UUID]]:
+        return [self.find_chunks(filters) for filters in searches]
+
+    def find_chunks(self, filters: SearchFilters) -> list[UUID]:
         self.searched.append(filters)
         if len(filters.tickers) != 1:
             return [UUID(int=number) for number in range(1, 51)]

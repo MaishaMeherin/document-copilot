@@ -1,0 +1,8 @@
+data: {"type":"start","messageId":"7be52188-ff8e-4dbd-bb69-66d064d97857"}
+
+data: {"type":"data-progress","id":"step-1","data":{"text":"Reading your question"}}
+
+data: {"type":"error","errorText":"Something went wrong. Please try again."}
+
+data: [DONE]
+

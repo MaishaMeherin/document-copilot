@@ -207,7 +207,7 @@ async def search_all(
         async with engine.connect() as connection:
             for number, (question, filters) in waiting:
                 embedding = await asyncio.to_thread(embed_question, model, question)
-                semantic = await search_by_meaning(connection, embedding, filters)
+                [semantic] = await search_by_meaning(connection, embedding, [filters])
                 keyword = await search_by_keywords(connection, question, filters)
                 hybrid = reciprocal_rank_fusion([semantic, keyword])
                 results = await load_results(connection, hybrid)

@@ -130,7 +130,7 @@ Built on 2026-12-24, after the Amazon answer above. The user decided that the mo
 - **The model** fills the new field `calculations`, with one line for each: `24,631 / 90,757 = 27.1% [P5]`. It comes before `answer`, so that the model works them out first.
 - **The check** is in `backend/app/grounding/calculations.py`. The figures must be in the passages cited, the arithmetic must be right, and each marked figure must be the result of a line. The [README](../../backend/app/grounding/README.md#calculations) has the rules.
 - **A wrong one is sent back with the right result,** such as "it is 27.1%, not 27.2%". It uses the same single correction as the other problems.
-- **The text no longer has to show the figures used,** because the lines do. `ask.py` prints them, and Phase 8 should show them in the chat.
+- **The text no longer has to show the figures used,** because the lines do. `ask.py` prints them, and the chat shows them under the answer.
 
 A simpler check was considered: looking for any two figures in the passage that give the result. Within the same year's column it would have caught these two margins, but it would accept 17 of 30 margins that are 0.1 points off, because other figures happen to give them.
 
@@ -237,7 +237,7 @@ Four suggestions were made on 2026-12-24. The user decided the same day:
 | 2. Leave the model's earlier reasoning out of the request for a correction | Built |
 | 3. Log what Groq says when it refuses a request as too large | Built |
 | 4. Accept `Item 8` as a section | Built |
-| [Faster search](retrieval.md#searching-faster) | Not now. In Phase 8 |
+| [Faster search](retrieval.md#searching-faster) | Not then. Built in Phase 8: the index settings are sent once per search |
 
 ##### What was built to finish this phase
 
@@ -410,4 +410,4 @@ The `calculations` in both files are not from the model, which was not asked for
 - **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word. The usual expense rows no longer depend on it, but others still do, such as "Other corporate expenses, net".
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.
-- For wrong rows and claims without figures, analysts still need to open the passage, which Phase 8 makes one click.
+- For wrong rows and claims without figures, analysts still need to open the passage. In the chat, that is one click on the citation.

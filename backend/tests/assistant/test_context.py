@@ -35,6 +35,7 @@ def make_passage(number: int, year: int = 2025, words: int = 100) -> SourcePassa
         chunk_id=UUID(int=number),
         ticker="AAPL",
         company="Apple Inc.",
+        form="10-K",
         fiscal_year=year,
         filing_date=date(year, 10, 31),
         page=24,

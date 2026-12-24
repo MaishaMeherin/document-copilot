@@ -68,8 +68,8 @@ Backend:
 - PydanticAI for typed LLM orchestration
 - Groq for generation, through PydanticAI
 - `fastembed` for local embeddings (`BAAI/bge-small-en-v1.5`, 384 dimensions, 512-token input limit)
-- Supabase Python client for auth and for reading and writing chats
-- SQLAlchemy for searching the filings and loading them, because the Supabase client cannot sort by vector distance
+- Supabase Python client for auth, and for reading and creating chats
+- SQLAlchemy for searching the filings and loading them, because the Supabase client cannot sort by vector distance, and for saving an answer, because that client can only write to one table at a time
 - SQLAlchemy models + Alembic migrations for schema management
 - Supabase `pgvector` for semantic search
 - Postgres full-text search for lexical retrieval
@@ -87,7 +87,7 @@ The frontend is responsible for user interaction, local UI state, and sending th
 
 The backend is responsible for request authorization, retrieval, prompt construction, LLM execution, citation validation, streaming responses, and durable persistence. It owns all privileged credentials and is the only service allowed to use the Supabase service-role key.
 
-Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. The backend uses the service-role key for all chat reads and writes, so its code must tie every chat operation to the authenticated user. It searches the filings over a direct Postgres connection (`DATABASE_URL`).
+Supabase is responsible for authentication and durable product state. Browser access uses the anon key and user JWT. The backend uses the service-role key for chats, and a direct Postgres connection (`DATABASE_URL`) for searching the filings and saving answers. Both can reach every user's chats, so its code must tie every chat operation to the authenticated user.
 
 ## Request Flow
 
@@ -98,10 +98,10 @@ Supabase is responsible for authentication and durable product state. Browser ac
 5. The frontend sends the Supabase access token as `Authorization: Bearer <token>`.
 6. FastAPI verifies the token with Supabase Auth before doing any retrieval or LLM work.
 7. FastAPI creates a request-scoped context containing the authenticated user, chat thread, Supabase client, retrieval service, citation policy, and LLM settings.
-8. A PydanticAI agent retrieves relevant document chunks, generates a grounded answer, and returns typed output containing answer text and citations.
+8. A PydanticAI agent retrieves relevant document chunks, generates a grounded answer, and returns typed output containing answer text and citations. Meanwhile, FastAPI streams its progress to the browser.
 9. The grounding check compares the answer with those chunks. Two small slips are repaired. Any other answer that fails is corrected once, or replaced by an error message.
-10. FastAPI streams assistant message parts back to the browser in the format expected by the AI SDK client.
-11. FastAPI persists the final user message, assistant message, cited chunks, and usage metadata to Supabase.
+10. FastAPI saves the user message, assistant message, cited chunks, and token usage in Supabase, in one transaction.
+11. Only then does FastAPI stream the answer with its evidence to the browser, in the format expected by the AI SDK client.
 
 ## Frontend Chat Layer
 
@@ -113,8 +113,10 @@ The chat module should be organized around these responsibilities:
 - `src/lib/supabase.ts` creates the browser Supabase client.
 - `src/lib/http.ts` wraps `fetch`, applies the backend base URL, injects the Supabase bearer token, handles timeouts, and converts failures into typed API errors.
 - `src/lib/api.ts` exposes product-level calls such as loading threads, creating threads, and fetching message history.
+- `src/lib/chat.ts` creates the transport for `useChat`, and handles a failed question: before anything is asked again, it looks whether the question was saved after all.
+- `src/lib/message.ts` describes the message parts that the backend sends: progress, evidence and text.
 - `src/pages/chat/*` renders chat routes and delegates chat streaming to a focused chat component.
-- `src/components/chat/*` renders messages, citations, source passages, empty states, and streaming status.
+- `src/components/chat/*` renders messages, citations, source passages, empty states, and streaming status. `src/lib/citations.ts` turns the passage IDs in an answer into numbers.
 
 The chat component should initialize with stored messages and then let the AI SDK manage in-flight UI state. The transport points to FastAPI, not to a frontend server route.
 
@@ -125,10 +127,9 @@ const { messages, sendMessage, status, error } = useChat({
   id: threadId,
   messages: initialMessages,
   transport: new DefaultChatTransport({
-    api: `${apiBaseUrl}/chat/stream`,
-    headers: async () => ({
-      Authorization: `Bearer ${await getAccessToken()}`,
-    }),
+    api: '/chat/stream',
+    // Adds the base URL and the user's token, and turns refusals into messages.
+    fetch: (path, init) => fetchAsUser(String(path), init),
     // The default body sends the thread as `id`; the backend expects `threadId`.
     prepareSendMessagesRequest: ({ id, messages }) => ({
       body: { threadId: id, messages: messages.slice(-1) },
@@ -141,7 +142,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks the figures, calculations, quotes and citations of every answer, but **not claims in other words** ([open](todo.md#open-from-phase-7)). The agent is not connected to the chat yet (Phase 8). The [assistant README](../backend/app/assistant/README.md) shows the whole pipeline in diagrams, and `backend/notebooks/research_pipeline.ipynb` runs it one step at a time.
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks the figures, calculations, quotes and citations of every answer, but **not claims in other words** ([open](todo.md#open-from-phase-7)). The chat runs it through `run_turn` in `chat/orchestrator.py`. The [assistant README](../backend/app/assistant/README.md) shows the whole pipeline in diagrams, and `backend/notebooks/research_pipeline.ipynb` runs it one step at a time.
 
 Recommended backend modules:
 
@@ -154,12 +155,14 @@ backend/app/
 ├── chat/
 │   ├── orchestrator.py         # Coordinates one chat turn end-to-end
 │   ├── messages.py             # Converts AI SDK messages to and from internal message types
+│   ├── evidence.py             # The citations and calculations that go with an answer
 │   └── streaming.py            # Emits AI SDK-compatible streaming events
 ├── assistant/
 │   ├── agent.py                # The agent, its two tools, and answer_question
 │   ├── context.py              # Which passages the model sees, so that they fit in one request
 │   ├── groq_limits.py          # Groq's limits: caps, waiting, and counting tokens
 │   ├── deps.py                 # What the tools need for one question
+│   ├── progress.py             # What the user reads while the agent works
 │   ├── outputs.py              # GroundedAnswer and Citation
 │   └── instructions.md         # System instructions and product contract
 ├── retrieval/
@@ -171,11 +174,12 @@ backend/app/
 ├── grounding/
 │   ├── calculations.py         # Repeats the calculations that the model gives
 │   ├── figures.py              # Finds the figures in a text, with their unit, sign and citation
+│   ├── quotes.py               # Looks up the words in quotation marks
 │   ├── repairs.py              # Puts two small slips right, so that the model need not
 │   └── validator.py            # Compares an answer's citations and figures with its passages
 └── database/
     ├── supabase.py             # Supabase client construction
-    ├── engine.py               # Async SQLAlchemy engine for search
+    ├── engine.py               # Async SQLAlchemy engine for search, and for saving answers
     ├── models/                 # SQLAlchemy models, one file per table, used by Alembic autogenerate
     └── chats.py                # Chat, thread, message, and citation persistence
 ```
@@ -188,6 +192,7 @@ The agent should receive explicit dependencies rather than reaching into globals
 @dataclass
 class DocumentAgentDeps:
     retriever: DocumentRetriever
+    report: Callable[[str], None]  # called with a text for the user at each step
     passages: dict[str, SourcePassage]  # every passage shown to the model, by short ID
     visible: list[str]  # the IDs of those that it still sees, oldest first
     keep: list[str]  # what the model asked to keep with its last tool call
@@ -270,7 +275,8 @@ Backend rules:
 - Reject unauthenticated requests before retrieval or LLM work.
 - Derive `user_id` and email from the verified Supabase user.
 - Chat reads use the service role too. With the user's token, RLS would hide another user's thread, so the backend could not tell a 403 from a 404.
-- Every write needs the service role, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Only the backend can read filings and chunks.
+- A question, its answer, the cited chunks and the token usage are saved over the direct connection, in one transaction (`save_turn`), so that everything is saved or nothing.
+- Every write needs the service role or that connection, because signed-in users have read-only access. This stops anyone forging an assistant answer or citation. Only the backend can read filings and chunks.
 - Use the service-role key only on the backend. It bypasses RLS, so check ownership in code before using it on chat data.
 - Always attach persisted chat records to the authenticated `user_id`.
 
@@ -281,7 +287,8 @@ Recommended backend units:
 - `app/auth/dependencies.py` validates bearer tokens and exposes `get_current_user`.
 - `app/database/supabase.py` creates the service-role Supabase client, shared by all requests through `app.state`.
 - `app/database/chats.py` stores and reads chat threads, messages, and citation records.
-- `app/database/engine.py` creates the direct Postgres connection that `app/retrieval/` searches with. It bypasses RLS too, which is safe because filings are the same for every user.
+- `app/main.py` creates the search engine and loads the embedding model once, at startup, and shares them as one `DocumentRetriever` through `app.state`.
+- `app/database/engine.py` creates the direct Postgres connection that `app/retrieval/` searches with and `save_turn` writes with. It bypasses RLS too. That is safe for searches, because filings are the same for every user, and `save_turn` only runs after the check that the user owns the thread.
 
 ## Streaming Contract
 
@@ -304,7 +311,7 @@ Request body:
 }
 ```
 
-The `messages` payload should use the AI SDK UI message format at the frontend boundary. `app/chat/messages.py` validates it: the last message must be a user message with text, at most 4,000 characters. Earlier messages are ignored, because a browser could forge them; history comes from the database.
+The `messages` payload should use the AI SDK UI message format at the frontend boundary. `app/chat/messages.py` validates it: the last message must be a user message with text, at most 4,000 characters, and an `id` that is a UUID. The question is saved with this ID, so it cannot be saved twice. Earlier messages are ignored, because a browser could forge them; history comes from the database.
 
 The other chat endpoints return JSON with camelCase fields:
 
@@ -316,10 +323,11 @@ The other chat endpoints return JSON with camelCase fields:
 
 Streaming responsibilities:
 
-- Send progress while the agent works, and the answer's text only after it passed the grounding check. The model's raw text could show a claim that the check then refuses.
-- Send citation/source metadata as structured parts once available.
+- Send progress while the agent works, as `data-progress` parts, and repeat the last one after 15 quiet seconds, so that the connection stays open. The texts never contain anything that the model wrote. Send the answer's text only after it passed the grounding check. The model's raw text could show a claim that the check then refuses.
+- Stop the run when the browser disconnects, so that it uses up no more of Groq's limit. Nothing is saved then.
+- Send the citations and calculations as one `data-evidence` part, right before the text. The message's `parts` are saved exactly as they are sent, so a reload cannot look different. The [chat plan](plans/chat.md#what-the-backend-sends) has the format.
 - Send clear error events for authentication failures, missing threads, retrieval failures, and grounding failures.
-- Check the token, request body and thread before streaming starts, while an error status can still be sent. Later failures arrive as an `error` event with a generic message.
+- Check the token, request body and thread before streaming starts, while an error status can still be sent. Later failures arrive as an `error` event: the message of an `AssistantError` as it is, and a generic one for anything else.
 - Save the turn after the run succeeds but before sending the answer, so nobody sees an answer that disappears on refresh.
 - Persist only after the assistant run completes successfully, unless a separate partial-message model is deliberately introduced later.
 
@@ -330,7 +338,7 @@ Supabase tables should be small and product-oriented:
 - `users`: one row per authenticated user, keyed by Supabase `auth.users.id`.
 - `chat_threads`: thread metadata, owner, title, timestamps.
 - `chat_messages`: user and assistant messages in order, with AI SDK-compatible message JSON where useful.
-- `message_citations`: normalized citation records linked to assistant messages.
+- `message_citations`: normalized citation records linked to assistant messages. They stop a cited chunk from being deleted; the browser reads the citations from the message's `parts`.
 - `source_documents`: original document records with filing metadata, source URL, and normalized Markdown content.
 - `document_chunks`: chunk text, chunk metadata, embeddings, and generated full-text search vectors.
 
@@ -388,9 +396,9 @@ The backend should enforce these invariants:
 - The model cannot cite documents that were not retrieved for the current request.
 - If citation validation fails, the backend returns a controlled failure instead of a polished unsupported answer.
 
-`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the passages that the model still sees, repeats its calculations, and looks up the words in quotation marks. `repair_slips` in `grounding/repairs.py` puts two small slips right, and the result must pass the whole check. Otherwise the model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model is not asked for quotes, because it shortened them, so the frontend should show the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
+`check_answer` in `assistant/agent.py` enforces this on every answer. It calls `find_problems` in `grounding/validator.py`, which compares the answer with the passages that the model still sees, repeats its calculations, and looks up the words in quotation marks. `repair_slips` in `grounding/repairs.py` puts two small slips right, and the result must pass the whole check. Otherwise the model may correct a failed answer once, and after that the run ends with an `AssistantError`. The model is not asked for quotes, because it shortened them, so the frontend shows the passage's own text. The [grounding README](../backend/app/grounding/README.md) explains the rules, and the [grounding plan](plans/grounding.md) has the decisions and next steps.
 
-**Claims without figures are only checked for a citation.** So an answer can misstate a passage in words and still be shown, which [happened live](plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) in three answers on 2026-12-24. What to do about it is an [open decision](todo.md#open-from-phase-7), for after Phases 8 and 9.
+**Claims without figures are only checked for a citation.** So an answer can misstate a passage in words and still be shown, which [happened live](plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) in three answers on 2026-12-24. What to do about it is an [open decision](todo.md#open-from-phase-7), for after Phase 9. Until then, a note under each answer says so.
 
 This policy should be covered by backend unit tests around retrieval, citation extraction, and grounding enforcement.
 
@@ -405,7 +413,7 @@ Expected error classes:
 - `502 Bad Gateway`: upstream LLM or Supabase failure.
 - `500 Internal Server Error`: unexpected backend failure.
 
-`answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, Groq rejected its answers, or an answer did not pass the grounding check, even after a correction. Its message is written for the user, so the chat can show it as it is. Other errors, such as a wrong API key, are not turned into messages.
+`answer_question` raises `AssistantError` when it cannot give an answer: Groq's daily limit was reached, waiting for the limit per minute did not help, the question needs too much text, the agent ran out of requests, Groq rejected its answers, or an answer did not pass the grounding check, even after a correction. Its message is written for the user, so the chat shows it as it is. Other errors, such as a wrong API key, are not turned into messages.
 
 The frontend should render friendly messages while preserving enough technical detail in logs for debugging. Network and CORS failures should be distinguishable from HTTP failures in the shared API client.
 
@@ -424,7 +432,7 @@ Backend settings:
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `DATABASE_URL` for Alembic, ingestion and search
+- `DATABASE_URL` for Alembic, ingestion, search and saving answers
 - `GROQ_API_KEY`
 - `GROQ_MODEL`
 - `ALLOWED_ORIGINS`

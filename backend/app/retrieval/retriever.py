@@ -2,8 +2,10 @@ import asyncio
 from collections.abc import Sequence
 from dataclasses import replace
 from itertools import zip_longest
+from typing import Annotated
 from uuid import UUID
 
+from fastapi import Depends, Request
 from fastembed import TextEmbedding
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -81,10 +83,17 @@ class DocumentRetriever:
         # Embedding is CPU-bound, so a worker thread keeps other requests moving.
         embedding = await asyncio.to_thread(embed_question, self._model, question)
         async with self._engine.connect() as connection:
-            return [await search_by_meaning(connection, embedding, each) for each in searches]
+            return await search_by_meaning(connection, embedding, searches)
 
     async def _search_by_keywords(
         self, question: str, searches: Sequence[SearchFilters]
     ) -> list[list[UUID]]:
         async with self._engine.connect() as connection:
             return [await search_by_keywords(connection, question, each) for each in searches]
+
+
+def get_retriever(request: Request) -> DocumentRetriever:
+    return request.app.state.retriever
+
+
+Retriever = Annotated[DocumentRetriever, Depends(get_retriever)]

@@ -36,7 +36,7 @@ flowchart TD
     G -->|"no, first time:<br/>list of problems"| A
     G -->|"no, second time"| X["<b>3.8</b> An error message,<br/>and never the answer"]
     G -->|"yes"| V["<b>4.1</b> Answer with<br/>its sources"]
-    V -.->|"Phase 8, not built yet"| P["<b>4.2</b> Shown in the chat,<br/>and saved"]
+    V --> P["<b>4.2</b> Shown in the chat,<br/>and saved"]
 
     classDef good fill:#b7e4c7,stroke:#2d6a4f,color:#000
     classDef bad fill:#f4b6b6,stroke:#9b2226,color:#000
@@ -230,7 +230,9 @@ The [grounding README](../grounding/README.md) has all the rules with examples, 
 
 ## Stage 4: Show and save
 
-**Not built yet.** The chat gives a placeholder reply until Phase 8 of the [checklist](../../../docs/todo.md). The order will be: check, then save, then show. So nobody sees an answer that failed, or one that disappears when the page is reloaded.
+While the agent works, the chat shows its steps, such as "Searching the 10-Ks of AAPL for fiscal 2025". Their texts are in [`progress.py`](progress.py), and never contain anything that the model wrote.
+
+`run_turn` in [`orchestrator.py`](../chat/orchestrator.py) does it for each question in the chat, in this order: check, then save, then show. So nobody sees an answer that failed, or one that disappears when the page is reloaded. If there is no answer, the chat shows the message of the `AssistantError`. The [chat plan](../../../docs/plans/chat.md) has the details.
 
 ## Reading the log
 

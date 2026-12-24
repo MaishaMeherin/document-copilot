@@ -269,7 +269,7 @@ The advice on new companies, 10-Qs and other models comes from reading the code.
 
 | Change | What to do | Watch out for |
 | --- | --- | --- |
-| **The chunking rules** | Edit `chunking.py`, and add a test for the new case | Chunk numbers shift. From Phase 8, a chunk that a saved answer cites cannot be deleted, so settle the rules before then |
+| **The chunking rules** | Edit `chunking.py`, and add a test for the new case | Chunk numbers shift. A chunk that a saved answer cites cannot be deleted, so first [delete the chats that cite them](chat.md#known-limits) |
 | **A new fiscal year** | Download, convert to Markdown, run `load_documents.py`, parse, then chunk. A chunk needs its filing in `source_documents` | `data/download.py` deletes the existing downloads and picks its years relative to today. Change that first |
 | **A new company** | Add it to `TICKERS` in `data/download.py` and `COMPANIES` in `load_documents.py` | The parser knows five companies' styles: see `PAGE_NUMBER` and `heading_level` in `filing_structure.py`. The fiscal year is not the year of `report_date` for every company |
 | **10-Qs** | Add the quarter to the context line and metadata | The fiscal year is not always the year of `report_date`: Apple's quarter that ends in December belongs to the next fiscal year. Item numbers start again in Part II, so `item` alone is ambiguous. The exhibits are in Part II, but the skip rule only looks in Part IV |

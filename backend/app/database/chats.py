@@ -1,14 +1,38 @@
-"""Chat reads and writes. These use the service role, so callers must check ownership first."""
+"""Chat reads and writes. None is limited to one user, so callers must check ownership first.
 
-from datetime import UTC, datetime
+Saving a turn uses the direct connection, because it writes to three tables in one transaction. The
+rest uses the Supabase client with the service role.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import func, insert, select, update
+from sqlalchemy.ext.asyncio import AsyncConnection
 from supabase import AsyncClient
 
 from app.auth.dependencies import AuthenticatedUser
+from app.chat.messages import text_part
+from app.database.models import ChatMessage, ChatThread, MessageCitation
 
 TITLE_LENGTH = 80
+
+
+@dataclass(frozen=True)
+class Turn:
+    """A question and its answer, as they are saved."""
+
+    thread_id: UUID
+    # Made by the browser. It can exist only once, so a question cannot be saved twice.
+    question_id: UUID
+    question: str
+    answer_id: UUID
+    answer_parts: list[dict[str, Any]]
+    # The chunks that the answer cites, in the order of their first use.
+    chunk_ids: Sequence[UUID]
+    usage: dict[str, int]
 
 
 async def save_user(supabase: AsyncClient, user: AuthenticatedUser) -> None:
@@ -47,54 +71,45 @@ async def list_messages(supabase: AsyncClient, thread_id: UUID) -> list[dict[str
     return response.data
 
 
-async def save_turn(
-    supabase: AsyncClient,
-    thread: dict[str, Any],
-    question_parts: list[dict[str, Any]],
-    answer_id: UUID,
-    answer_parts: list[dict[str, Any]],
-) -> None:
-    """Save a question and its answer together."""
-    last = await (
-        supabase.table("chat_messages")
-        .select("position")
-        .eq("thread_id", thread["id"])
-        .order("position", desc=True)
-        .limit(1)
-        .execute()
-    )
-    position = last.data[0]["position"] + 1 if last.data else 0
-
-    # Thread first: if the insert then fails, no half-saved turn is left behind.
-    title = thread["title"] or question_parts[0]["text"][:TITLE_LENGTH]
-    await (
-        supabase.table("chat_threads")
-        .update({"title": title, "updated_at": datetime.now(UTC).isoformat()})
-        .eq("id", thread["id"])
-        .execute()
-    )
-    # One insert, so both rows are saved or neither is. If two turns race for the same
-    # position, the unique constraint rejects the second.
-    await (
-        supabase.table("chat_messages")
-        .insert(
-            [
-                {
-                    "thread_id": thread["id"],
-                    "position": position,
-                    "role": "user",
-                    "parts": question_parts,
-                },
-                {
-                    "id": str(answer_id),
-                    "thread_id": thread["id"],
-                    "position": position + 1,
-                    "role": "assistant",
-                    "parts": answer_parts,
-                },
-            ],
-            # Lets the database generate the question's ID instead of inserting null.
-            default_to_null=False,
+async def save_turn(connection: AsyncConnection, turn: Turn) -> None:
+    """Save a question and its answer. The caller's transaction makes it all or nothing."""
+    # First, because it locks the thread, so that two turns at once cannot get the same position.
+    await connection.execute(
+        update(ChatThread)
+        .where(ChatThread.id == turn.thread_id)
+        .values(
+            title=func.coalesce(ChatThread.title, turn.question[:TITLE_LENGTH]),
+            updated_at=func.now(),
         )
-        .execute()
     )
+    last = await connection.scalar(
+        select(func.max(ChatMessage.position)).where(ChatMessage.thread_id == turn.thread_id)
+    )
+    position = 0 if last is None else last + 1
+    await connection.execute(
+        insert(ChatMessage).values(
+            id=turn.question_id,
+            thread_id=turn.thread_id,
+            position=position,
+            role="user",
+            parts=[text_part(turn.question)],
+        )
+    )
+    await connection.execute(
+        insert(ChatMessage).values(
+            id=turn.answer_id,
+            thread_id=turn.thread_id,
+            position=position + 1,
+            role="assistant",
+            parts=turn.answer_parts,
+            usage=turn.usage,
+        )
+    )
+    if turn.chunk_ids:
+        await connection.execute(
+            insert(MessageCitation),
+            [
+                {"message_id": turn.answer_id, "position": number, "chunk_id": chunk_id}
+                for number, chunk_id in enumerate(turn.chunk_ids)
+            ],
+        )

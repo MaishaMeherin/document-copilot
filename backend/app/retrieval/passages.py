@@ -53,6 +53,8 @@ class SourcePassage(BaseModel):
     chunk_id: UUID
     ticker: str
     company: str
+    # The kind of filing, such as "10-K".
+    form: str
     fiscal_year: int
     filing_date: date
     # Null on pages with no printed number, such as the cover.

@@ -1,6 +1,5 @@
-import type { UIMessage } from 'ai'
-
 import { request } from '@/lib/http'
+import type { ChatMessage } from '@/lib/message'
 
 export interface Thread {
   id: string
@@ -11,7 +10,7 @@ export interface Thread {
 }
 
 export interface ThreadWithMessages extends Thread {
-  messages: UIMessage[]
+  messages: ChatMessage[]
 }
 
 export const api = {

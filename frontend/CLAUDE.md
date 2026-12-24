@@ -5,8 +5,9 @@ This is the React SPA for Document Copilot. Read [../CLAUDE.md](../CLAUDE.md) fi
 ## Stack
 
 - **Plain React SPA** (Vite + TypeScript, strict). **Not Next.js** — do not suggest Next, SSR, server components, or file-based routing.
-- **Tailwind CSS** for styling. No CSS modules, styled-components, Emotion, or `.module.css` files for component styles. Global theme tokens live in `src/index.css`.
+- **Tailwind CSS** for styling. No CSS modules, styled-components, Emotion, or `.module.css` files for component styles. Global theme tokens live in `src/index.css`, and so do the styles of the elements that an answer's markdown gives (`.answer`, `.table`), because those cannot have classes of their own.
 - **shadcn/ui** for UI primitives. Add components with `pnpm dlx shadcn@latest add <name>` — don't hand-roll what shadcn already ships.
+- **`react-markdown` with `remark-gfm`** for the text of answers, only in `src/components/chat/markdown.tsx`. Never turn on HTML in it.
 - **React Router** for routing.
 - **`@supabase/supabase-js`** for auth (email only — no Google sign-in, no SSO providers).
 
@@ -38,7 +39,7 @@ Before adding a package, check:
 
 If yes to (3), add it — but flag the decision in the commit message.
 
-## Layout (to be created during build)
+## Layout
 
 ```text
 frontend/
@@ -46,10 +47,13 @@ frontend/
 │   ├── components/        # App components. shadcn primitives under components/ui/
 │   ├── lib/               # Framework-agnostic helpers (http, api, auth, supabase, env)
 │   ├── pages/             # Route-level components
+│   ├── fonts/             # Both fonts, with their licences
 │   ├── App.tsx            # Router
 │   ├── main.tsx
 │   └── index.css          # Tailwind directives + global theme tokens
+├── e2e/                   # Playwright tests, with a fake backend and recorded replies
 ├── index.html
+├── playwright.config.ts
 ├── vite.config.ts
 ├── tsconfig.json
 └── package.json
@@ -64,6 +68,12 @@ Keep imports consistent with the `@/*` alias (e.g. `@/lib/api`, `@/components/ui
 - **One component = one file.** Components stay small enough to fit on one screen.
 - **Tailwind classes inline.** No CSS modules, styled-components, Emotion, or `.module.css` for component styles. Global tokens live in `src/index.css`.
 
+## Look
+
+- Use the theme's colours, and no others. Text needs a contrast of at least 4.5 to 1.
+- **Amber (`open`) only marks the source that is open.** Never use it for a button, a warning or decoration.
+- `font-serif` is for what the user reads (answers and passages), and the default font for everything else.
+
 ## Configuration
 
 - All env reads go through a single `src/lib/env.ts` module that validates required vars at boot. Never read `import.meta.env.X` directly in components.
@@ -72,12 +82,12 @@ Keep imports consistent with the `@/*` alias (e.g. `@/lib/api`, `@/components/ui
 ## Backend integration
 
 - Talks to a separate Python backend over JSON. URL comes from `VITE_API_BASE_URL`.
-- Call the backend through the named functions in `api` from `@/lib/api` (e.g. `api.listThreads()`); add one there for each new endpoint. They use `request` from `@/lib/http`, which handles base URL, JSON, Supabase bearer token, timeouts, and typed `ApiError`s (including the `isNetworkError` flag that distinguishes CORS/network from HTTP errors). Chat streaming is the exception: `useChat` calls the backend itself, with the token from `getAccessToken()`.
+- Call the backend through the named functions in `api` from `@/lib/api` (e.g. `api.listThreads()`); add one there for each new endpoint. They use `request` from `@/lib/http`, which handles base URL, JSON, Supabase bearer token, timeouts, and typed `ApiError`s (including the `isNetworkError` flag that distinguishes CORS/network from HTTP errors). Chat streaming goes through `useChat`, which calls `fetchAsUser` from the same file, so it has the same token and errors. `describeError` in `@/lib/chat` turns a failed question into a message for the user.
 - Auth is Supabase email. The bearer token is injected automatically via the `api` client; never thread tokens through component props.
 
 ## Testing
 
-**Playwright only**, in `e2e/`, for what the user does and sees in the chat (decided by the user on 2026-12-24; before that there were no frontend tests). It is set up in task 4 of [Phase 8](../docs/todo.md#phase-8-cited-answers-in-the-chat). The tests use a small fake backend and a made-up session, and never Groq, the database or a real sign-in. No unit test runner such as vitest: correctness for shared logic comes from keeping it simple and well-typed.
+**Playwright only**, in `e2e/`, for what the user does and sees in the chat (decided by the user on 2026-12-24; before that there were no frontend tests). The tests use a small fake backend and a made-up session, and never Groq, the database or a real sign-in. No unit test runner such as vitest: correctness for shared logic comes from keeping it simple and well-typed.
 
 Also look at every changed screen in the browser with the `ui-review` skill, and run `pnpm tsc -b` and `pnpm lint`. There is no phone layout: check at 1024, 1280 and 1440 pixels. How screens are built is in the [chat plan](../docs/plans/chat.md#how-the-screens-are-built).
 

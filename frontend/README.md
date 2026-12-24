@@ -26,10 +26,31 @@ Press `Ctrl+C` to stop. Vite allows one dev server per project.
 ```bash
 pnpm tsc -b
 pnpm lint
+pnpm test
 pnpm build
 ```
 
-There are no automated frontend tests; check changes in the browser. Lint gives three harmless warnings about shadcn's own files (`button.tsx`, `sidebar.tsx`, `use-mobile.ts`).
+`pnpm test` runs the Playwright tests in `e2e/` in the Chrome that is installed. They need no backend, Groq, database or sign-in: `e2e/fake-backend.ts` plays back replies that were [recorded from the real backend](../backend/README.md#run-without-groq). To see one run, use `pnpm test --headed -g "part of its name"`.
+
+To try the chat by hand without using up Groq's limit, start the [backend without Groq](../backend/README.md#run-without-groq).
+
+Lint gives three harmless warnings about shadcn's own files (`button.tsx`, `sidebar.tsx`, `use-mobile.ts`).
+
+## Where things are
+
+| Part of the chat | File in `src/` |
+| --- | --- |
+| Conversation, scrolling, and which source is open | `components/chat/conversation.tsx` |
+| A question without an answer, and trying again | `lib/chat.ts` |
+| Example questions | `components/chat/examples.tsx` |
+| One answer, with its sources, calculations and note | `components/chat/message.tsx` |
+| Tables, lists, headings and bold text | `components/chat/markdown.tsx` |
+| Numbers in the text, with their previews | `components/chat/citation.tsx`, `lib/citations.ts` |
+| The panel with the filing's own words | `components/chat/source-panel.tsx`, `components/chat/passage.tsx` |
+| What the backend sends with an answer | `lib/message.ts` |
+| Colours, fonts, and how answers and tables look | `index.css`, `fonts/` |
+
+The fonts are Source Serif 4 for answers and passages, and Atkinson Hyperlegible Next for the rest. Their licences are next to them.
 
 ## Add a component or package
 

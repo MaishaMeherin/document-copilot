@@ -13,6 +13,7 @@ from pydantic_ai.models import ModelRequestContext
 from pydantic_ai.usage import UsageLimits
 
 from app.assistant.deps import DocumentAgentDeps
+from app.assistant.progress import describe_request, describe_wait
 
 log = structlog.get_logger()
 
@@ -44,7 +45,10 @@ waiting = Hooks()
 
 
 @waiting.on.before_model_request
-async def log_request(ctx: RunContext, request_context: ModelRequestContext) -> ModelRequestContext:
+async def log_request(
+    ctx: RunContext[DocumentAgentDeps], request_context: ModelRequestContext
+) -> ModelRequestContext:
+    ctx.deps.report(describe_request(ctx))
     log.info("asking_groq", request=ctx.usage.requests + 1, at_most=LIMITS.request_limit)
     return request_context
 
@@ -70,7 +74,9 @@ async def wait_for_groq(
     if seconds is None or seconds > LONGEST_WAIT or attempt == ATTEMPTS:
         raise error
     log.info("waiting_for_groq", seconds=seconds)
+    ctx.deps.report(describe_wait(seconds))
     await asyncio.sleep(seconds)
+    ctx.deps.report(describe_request(ctx))
     raise RetryModelRequest
 
 

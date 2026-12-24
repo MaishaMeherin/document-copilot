@@ -1,4 +1,5 @@
 import sys
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -9,7 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.chat import router as chat_router
 from app.api.errors import add_error_handlers
 from app.config import settings
+from app.database.engine import create_search_engine
 from app.database.supabase import create_admin_client
+from app.retrieval.embeddings import load_model
+from app.retrieval.retriever import DocumentRetriever
 
 
 def configure_logging() -> None:
@@ -37,7 +41,14 @@ log = structlog.get_logger()
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("startup", groq_model=settings.groq_model, embedding_model=settings.embedding_model)
     app.state.supabase = await create_admin_client()
+    started = time.perf_counter()
+    model = load_model()
+    log.info("embedding_model_loaded", seconds=round(time.perf_counter() - started, 1))
+    engine = create_search_engine()
+    app.state.engine = engine
+    app.state.retriever = DocumentRetriever(engine, model)
     yield
+    await engine.dispose()
     log.info("shutdown")
 
 

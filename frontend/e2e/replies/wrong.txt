@@ -1,0 +1,14 @@
+data: {"type":"start","messageId":"00f6f024-193f-49d9-aedd-206eccbf1b4c"}
+
+data: {"type":"data-progress","id":"step-1","data":{"text":"Reading your question"}}
+
+data: {"type":"data-progress","id":"step-2","data":{"text":"Searching the 10-Ks of AAPL for fiscal 2025"}}
+
+data: {"type":"data-progress","id":"step-3","data":{"text":"Reading the passages found"}}
+
+data: {"type":"data-progress","id":"step-4","data":{"text":"Correcting the answer"}}
+
+data: {"type":"error","errorText":"The model's answer did not match the filings, even after a correction, so it is not shown. Ask again, or try a narrower question, such as one about a single company and year."}
+
+data: [DONE]
+

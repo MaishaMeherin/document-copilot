@@ -25,10 +25,15 @@ ADJUST_FOR_LENGTH = 1
 
 
 async def search_by_meaning(
-    connection: AsyncConnection, embedding: list[float], filters: SearchFilters
-) -> list[UUID]:
+    connection: AsyncConnection, embedding: list[float], searches: Sequence[SearchFilters]
+) -> list[list[UUID]]:
+    """Search once with each of these filters, one after the other."""
+    # Once for all of them, because each round trip to the database takes about 0.2 seconds.
     await connection.execute(SEARCH_UNTIL_ENOUGH)
-    return list(await connection.scalars(build_semantic_search(embedding, filters)))
+    return [
+        list(await connection.scalars(build_semantic_search(embedding, filters)))
+        for filters in searches
+    ]
 
 
 async def search_by_keywords(
@@ -131,6 +136,7 @@ def select_passages() -> Select:
         DocumentChunk.id.label("chunk_id"),
         SourceDocument.ticker,
         SourceDocument.company,
+        SourceDocument.form,
         SourceDocument.fiscal_year,
         SourceDocument.filing_date,
         DocumentChunk.page,

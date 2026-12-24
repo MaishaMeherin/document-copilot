@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { Conversation } from '@/components/chat/conversation'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import { openChat, useChatContext } from '@/lib/chat'
 import { ApiError } from '@/lib/http'
@@ -33,10 +34,24 @@ function LoadedConversation({ threadId }: { threadId: string }) {
 
   if (chat) return <Conversation chat={chat} />
   if (error) return <LoadError error={error} onRetry={load} />
+  return <Loading />
+}
+
+/** The shape of a question and its answer. */
+function Loading() {
   return (
-    <p role="status" className="p-6 text-center text-muted-foreground">
-      Loading conversation…
-    </p>
+    <div
+      role="status"
+      aria-label="Loading conversation"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-4"
+    >
+      <Skeleton className="h-10 w-64 self-end rounded-2xl" />
+      <div className="grid gap-3">
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-2/5" />
+      </div>
+    </div>
   )
 }
 

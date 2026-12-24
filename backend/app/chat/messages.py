@@ -34,6 +34,8 @@ class ThreadWithMessages(Thread):
 
 
 class IncomingMessage(ApiModel):
+    # Made by the browser. The question is saved with it, so asking again cannot save it twice.
+    id: UUID
     role: Literal["system", "user", "assistant"]
     parts: list[dict[str, Any]]
 
@@ -58,9 +60,9 @@ class ChatRequest(ApiModel):
         return messages
 
     @property
-    def question(self) -> str:
+    def question(self) -> IncomingMessage:
         """The new message. Earlier ones are ignored: a browser could forge them."""
-        return self.messages[-1].text
+        return self.messages[-1]
 
 
 def text_part(text: str) -> dict[str, Any]:

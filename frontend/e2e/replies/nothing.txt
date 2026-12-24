@@ -1,0 +1,20 @@
+data: {"type":"start","messageId":"efb6cc5c-30e4-4347-ac1e-b6b26f7b8294"}
+
+data: {"type":"data-progress","id":"step-1","data":{"text":"Reading your question"}}
+
+data: {"type":"data-progress","id":"step-2","data":{"text":"Searching the 10-Ks of AAPL for fiscal 2025"}}
+
+data: {"type":"data-progress","id":"step-3","data":{"text":"Reading the passages found"}}
+
+data: {"type":"data-evidence","data":{"answered":false,"citations":[],"calculations":[]}}
+
+data: {"type":"text-start","id":"ef029c89-2512-457f-b4df-e94db91a55ef"}
+
+data: {"type":"text-delta","delta":"I did not find how many iPhones Apple sold in the filings. They only report net sales.","id":"ef029c89-2512-457f-b4df-e94db91a55ef"}
+
+data: {"type":"text-end","id":"ef029c89-2512-457f-b4df-e94db91a55ef"}
+
+data: {"type":"finish","finishReason":"stop"}
+
+data: [DONE]
+

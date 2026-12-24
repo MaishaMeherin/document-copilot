@@ -3,13 +3,23 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.models.function import FunctionModel
 from supabase import create_client
 
-from app.chat.orchestrator import PLACEHOLDER_REPLY
+from app.assistant.agent import agent
 from app.config import settings
 from app.main import app
 
 pytestmark = pytest.mark.integration
+
+ANSWER = "I did not find this in the filings."
+# In place of Groq, which no test may call.
+MODEL = FunctionModel(
+    lambda messages, info: ModelResponse(
+        [ToolCallPart("final_result", {"answer": ANSWER, "citations": [], "answered": False})]
+    )
+)
 
 
 @pytest.fixture
@@ -34,14 +44,17 @@ def tokens() -> Iterator[list[str]]:
 
 def test_chat_is_saved_and_private(tokens: list[str]) -> None:
     owner, stranger = ({"Authorization": f"Bearer {token}"} for token in tokens)
-    with TestClient(app) as client:
+    with agent.override(model=MODEL), TestClient(app) as client:
         assert client.get("/chat/threads", headers={"Authorization": "Bearer x"}).status_code == 401
 
         thread_id = client.post("/chat/threads", headers=owner).json()["id"]
         path = f"/chat/threads/{thread_id}"
         for question in ("First question", "Second question"):
             text = {"type": "text", "text": question}
-            body = {"threadId": thread_id, "messages": [{"role": "user", "parts": [text]}]}
+            body = {
+                "threadId": thread_id,
+                "messages": [{"id": str(uuid4()), "role": "user", "parts": [text]}],
+            }
             assert client.post("/chat/stream", json=body, headers=stranger).status_code == 403
             response = client.post("/chat/stream", json=body, headers=owner)
             assert response.status_code == 200
@@ -50,12 +63,12 @@ def test_chat_is_saved_and_private(tokens: list[str]) -> None:
         thread = client.get(path, headers=owner).json()
         assert thread["title"] == "First question"
         assert thread["updatedAt"] > thread["createdAt"]
-        saved = [(message["role"], message["parts"][0]["text"]) for message in thread["messages"]]
+        saved = [(message["role"], message["parts"][-1]["text"]) for message in thread["messages"]]
         assert saved == [
             ("user", "First question"),
-            ("assistant", PLACEHOLDER_REPLY),
+            ("assistant", ANSWER),
             ("user", "Second question"),
-            ("assistant", PLACEHOLDER_REPLY),
+            ("assistant", ANSWER),
         ]
 
         assert [item["id"] for item in client.get("/chat/threads", headers=owner).json()] == [

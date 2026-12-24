@@ -4,7 +4,7 @@ Written 2026-12-23 for Phase 6 of the [checklist](../todo.md), plus the basic pa
 
 ## Goal
 
-Find the right passages for a question, measure how often the right page is found, and connect the search to a Pydantic AI agent that can be tried from the command line. The chat keeps its placeholder reply until Phase 8.
+Find the right passages for a question, measure how often the right page is found, and connect the search to a Pydantic AI agent that can be tried from the command line. The chat kept its placeholder reply until Phase 8.
 
 ```mermaid
 flowchart LR
@@ -88,7 +88,7 @@ All paths are in `backend/`.
 | File | Contents | Status |
 | --- | --- | --- |
 | `app/database/engine.py` | `create_search_engine`: async SQLAlchemy engine from `settings.database_url` | Built |
-| `app/retrieval/passages.py` | `SourcePassage` (chunk ID, ticker, company, fiscal year, filing date, page, section, text, URL), `SearchFilters` and `Section` | Built |
+| `app/retrieval/passages.py` | `SourcePassage` (chunk ID, ticker, company, kind of filing, fiscal year, filing date, page, section, text, URL), `SearchFilters` and `Section` | Built |
 | `app/retrieval/queries.py` | The SQL: `search_by_meaning`, `search_by_keywords`, `load_passages`, `load_neighbours` | Built |
 | `app/retrieval/fusion.py` | `reciprocal_rank_fusion` | Built |
 | `app/retrieval/retriever.py` | `DocumentRetriever.search` and `.read_surrounding` | Built |
@@ -307,18 +307,18 @@ For comparison, one search with the whole question finds 26 in its top 5 and 46 
 
 ### Searching faster
 
-**Measured on 2026-12-24, and not built.** The user decided the same day: not now, but in Phase 8. A search of 10 filings takes about 5 seconds, most of it waiting for the network. One round trip to the database takes about 0.18 seconds, and each kind of search goes through the filings one by one, on its own connection.
+**Measured on 2026-12-24. Sending the settings once was built the same day, in Phase 8,** as the user had decided. Before that, a search of 10 filings took about 5 seconds, most of it waiting for the network. One round trip to the database takes about 0.18 seconds, and each kind of search goes through the filings one by one, on its own connection.
 
 | Way to search 10 filings | Median | Range |
 | --- | --- | --- |
-| Now: 2 connections | 5.1 s | 4.8 to 6.5 s |
+| Before: 2 connections | 5.1 s | 4.8 to 6.5 s |
 | The index settings (`SEARCH_UNTIL_ENOUGH`) sent once, and not for each filing | 3.0 s | 2.8 to 3.1 s |
 | The same, with 4 connections | **1.8 s** | 1.6 to 2.4 s |
 | The same, with 6 connections | 2.1 s | 1.9 to 2.8 s |
 
 Three questions, each asked twice, for Apple and Amazon in all five years. The two searches gave the same chunks in the same order every time. The times leave out finding the filings and loading the passages.
 
-- **Suggestion:** 4 connections. Sending the settings once costs nothing, and is worth doing anyway.
-- **When:** in Phase 8, as the user decided on 2026-12-24. In the last live questions, waiting for Groq took 31 to 106 seconds, so 3 seconds less for a search would hardly be noticed. Start with sending the settings once, which needs no extra connections.
-- **The catch:** each search then uses twice as many connections, which matters when several people use the chat. The database allows 60 in total.
+- **Built: the settings are sent once.** `search_by_meaning` takes all the filters and sends them itself. Measured again on the finished code: a median of 2.9 instead of 4.8 seconds (range 2.8 to 3.3), and 4.7 instead of 6.3 with finding the filings and loading the passages. All three questions found the same chunks in the same order as before.
+- **Not built: 4 connections.** In the last live questions, waiting for Groq took 31 to 106 seconds, so one second less for a search would hardly be noticed.
+- **The catch of more connections:** each search then uses twice as many connections, which matters when several people use the chat. The database allows 60 in total.
 - **Not worth running in parallel:** the requests to Groq, because each depends on the reply before it and the limit is tokens per minute, and the grounding check, which takes about 5 milliseconds.

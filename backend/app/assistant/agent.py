@@ -22,6 +22,7 @@ from app.assistant.groq_limits import (
     waiting,
 )
 from app.assistant.outputs import GroundedAnswer
+from app.assistant.progress import READING_AROUND, describe_search
 from app.config import settings
 from app.grounding.repairs import repair_slips
 from app.grounding.validator import find_cited_ids, find_problems
@@ -181,6 +182,7 @@ async def search_filings(
         fiscal_years=fiscal_years,
         section=section,
     )
+    ctx.deps.report(describe_search(tickers, fiscal_years))
     ctx.deps.keep = keep
     # Plain text, because Groq refuses the whole call if the value is not one that a list allows.
     part = read_section(section) if section else None
@@ -206,6 +208,7 @@ async def read_surrounding_chunks(
             is no room for new ones, the others are removed.
     """
     log.info("read_surrounding_chunks", passage_id=passage_id, keep=keep)
+    ctx.deps.report(READING_AROUND)
     ctx.deps.keep = keep
     passage = ctx.deps.passages.get(passage_id)
     if passage is None:

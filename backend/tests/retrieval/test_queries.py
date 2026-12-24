@@ -1,3 +1,4 @@
+import asyncio
 from uuid import UUID
 
 import pytest
@@ -7,10 +8,12 @@ from sqlalchemy.dialects.postgresql.base import PGDialect
 from app.config import settings
 from app.retrieval.passages import SearchFilters, Section
 from app.retrieval.queries import (
+    SEARCH_UNTIL_ENOUGH,
     build_filings,
     build_keyword_search,
     build_neighbours,
     build_semantic_search,
+    search_by_meaning,
 )
 
 EMBEDDING = [0.5] * settings.embedding_dimensions
@@ -122,3 +125,20 @@ def test_lists_the_filings_that_the_filters_allow() -> None:
         "ORDER BY source_documents.ticker, source_documents.fiscal_year"
     )
     assert "WHERE" not in write_sql(build_filings(SearchFilters()))
+
+
+def test_search_by_meaning_sends_the_index_settings_once() -> None:
+    sent: list[object] = []
+
+    class StandInConnection:
+        async def execute(self, query: object) -> None:
+            sent.append(query)
+
+        async def scalars(self, query: object) -> list[int]:
+            sent.append(query)
+            return [len(sent)]
+
+    searches = [SearchFilters(fiscal_years=[year]) for year in (2023, 2024, 2025)]
+    found = asyncio.run(search_by_meaning(StandInConnection(), EMBEDDING, searches))
+    assert found == [[2], [3], [4]]
+    assert sent[0] is SEARCH_UNTIL_ENOUGH

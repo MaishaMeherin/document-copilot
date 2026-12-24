@@ -1,6 +1,6 @@
 # Document Copilot: build checklist
 
-**Order: follows the tutorial.** The chat is built before ingestion and retrieval, so it gives a placeholder reply until Phase 8, never an uncited model answer.
+**Order: follows the tutorial.** The chat is built before ingestion and retrieval, so it gave a placeholder reply until Phase 8, never an uncited model answer.
 
 Finish each phase's **Done when** check before starting the next. **One exception, decided by the user on 2026-12-24:** Phases 8 and 9 are done before Phase 7 is finished.
 
@@ -8,9 +8,11 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 
 **Phase 7 is paused, not finished.** The user decided on 2026-12-24 to build the frontend (Phase 8) and deploy (Phase 9) first, and then come back to it. What is left is under [Open from Phase 7](#open-from-phase-7).
 
-**Next: Phase 8**, [cited answers in the chat](#phase-8-cited-answers-in-the-chat). The user approved the [chat plan](plans/chat.md) and its seven [decisions](plans/chat.md#decisions) on 2026-12-24. **Nothing is built yet: start with task 1,** and build one task at a time, in order. The user reads the documentation afterwards, so long explanations along the way are not needed.
+**[Phase 8](#phase-8-cited-answers-in-the-chat) is finished** (2026-12-24). The chat shows what the agent is doing, and then its checked answer with tables, numbered citations, sources and calculations. A click on a number opens the passage next to the answer. It was checked with the stand-in model, the live tests and one real question. The [chat plan](plans/chat.md) explains how it works, and why.
 
-**Know this before connecting the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure.
+**Next: [Phase 9](#phase-9-deploy), once the user says so.** The user first decides [who may use the live site](#open-from-phase-7). The user reads the documentation afterwards, so long explanations along the way are not needed.
+
+**Know this before anyone relies on the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure.
 
 ### Open from Phase 7
 
@@ -52,35 +54,35 @@ Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
 - **Quotes were not exact when the model had to give them.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So they are no longer asked for, and analysts will see the passage itself. If an answer has quotation marks anyway, the words are now checked.
 - **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool now accepts. The other kind is an empty response, which came back twice for the Amazon question.
 - **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15. The mark alone is no longer enough: each needs its calculation.
-- **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. It is not connected to the chat.
+- **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. The chat uses the same function, in `backend/app/chat/orchestrator.py`.
 - **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and was tried on all of the brief's questions on 2026-12-24.
 - **One request must stay under 8,000 tokens**, however long the agent waits. Groq [counts more than we estimate](plans/grounding.md#the-size-that-groq-counts). With each tool call the model lists the passages to `keep`, and the others are removed when room is needed (`backend/app/assistant/context.py`). The model does not always keep the right ones: in the Amazon question it let go of the 2021 and 2022 net sales, and was only saved by a later passage that covers three years.
 - **Tokens, measured live:** about 3,600 to 5,100 for a question answered with one search, 6,300 to 9,000 for one with four requests, and 28,914 for the Amazon question with seven. Cached tokens seem to be given back shortly after each request, but only some requests had any.
 - **Weak spots seen live, for the Grounding part:** asked for iPhone unit sales, the agent searched only the business section and then said the filing "does not disclose" them. That is true, but it had not checked enough to say so. The instructions now ask it to search once more first, which is not tested live. Its answers about NVIDIA also leave out when the fiscal year ended, although the instructions ask for it.
 - **The last three requests are for the answer:** `choose_settings` forces it, because the model otherwise used its last request for another search and gave no answer. One is to give it, one to correct it, and one is a spare, in case Groq rejects one. The instructions name the `final_result` tool, because the model otherwise often called one named `json`, which Groq rejects.
-- **Waiting:** when Groq's limit per minute is reached, the agent waits as long as Groq asks, up to a minute at a time, and logs `waiting_for_groq` (`backend/app/assistant/groq_limits.py`). The daily limit gives a message instead. Phase 8 should show the waiting in the chat.
+- **Waiting:** when Groq's limit per minute is reached, the agent waits as long as Groq asks, up to a minute at a time, and logs `waiting_for_groq` (`backend/app/assistant/groq_limits.py`). The daily limit gives a message instead. The chat shows the wait, with its seconds.
 - **To see it all:** `backend/notebooks/research_pipeline.ipynb` follows one question from the search to the checked answer, and `backend/app/assistant/README.md` explains it with diagrams. The agent now also logs each request to Groq and each answer that passed.
-- **The search could be faster:** about 1.8 seconds for 10 filings instead of 5, with 4 connections. [Measured, not built](plans/retrieval.md#searching-faster). The user decided: in Phase 8.
+- **The search is faster since Phase 8:** 2.9 instead of 4.8 seconds for 10 filings. With 4 connections it would be about 1.8, but that was [left out](plans/retrieval.md#searching-faster).
 - **The search:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
 - **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning. For the brief's questions, one search finds 46 of the 106 pieces of evidence, so the agent makes several searches for those.
 - **No reranker:** it was measured and left out, because it lowered those 46 pieces to 35. The [retrieval plan](plans/retrieval.md#the-reranker) has the numbers and when to try again.
-- **How the user wants to work:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database. Commit only when asked. Ask before sending live questions to Groq: the permissions of 2026-12-24 were for the brief's questions, and all ended with a wrong answer to question 10.
+- **How the user wants to work:** report after each part and wait. Ask before changing what a question expects, and before any migration. Only read the database. Commit only when asked. Ask before sending live questions to Groq and before running the live tests: the permissions of 2026-12-24 are used up.
 
 ### The rest of the project
 
-The chat does not call the agent yet. The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
+The chat calls the agent since task 2 of Phase 8, so **each question in the chat uses 2 to 9 of Groq's 100 requests a day**. To try the chat without Groq, [start it with a stand-in model](../backend/README.md#run-without-groq). The [ingestion plan](plans/ingestion.md) explains how the chunks were made, and [what to do when changing them](plans/ingestion.md#when-you-upgrade).
 
-- **Phases 0 to 6 are complete.** You can sign in and chat, and every reply is the placeholder text until Phase 8.
-- **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has three test conversations.
+- **Phases 0 to 6 are complete.** You can sign in and chat.
+- **The live Supabase database** has all six tables with their indexes and access rules (migration `0002`), the 25 filings in `source_documents`, and their 6,958 chunks with embeddings in `document_chunks`. `backend/notebooks/saved_chunks.ipynb` checks the chunks against the original filings. The test user has some test conversations, whose names mostly start with "Test".
 - **Sign-in:** public sign-up is off, and one confirmed user exists for testing.
-- **The frontend** type check, lint and build pass. Lint gives three harmless warnings about shadcn's own files.
+- **The frontend** type check, lint, build and `pnpm test` (Playwright, without Groq, database or sign-in) pass. Lint gives three harmless warnings about shadcn's own files.
 
 ### To resume
 
 Check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 548 tests should pass
+2. `uv run pytest -m "not integration"`: 577 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -90,12 +92,12 @@ Day-to-day commands are in the [backend README](../backend/README.md). Good to k
 
 - `backend/.env` is filled in. Groq (including tool calling) and the Supabase connection were both tested with it on 2026-12-23.
 - Every new table needs RLS and `REVOKE ALL ... FROM anon, authenticated` in its migration, because Supabase grants those roles everything by default. `0002_restrict_access.py` shows the pattern.
-- Signed-in users can only read their own rows. Everything else goes through the backend: chats with the service role, and searches of the filings with `DATABASE_URL`, whose `postgres` role also bypasses RLS.
+- Signed-in users can only read their own rows. Everything else goes through the backend: chats with the service role, and searches of the filings and saving an answer with `DATABASE_URL`, whose `postgres` role also bypasses RLS.
 - A filing cannot be deleted while a saved answer cites one of its chunks.
 - The chat endpoints and stream format are described under Streaming Contract in [architecture.md](architecture.md#streaming-contract).
-- `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used. Do not offer "regenerate": it would save the question twice.
-- The frontend has AI SDK 7 while the backend encodes for version 6 (`AI_SDK_VERSION` in `streaming.py`). Text and error events were tested and work together; test again when Phase 8 adds citation parts.
-- `retryAnswer` in `frontend/src/lib/chat.ts` checks whether an answer was already saved before asking again. Keep that check when the real agent arrives.
+- `POST /chat/stream` needs `threadId`, but `useChat` sends `id` by default, so set the body with `prepareSendMessagesRequest`. Only the last message is used, and its `id` must be a UUID. Do not offer "regenerate" for a saved answer: the database refuses to save the same question twice.
+- The frontend has AI SDK 7 while the backend encodes for version 6 (`AI_SDK_VERSION` in `streaming.py`). Text, error, progress and evidence events were tested and work together.
+- `retryAnswer` in `frontend/src/lib/chat.ts` checks whether the question was already saved, by its ID, before asking again.
 - `DATABASE_URL` uses Supabase's session pooler (port 5432). Migrations, the scripts in `backend/ingest/` and the search all use it.
 - Tests import `app.config`, so `backend/.env` must exist to run them. A CI job would need placeholder values.
 - Groq allows 100 requests/day and 8,000 tokens/minute, so keep live LLM calls out of the fast test suite.
@@ -290,7 +292,7 @@ How the chunkers, skip rules and database rows work is in the [ingestion plan](p
 
 - The target table is described in `backend/app/database/models/document_chunk.py`. `search_vector` fills itself in; never write to it.
 - `document_chunks.page` allows null for pages with no printed number, but citations depend on it, so keep nulls rare.
-- Replace chunks by deleting and inserting, not by updating them in place, which would change the text behind a saved citation. From Phase 8 on, the database refuses to delete a chunk that a saved answer cites.
+- Replace chunks by deleting and inserting, not by updating them in place, which would change the text behind a saved citation. The database refuses to delete a chunk that a saved answer cites.
 - Embeddings run locally, so they cost computer time, not money.
 
 ## Phase 6: Retrieval
@@ -413,46 +415,47 @@ Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing t
 
 ### Step A: The agent answers
 
-- [ ] **1. Create the search engine and the embedding model at startup,** once, and close the engine at shutdown
+- [x] **1. Create the search engine and the embedding model at startup,** once, and close the engine at shutdown
   - Files: `app/main.py`, `app/retrieval/retriever.py`
   - Done when: the app starts, logs how long loading took, and `/health` answers. The fast tests still need no database
-- [ ] **2. Replace the placeholder with `answer_question`,** with new `DocumentAgentDeps` for each question. Only the text for now
+- [x] **2. Replace the placeholder with `answer_question`,** with new `DocumentAgentDeps` for each question. Only the text for now
   - Files: `app/chat/orchestrator.py`, `app/api/chat.py`
   - Done when: tests show that a checked answer is saved and then sent, and that a failed save or an answer that fails the check sends no answer text
-- [ ] **3. Start the app without Groq,** with a stand-in model whose behaviour depends on a word in the question
+- [x] **3. Start the app without Groq,** with a stand-in model whose behaviour depends on a word in the question
   - Files: `evals/chat_without_groq.py`
   - Done when: in the browser, a question gets a checked answer with `[P1]` in it, a reload shows the same text, and the log has no request to Groq
-- [ ] **4. Set up Playwright,** with a small fake backend and a made-up session, so that tests need no Groq, database or sign-in
+- [x] **4. Set up Playwright,** with a small fake backend and a made-up session, so that tests need no Groq, database or sign-in
   - Files: `frontend/package.json`, `frontend/playwright.config.ts`, `frontend/e2e/`
   - Done when: `pnpm test` asks a question and sees the reply, which was recorded from task 3, and passes without a network connection
-- [ ] **5. Show errors as they are meant:** an `AssistantError` as written, and a clear message for other failures
+- [x] **5. Show errors as they are meant:** an `AssistantError` as written, and a clear message for other failures
   - Files: `app/chat/streaming.py`, `lib/chat.ts`, `lib/http.ts`, `components/chat/conversation.tsx`
   - Done when: the browser shows the right message for each row of the [error table](plans/chat.md#errors), and no internal details
 
 ### Step B: Progress
 
-- [ ] **6. Let the agent report its steps,** where it already logs them, including waiting for Groq and correcting an answer
-  - Files: `app/assistant/deps.py`, `agent.py` and `groq_limits.py`
+- [x] **6. Let the agent report its steps,** where it already logs them, including waiting for Groq and correcting an answer
+  - Files: `app/assistant/progress.py` (new), `deps.py`, `agent.py` and `groq_limits.py`
   - Done when: a test gets the texts of the [progress table](plans/chat.md#progress) in the right order, and the model's search words are never among them
-- [ ] **7. Send the steps while the agent works,** repeat the last one after 15 quiet seconds, and stop the run when the browser disconnects
+- [x] **7. Send the steps while the agent works,** repeat the last one after 15 quiet seconds, and stop the run when the browser disconnects
   - Files: `app/chat/orchestrator.py`
   - Done when: tests show that progress arrives before the answer is ready, and that closing the stream cancels the run and saves nothing
-- [ ] **8. Show the steps in the chat,** as a list with the finished ones ticked and the time so far
+- [x] **8. Show the steps in the chat,** as a list with the finished ones ticked and the time so far
   - Files: `components/chat/progress.tsx`, `components/chat/conversation.tsx`, `lib/chat.ts`
   - Done when: with the stand-in, each step is added to the list, a wait is shown with its seconds, a repeated step adds no line, and the list is gone once the answer is there
 
 ### Step C: Evidence is sent and saved
 
-- [ ] **9. Send the citations and calculations** as `data-evidence`, and save them in the message's `parts`
+- [x] **9. Send the citations and calculations** as `data-evidence`, and save them in the message's `parts`
   - Files: `app/chat/evidence.py`, `app/chat/orchestrator.py`, `app/retrieval/passages.py` and `queries.py` (for the kind of filing)
   - Done when: tests show the citations in order of first use with every field, a page that is null, and an answer without citations. What is saved equals what is sent
-- [ ] **10. Save a turn in one transaction** over the direct connection
+- [x] **10. Save a turn in one transaction** over the direct connection
   - Files: `app/database/chats.py`, `app/api/chat.py`, `app/chat/orchestrator.py`
   - Done when: with the stand-in, two questions in a row are saved in order with a title, and a forced failure halfway leaves nothing behind
-- [ ] **11. Save the cited chunks and the token usage** in that transaction
+  - Seen with a question sent twice: the second save failed after it had changed the conversation, and left nothing. `tests/database/test_chats_live.py` also forces a failure at the last step, and rolls everything back. It passes (run with task 25)
+- [x] **11. Save the cited chunks and the token usage** in that transaction
   - Files: `app/database/chats.py`, `app/chat/orchestrator.py`
   - Done when: a read-only query after a stand-in question shows one `message_citations` row per citation, in order, and the `usage` of the answer
-- [ ] **12. Save a question only once,** with an ID that the browser creates
+- [x] **12. Save a question only once,** with an ID that the browser creates
   - Files: `app/chat/messages.py`, `app/database/chats.py`, `lib/chat.ts`
   - Done when: sending the same question twice at the same time saves it once, and "Try again" then shows the saved answer
 
@@ -460,48 +463,53 @@ Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing t
 
 [How the screens are built](plans/chat.md#how-the-screens-are-built) names the skill for each moment.
 
-- [ ] **13. Take over the prototype's look:** colours and fonts, in the existing theme variables
+- [x] **13. Take over the prototype's look:** colours and fonts, in the existing theme variables
   - Files: `index.css`, `fonts/`, `package.json`
   - Done when: sign-in, sidebar and chat show the new look without changes to their components, and the text contrast is at least 4.5 to 1
-- [ ] **14. Show answers with tables, bold text, lists and headings,** with `react-markdown` and `remark-gfm`
+- [x] **14. Show answers with tables, bold text, lists and headings,** with `react-markdown` and `remark-gfm`
   - Files: `package.json`, `components/chat/markdown.tsx`, `components/chat/message.tsx`, `components/chat/conversation.tsx`
   - Done when: the saved Amazon answer from `backend/tests/grounding/` shows as a table, one that is too wide scrolls inside the answer, HTML in an answer is not run, and a new answer is shown from its start
-- [ ] **15. Turn passage IDs into numbered citations**
+- [x] **15. Turn passage IDs into numbered citations**
   - Files: `lib/citations.ts`, `components/chat/citation.tsx`, `components/chat/markdown.tsx`
   - Done when: `[P3]`, `[P1][P2]`, `[P1, P2]` and `【P1】` all become the right numbers, also inside tables, and each can be reached with the keyboard
-- [ ] **16. Open the passage with one click,** in a panel with company, filing, date, page, section and SEC link
+- [x] **16. Open the passage with one click,** in a panel with company, filing, date, page, section and SEC link
   - Files: `components/chat/source-panel.tsx`, `components/chat/passage.tsx`, `components/chat/message.tsx`
   - Done when: three passages, one with a table and one without a page number, have the same words as in the database, and the link opens the right filing
-- [ ] **17. Show a preview on hover** and on keyboard focus, with company, filing, page and the start of the passage
+  - Compared word for word with `document_chunks` for three passages (Amazon 2025 and 2022, and Apple's cover). The link of the second was opened: Amazon's 10-K for 2022
+- [x] **17. Show a preview on hover** and on keyboard focus, with company, filing, page and the start of the passage
   - Files: `components/ui/hover-card.tsx` (from shadcn), `components/chat/citation.tsx`
   - Done when: it opens with the mouse and with Tab, closes with Esc, does not cover the cited line, and a click still opens the whole passage
-- [ ] **18. List the sources under the answer,** and highlight the one that is open
+- [x] **18. List the sources under the answer,** and highlight the one that is open
   - Files: `components/chat/source-list.tsx`, `components/chat/message.tsx`
   - Done when: the numbers are the same as in the text, a click opens the same panel, and the open source is highlighted in the list and in the text
-- [ ] **19. Show the calculations** under the answer, with the result first and their sources to click
+- [x] **19. Show the calculations** under the answer, with the result first and their sources to click
   - Files: `components/chat/calculations.tsx`, `components/chat/message.tsx`
   - Done when: every figure marked "(calculated)" in a stand-in answer has its line, and an answer without calculations shows no list
-- [ ] **20. Add the two notes:** claims in words are not checked, and each question is answered on its own
+- [x] **20. Add the two notes:** claims in words are not checked, and each question is answered on its own
   - Files: `components/chat/message.tsx`, `components/chat/message-input.tsx`
   - Done when: the first is under every answer that cites something, also after a reload, and the second is at the input
 
 ### Step E: Finish
 
-- [ ] **21. Allow a new question after an error.** The failed one goes back into the input, and leaves the conversation unless it was saved after all
+- [x] **21. Allow a new question after an error.** The failed one goes back into the input, and leaves the conversation unless it was saved after all
   - Files: `components/chat/conversation.tsx`, `components/chat/message-input.tsx`, `lib/chat.ts`
   - Done when: after an `AssistantError`, "Try again", a changed question and a new one all work, and a reload shows the same messages as before it
-- [ ] **22. Finish the empty, loading and "not enough evidence" states,** with example questions that fill the input
+- [x] **22. Finish the empty, loading and "not enough evidence" states,** with example questions that fill the input
   - Files: `pages/chat/new-chat-page.tsx`, `pages/chat/conversation-page.tsx`, `components/chat/message.tsx`
   - Done when: each state was seen in the browser, an example is not sent before the user sends it, and an answer with `answered` false is clearly marked
-- [ ] **23. [Search faster](plans/retrieval.md#searching-faster):** send the index settings once per search, not once per filing
+- [x] **23. [Search faster](plans/retrieval.md#searching-faster):** send the index settings once per search, not once per filing
   - Files: `app/retrieval/queries.py`, `app/retrieval/retriever.py`
   - Done when: the same chunks come back in the same order as before for three questions, and the new time is in the retrieval plan
-- [ ] **24. Try to break the screens** with difficult but realistic data, and fix what breaks
+- [x] **24. Try to break the screens** with difficult but realistic data, and fix what breaks
   - Files: those of steps B and D
   - Done when: a question of 4,000 characters, a table with seven columns, 15 calculations, a very long section name, one source and ten sources all look right at 1024, 1280 and 1440 pixels
-- [ ] **25. Check everything together**
+- [x] **25. Check everything together**
   - Files: `tests/api/test_chat_live.py`, and all affected docs
   - Done when: the [four rules](plans/chat.md#goal) were checked in the browser with the stand-in. Then, **with the user's permission,** the live test passes, and one real question to Groq gives an answer whose citations were compared with the filing
+  - With the stand-in (2026-12-24): all four rules, the same text after a reload, the contrast of all text, and no errors in the console
+  - Live tests (2026-12-24, with the user's permission): all 18 in `tests/api/test_chat_live.py`, `tests/database/test_chats_live.py` and `tests/retrieval` pass
+  - Real question (2026-12-24, with the user's permission): "How much did Apple spend on R&D in fiscal 2025?" took 2 requests, 4,883 tokens and 12 seconds. The answer, $34.55 billion, is on page 24 of the filing on sec.gov, as cited
+  - Seen once: right after that question, Supabase did not answer the sign-in check within 5 seconds, so loading the conversations failed with a 502. 15 more reloads worked. If it comes back, let `get_current_user` try a second time
 
 **Done when:** you can ask a question, verify a citation in one click, refresh, and still see the cited answer.
 

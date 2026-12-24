@@ -43,14 +43,16 @@ Install these before setting up `backend/` or `frontend/`:
 | ---- | ------- | -------- | ------- |
 | [Python](https://www.python.org/downloads/) | 3.12+ | Backend runtime | OS package manager or python.org |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | latest | Backend deps + `data/download.py` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| [Node.js](https://nodejs.org/) | 20+ (LTS) | Frontend toolchain | nodejs.org or `nvm install --lts` |
+| [Node.js](https://nodejs.org/) | 22+ (LTS) | Frontend toolchain | nodejs.org or `nvm install --lts` |
 | [pnpm](https://pnpm.io/installation) | latest | Frontend package manager | `corepack enable && corepack prepare pnpm@latest --activate` |
 
 You also need accounts/keys for external services once the app is wired up. Start with [docs/guides/supabase-setup.md](docs/guides/supabase-setup.md) (account + project), then create a [Groq API key](https://console.groq.com/keys).
 
 ## Running locally
 
-Run the backend and frontend in separate terminals; see the [backend README](backend/README.md) and [frontend README](frontend/README.md). You can sign in and chat, but every reply is placeholder text until the assistant is connected to the chat (Phase 8). Until then, you can [ask it questions from the command line](backend/README.md#ask-the-agent-a-question). Progress is tracked in [docs/todo.md](docs/todo.md).
+Run the backend and frontend in separate terminals; see the [backend README](backend/README.md) and [frontend README](frontend/README.md). You can sign in, and ask questions about the filings. The chat shows what the agent is doing, and then an answer with numbered citations. A click on a number opens the filing's own words, with the page and a link to sec.gov. An answer [can still be wrong in words](docs/plans/chat.md#known-limits), so check its passages.
+
+Each question uses 2 to 9 of Groq's 100 free requests a day, so [try the chat without Groq](backend/README.md#run-without-groq) while you work on it. You can also [ask questions from the command line](backend/README.md#ask-the-agent-a-question). Progress is tracked in [docs/todo.md](docs/todo.md).
 
 Setup guides:
 

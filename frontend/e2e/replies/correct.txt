@@ -1,0 +1,22 @@
+data: {"type":"start","messageId":"ac93de30-28e8-49a7-818e-8124fdb37d05"}
+
+data: {"type":"data-progress","id":"step-1","data":{"text":"Reading your question"}}
+
+data: {"type":"data-progress","id":"step-2","data":{"text":"Searching the 10-Ks of AAPL for fiscal 2025"}}
+
+data: {"type":"data-progress","id":"step-3","data":{"text":"Reading the passages found"}}
+
+data: {"type":"data-progress","id":"step-4","data":{"text":"Correcting the answer"}}
+
+data: {"type":"data-evidence","data":{"answered":true,"citations":[{"id":"P2","chunkId":"6402780d-8695-4aca-b099-e4a11a7cbcac","company":"Apple Inc.","ticker":"AAPL","form":"10-K","fiscalYear":2025,"filingDate":"2025-10-31","page":24,"section":"PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Operating Expenses","text":"Operating expenses for 2025, 2024 and 2023 were as follows (dollars in millions):\n\n| (dollars in millions) | 2025 | Change | 2024 | Change | 2023 |\n| - | - | - | - | - | - |\n| Research and development | $34,550 | 10% | $31,370 | 5% | $29,915 |\n| - Percentage of total net sales | 8% |  | 8% |  | 8% |\n| Selling, general and administrative | $27,601 | 6% | $26,097 | 5% | $24,932 |\n| - Percentage of total net sales | 7% |  | 7% |  | 7% |\n| Total operating expenses | $62,151 | 8% | $57,467 | 5% | $54,847 |\n| - Percentage of total net sales | 15% |  | 15% |  | 14% |","sourceUrl":"https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"},{"id":"P1","chunkId":"2ca35d48-dead-4a78-873d-d47549b17442","company":"Apple Inc.","ticker":"AAPL","form":"10-K","fiscalYear":2025,"filingDate":"2025-10-31","page":24,"section":"PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Operating Expenses > Research and Development","text":"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.","sourceUrl":"https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"}],"calculations":[]}}
+
+data: {"type":"text-start","id":"6500f3b8-0ec5-4c6e-a3de-18ecd520b477"}
+
+data: {"type":"text-delta","delta":"Apple spent $34,550 million on R&D in fiscal 2025 [P2]. The growth came mainly from headcount-related expenses and infrastructure-related costs [P1].","id":"6500f3b8-0ec5-4c6e-a3de-18ecd520b477"}
+
+data: {"type":"text-end","id":"6500f3b8-0ec5-4c6e-a3de-18ecd520b477"}
+
+data: {"type":"finish","finishReason":"stop"}
+
+data: [DONE]
+

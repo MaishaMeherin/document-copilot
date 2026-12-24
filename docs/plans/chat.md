@@ -1,6 +1,6 @@
 # Chat plan: cited answers in the browser
 
-Written 2026-12-24 for Phase 8 of the [checklist](../todo.md#phase-8-cited-answers-in-the-chat). **Status: approved by the user on 2026-12-24, with all recommended [decisions](#decisions). Nothing is built yet.** The checklist has the tasks and tracks progress. This file explains what they build, and why.
+Written 2026-12-24 for Phase 8 of the [checklist](../todo.md#phase-8-cited-answers-in-the-chat). **Status: approved by the user, with all recommended [decisions](#decisions), then built and finished the same day.** The checklist has the 25 tasks, with what was seen when checking them. This file explains what they built, and why.
 
 ## Goal
 
@@ -17,7 +17,7 @@ Four rules hold in every task:
 
 Not part of this phase: the open points of [Phase 7](../todo.md#open-from-phase-7), the grounding rules, and the agent's instructions.
 
-## What exists
+## What existed before
 
 | Part | State |
 | --- | --- |
@@ -28,9 +28,9 @@ Not part of this phase: the open points of [Phase 7](../todo.md#open-from-phase-
 | `message_citations` table and `usage` column | Exist, and are empty |
 | "Try again" | Looks for a saved answer before asking again |
 
-## What is missing
+## What was missing
 
-| Missing | Today |
+| Missing | Before this phase |
 | --- | --- |
 | Agent in the chat | The search engine and embedding model are not even created when the app starts |
 | Progress | The steps are only in the log |
@@ -69,13 +69,14 @@ The backend writes the text, as it does for an `AssistantError`:
 | First request to Groq | Reading your question |
 | Search | Searching the 10-Ks of AAPL for fiscal 2025 |
 | Reading around a passage | Reading the text around a passage |
-| Later requests | Reading the passages found |
-| Groq's limit per minute | Waiting for Groq's limit per minute, about 42 seconds |
+| Later requests | Reading the passages found (or still "Reading your question", if there are none yet) |
+| Groq's limit per minute | Waiting for Groq's limit per minute, about 42 seconds. Afterwards the step before it again, because the request is sent again |
 | An answer that failed the check | Correcting the answer |
 
 - **Nothing that the model wrote is shown,** not even its search words, because they are not checked. Company and year come from its filters, and only known ones are named.
 - **The repeat after 15 seconds** keeps the connection open during a long wait. It has the same `id`, so it adds no line.
 - Progress is not saved.
+- The texts are in `backend/app/assistant/progress.py`.
 
 ### Answer, citations and calculations
 
@@ -151,12 +152,17 @@ sequenceDiagram
 
 - **Progress** is a short list where the answer will appear: finished steps with a check mark, and the current one with the time so far.
 - **Citations** are small numbers in the text. A click opens a panel with the source's details, the passage and the SEC link, on the right.
+- **The panel** is next to the answer, not over it, so that both can be compared. The text gets narrower, but the line that was clicked stays where it is. Esc or the cross closes it.
 - **Previews:** resting the mouse on a citation, or reaching it with the keyboard, shows the company, filing, page and the start of the passage. Esc closes it.
 - **Sources** are a numbered list under the answer, with company, filing and page. The one that is open is highlighted, there and in the text.
 - **The passage** is shown as stored. Only its tables are drawn as tables.
+- **A table that is too wide** scrolls on its own. Columns of figures are aligned to the right.
+- **Only citations are links.** Any other address in an answer could be made up, so it is shown as text.
 - **Calculations** are a list under the answer, with the result first and its sources to click.
-- **The page stays at the start of a new answer,** because it arrives in one piece.
-- **After an error,** you can try again or ask something else. The failed question goes back into the input, so that you can narrow it. It disappears from the conversation, because it was not saved.
+- **The page stays at the start of a new answer,** because it arrives in one piece. Opening a conversation shows its last answer from the start too.
+- **After an error,** you can try again or ask something else. The failed question goes back into the input, so that you can narrow it. It disappears from the conversation, because it was not saved. If you typed something in the meantime, that stays below it. Before anything new is asked, the browser looks whether the failed question was saved after all, and then shows its answer.
+- **An empty conversation** says which filings there are, and has three example questions. A click only fills the input.
+- **If the filings have no answer,** "No answer from the filings" stands above the text, and below it what to try next.
 
 ### Taken from the Study Helper prototype
 
@@ -206,14 +212,17 @@ The same way as in the prototype, with the same skills and tools:
 They run in `frontend/e2e/` with `pnpm test`, and need no Groq, database or sign-in:
 
 - **A small fake backend** in `e2e/` sends the same events as the real one, with short pauses between them. Its replies are recorded from the [app without Groq](#working-without-groq), so that they match the real format.
+- **Chrome** as it is installed, so no other browser is downloaded.
 - **A made-up session** in the browser's storage takes the place of signing in.
-- They test what the user does and sees, such as opening a citation. They check for errors in the console and for sideways scrolling too.
+- They test what the user does and sees, such as opening a citation. Every test also fails on an error in the console, a request to another computer, or sideways scrolling.
 
 This changes the earlier rule that the frontend has no tests. The user decided it on 2026-12-24.
 
 ### Working without Groq
 
-`backend/evals/chat_without_groq.py` starts the real app with a stand-in for the model. The search, the grounding check and saving are the real ones. A word in the question chooses what happens: a short answer, a table with calculations, waiting, an answer that fails the check, nothing found, or an unexpected failure. It can never call Groq.
+`backend/evals/chat_without_groq.py` starts the real app with a stand-in for the model. The search, the grounding check and saving are the real ones. A word in the question chooses what happens: a short answer, a table with calculations, a long answer with ten sources, a passage without a page number, waiting, an answer that fails the check, nothing found, or an unexpected failure. It can never call Groq. The agent's log still has lines such as `asking_groq`, because it writes them for any model.
+
+With `--record ../frontend/e2e/replies` it saves the replies for the [Playwright tests](#playwright-tests) instead, and only reads the database. Do that again when what the chat sends has changed.
 
 Conversations made with it are saved in the live database as test chats of the test user.
 
@@ -241,13 +250,13 @@ Approved by the user on 2026-12-24.
 
 **5. Questions without an answer.** The message stays on screen until the page is reloaded, and then question and message are gone. The same happens if the page is reloaded or closed while the agent works. Switching to another conversation is fine: it goes on in the background. In the first live round, 8 of the 10 questions ended this way, so this may be seen often.
 
-**6. Saving.** The Supabase client can only write to one table at a time. If the second write fails, an answer would be saved without its citations. The search already has a direct connection, which can save all of it in one step. Reading chats stays as it is. Task 10 changes the rule in `backend/CLAUDE.md` that chat data goes through the Supabase client.
+**6. Saving.** The Supabase client can only write to one table at a time. If the second write fails, an answer would be saved without its citations. The search already has a direct connection, which can save all of it in one step. Reading chats stays as it is. `backend/CLAUDE.md` says so too.
 
 **7. The look.** The colours go into the theme variables in `frontend/src/index.css`, so the existing components take them over without changes. Answers and passages use Source Serif 4, and everything else Atkinson Hyperlegible Next, instead of Geist. The six font files (about 100 KB) and their licences (SIL Open Font License) are copied from the prototype, so no package is needed, and `@fontsource-variable/geist` can go.
 
 Two more choices, also part of the approved plan:
 
-- **Search:** send the index settings only once, which was measured at 3 instead of 5 seconds for 10 filings. No extra connections, because the last second is not noticed next to waiting for Groq.
+- **Search:** send the index settings only once, which made a search of 10 filings take 2.9 instead of 4.8 seconds. No extra connections, because the last second is not noticed next to waiting for Groq.
 - **Calculations:** as a list, not by clicking on a figure in the text.
 
 ## Build order

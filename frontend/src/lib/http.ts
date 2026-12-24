@@ -21,24 +21,26 @@ export class ApiError extends Error {
 
 /** Call the backend as the signed-in user and return its JSON. */
 export async function request<T>(method: 'GET' | 'POST', path: string): Promise<T> {
+  const response = await fetchAsUser(path, { method, signal: AbortSignal.timeout(TIMEOUT_MS) })
+  return (await readJson(response).catch(throwNetworkError)) as T
+}
+
+/** Like fetch, but as the signed-in user, and every failure is an ApiError for the user to read. */
+export async function fetchAsUser(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await getAccessToken()
   if (!token) throw new ApiError('Please sign in again.', 401)
 
-  let response: Response
-  let body: unknown
-  try {
-    response = await fetch(`${env.apiBaseUrl}${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
-    body = await readJson(response)
-  } catch (cause) {
-    throw new ApiError('Could not reach the server. Please try again.', null, { cause })
-  }
+  const headers = new Headers(init.headers)
+  headers.set('Authorization', `Bearer ${token}`)
+  const response = await fetch(`${env.apiBaseUrl}${path}`, { ...init, headers }).catch(
+    throwNetworkError,
+  )
+  if (response.ok) return response
+  throw new ApiError(errorMessage(await readJson(response)), response.status)
+}
 
-  if (!response.ok) throw new ApiError(errorMessage(body), response.status)
-  return body as T
+function throwNetworkError(cause: unknown): never {
+  throw new ApiError('Could not reach the server. Please try again.', null, { cause })
 }
 
 async function readJson(response: Response): Promise<unknown> {

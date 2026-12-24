@@ -61,6 +61,7 @@ def make_passage(text: str) -> SourcePassage:
         chunk_id=UUID(int=1),
         ticker="AAPL",
         company="Apple Inc.",
+        form="10-K",
         fiscal_year=2025,
         filing_date=date(2025, 10, 31),
         page=24,

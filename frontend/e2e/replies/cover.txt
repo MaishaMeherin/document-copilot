@@ -1,0 +1,20 @@
+data: {"type":"start","messageId":"d2e781d8-53d7-4fcc-9aa5-504f342d1751"}
+
+data: {"type":"data-progress","id":"step-1","data":{"text":"Reading your question"}}
+
+data: {"type":"data-progress","id":"step-2","data":{"text":"Searching the 10-Ks of AAPL for fiscal 2025"}}
+
+data: {"type":"data-progress","id":"step-3","data":{"text":"Reading the passages found"}}
+
+data: {"type":"data-evidence","data":{"answered":true,"citations":[{"id":"P1","chunkId":"38767eef-4a76-472f-aa9c-87b8b8d5ac44","company":"Apple Inc.","ticker":"AAPL","form":"10-K","fiscalYear":2025,"filingDate":"2025-10-31","page":null,"section":null,"text":"Indicate by check mark whether the Registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12 months (or for such shorter period that the Registrant was required to file such reports), and (2) has been subject to such filing requirements for the past 90 days.\n\nYes ☒ No ☐\n\nIndicate by check mark whether the Registrant has submitted electronically every Interactive Data File required to be submitted pursuant to Rule 405 of Regulation S-T (§232.405 of this chapter) during the preceding 12 months (or for such shorter period that the Registrant was required to submit such files).\n\nYes ☒ No ☐\n\nIndicate by check mark whether the Registrant is a large accelerated filer, an accelerated filer, a non-accelerated filer, a smaller reporting company, or an emerging growth company. See the definitions of \"large accelerated filer,\" \"accelerated filer,\" \"smaller reporting company,\" and \"emerging growth company\" in Rule 12b-2 of the Exchange Act.\n\n| Large accelerated filer | ☒ | Accelerated filer | ☐ |\n| - | - | - | - |\n| Non-accelerated filer | ☐ | Smaller reporting company | ☐ |\n|  |  | Emerging growth company | ☐ |\n\nIf an emerging growth company, indicate by check mark if the Registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\n\nIndicate by check mark whether the Registrant has filed a report on and attestation to its management's assessment of the effectiveness of its internal control over financial reporting under Section 404(b) of the Sarbanes-Oxley Act (15 U.S.C. 7262(b)) by the registered public accounting firm that prepared or issued its audit report. ☒\n\nIf securities are registered pursuant to Section 12(b) of the Act, indicate by check mark whether the financial statements of the registrant included in the filing reflect the correction of an error to previously issued financial statements. ☐","sourceUrl":"https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"}],"calculations":[]}}
+
+data: {"type":"text-start","id":"bff23bba-5698-461f-920b-f424fc1ba992"}
+
+data: {"type":"text-delta","delta":"The cover says whether Apple is a large accelerated filer [P1].","id":"bff23bba-5698-461f-920b-f424fc1ba992"}
+
+data: {"type":"text-end","id":"bff23bba-5698-461f-920b-f424fc1ba992"}
+
+data: {"type":"finish","finishReason":"stop"}
+
+data: [DONE]
+

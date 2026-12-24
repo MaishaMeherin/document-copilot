@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.retrieval.passages import SourcePassage
@@ -9,6 +10,8 @@ class DocumentAgentDeps:
     """What the agent's tools work with. Make a new one for each question."""
 
     retriever: DocumentRetriever
+    # Called with a text for the user at each step, such as "Reading your question".
+    report: Callable[[str], None] = lambda text: None
     # Every passage shown to the model, by the short ID that it cites, such as "P3".
     passages: dict[str, SourcePassage] = field(default_factory=dict)
     # The IDs of those that it still sees, oldest first. The others were removed to make room.

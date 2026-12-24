@@ -10,7 +10,9 @@ from app.chat.messages import ChatRequest, Thread, ThreadWithMessages
 from app.chat.orchestrator import run_turn
 from app.chat.streaming import stream_response
 from app.database import chats
+from app.database.engine import Engine
 from app.database.supabase import Supabase
+from app.retrieval.retriever import Retriever
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -46,8 +48,13 @@ async def read_thread(thread_id: UUID, user: CurrentUser, supabase: Supabase) ->
 
 @router.post("/stream")
 async def stream_chat(
-    body: ChatRequest, user: CurrentUser, supabase: Supabase
+    body: ChatRequest,
+    user: CurrentUser,
+    supabase: Supabase,
+    engine: Engine,
+    retriever: Retriever,
 ) -> StreamingResponse:
     # Checked before streaming starts, while a real error status can still be sent.
-    thread = await get_own_thread(supabase, user, body.thread_id)
-    return stream_response(run_turn(supabase, thread, body.question))
+    await get_own_thread(supabase, user, body.thread_id)
+    question = body.question
+    return stream_response(run_turn(engine, retriever, body.thread_id, question.id, question.text))

@@ -47,6 +47,7 @@ def make_passage(number: int, **details: object) -> SourcePassage:
             "chunk_id": UUID(int=number),
             "ticker": "AAPL",
             "company": "Apple Inc.",
+            "form": "10-K",
             "fiscal_year": 2025,
             "filing_date": date(2025, 10, 31),
             "page": 24,
@@ -357,7 +358,10 @@ def use_groq(handle: Callable[[httpx.Request], httpx.Response]) -> Iterator[None
 
 
 def ask_groq(
-    requests: list[httpx.Request], *responses: httpx.Response, found: Sequence[SourcePassage] = ()
+    requests: list[httpx.Request],
+    *responses: httpx.Response,
+    found: Sequence[SourcePassage] = (),
+    **options: object,
 ) -> GroundedAnswer:
     """Ask a question. The server gives these responses in turn, and every search finds the same."""
 
@@ -366,7 +370,7 @@ def ask_groq(
         return responses[len(requests) - 1]
 
     with use_groq(handle):
-        deps = DocumentAgentDeps(StandInRetriever(*[found] * len(responses)))
+        deps = DocumentAgentDeps(StandInRetriever(*[found] * len(responses)), **options)
         return asyncio.run(answer_question("How much was R&D?", deps)).output
 
 
@@ -443,6 +447,32 @@ def test_logs_each_step(groq_requests: list[httpx.Request], waits: list[float]) 
     ]
     assert [each["request"] for each in logs if each["event"] == "asking_groq"] == [1, 2, 3]
     assert logs[1]["tokens_in"] == 1000
+
+
+def test_reports_each_step(groq_requests: list[httpx.Request], waits: list[float]) -> None:
+    steps: list[str] = []
+    busy = make_refusal(429, **{"retry-after": "42"})
+    secret = "R&D, which was surely $1 million"
+    calls = [search(secret, tickers=["AAPL"], fiscal_years=[2025]), read_around("P1")]
+    replies = [
+        make_reply(calls[0]),
+        busy,
+        make_reply(calls[1]),
+        make_reply(give(UNSUPPORTED)),
+        make_reply(give()),
+    ]
+    ask_groq(groq_requests, *replies, found=[ONE], report=steps.append)
+    assert steps == [
+        "Reading your question",
+        "Searching the 10-Ks of AAPL for fiscal 2025",
+        "Reading the passages found",
+        "Waiting for Groq's limit per minute, about 42 seconds",
+        # Sent again after the wait.
+        "Reading the passages found",
+        "Reading the text around a passage",
+        "Reading the passages found",
+        "Correcting the answer",
+    ]
 
 
 def test_does_not_wait_for_ever(groq_requests: list[httpx.Request], waits: list[float]) -> None:
