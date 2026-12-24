@@ -208,7 +208,7 @@ stateDiagram-v2
     blocked --> [*]
 ```
 
-**Small slips are repaired by the program:** a calculated result whose last digit is one off, and a missing "(calculated)". The [grounding README](../grounding/README.md#small-slips-are-repaired) has the rules. The repaired answer goes through the whole check again.
+**Small slips are repaired by the program:** a calculated result whose last digit is one off, a missing "(calculated)", and a calculation that leaves out a passage which the answer cites elsewhere. The [grounding README](../grounding/README.md#small-slips-are-repaired) has the rules. The repaired answer goes through the whole check again.
 
 There is only one correction by the model, because each one costs a full request. Its earlier reasoning is not sent with it, to save room. The rejected answer is in the log line `answer_failed_check`, and in section 2.3 of the notebook, but the analyst never gets it.
 
@@ -240,11 +240,12 @@ These lines appear below the cells in 2.2 and stage 5, and when you run [`ask.py
 
 | Line | Stage | Meaning |
 | --- | --- | --- |
-| `question_asked`, `finished` | | Start, and total seconds. Only from `ask` |
+| `question_asked` | | The question, as the user wrote it |
+| `finished` | | Total seconds. Only from `ask` |
 | `asking_groq`, `groq_replied` | 2 | One request, and its tokens |
 | `waiting_for_groq` | 2 | The limit per minute is reached. It goes on by itself |
 | `search_filings`, `read_surrounding_chunks` | 1 | What the model looked up |
-| `passages_shown` | 1 to 2 | `new`: passages it got. `left_out`: no room for these. `removed`: taken out to make room |
+| `passages_shown` | 1 to 2 | `new`: passages it got. `left_out`: no room for these, and the model is told not to say that their filings lack something. `removed`: taken out to make room |
 | `answer_passed_check` | 3 | `answered=False` means that it said the filings do not answer it, or declined |
 | `answer_repaired` | 3 | The program repaired small slips. `changes` lists them, and `answer` is what the model wrote |
 | `request_made_smaller` | 2 | Groq refused a request, by `over_by` tokens. The passages in `removed` were taken out, and it is sent again |
@@ -261,5 +262,9 @@ These lines appear below the cells in 2.2 and stage 5, and when you run [`ask.py
 | The limits | [`groq_limits.py`](groq_limits.py) |
 | How the search works | [Retrieval README](../retrieval/README.md) |
 | What counts as supported | [Grounding README](../grounding/README.md). The user chose its rules, so ask first |
+
+**The instructions have almost no room left.** They count in every request, and the largest correction in the tests is just under Groq's 8,000 tokens. If `test_a_long_answer_can_be_corrected_within_the_limit` fails after a change, shorten another rule. Do not loosen the test.
+
+**The model follows an example better than a rule.** Told that a summary is about revenue and profit, it still searched for "summary". Given the words to search for, it found the right tables ([details](../../../docs/plans/grounding.md#two-questions-about-nvidia-from-the-chat)).
 
 Then run `uv run pytest -m "not integration"` from `backend/`. The tests use a stand-in model, and never call Groq.

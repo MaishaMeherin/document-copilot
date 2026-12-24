@@ -142,6 +142,7 @@ To follow one question through the search, the agent and the grounding check, on
 To read the answers to the brief's 10 questions, with their passages and a verdict for each, open `notebooks/brief_questions.ipynb`. It reads the saved results in `evals/answers/`, where files that start with `round_2_` or `round_3_` are from the times that question 10 was asked again, and uses neither Groq nor the database.
 
 - **This calls Groq.** A question takes 2 to 9 requests of the 100 a day.
+- **`question_asked`**: the question. The chat logs it too, so a failed one can be traced, although it is not saved.
 - **`asking_groq` and `groq_replied`**: one request, and the tokens it took. A long gap between them is Groq working on its reply.
 - **`search_filings` and `passages_shown`**: what the model searched for, and the passages it got, by ID.
 - **`answer_passed_check`**: every figure and citation in the answer passed.
@@ -154,7 +155,7 @@ To read the answers to the brief's 10 questions, with their passages and a verdi
 - **`made_room`**: passages that the answer does not cite were removed, so that the correction fits.
 - **`request_made_smaller`**: Groq refused a request as too large, by `over_by` tokens. The passages in `removed` were taken out, and the request is sent again, at most twice.
 - **"This question needs more text than Groq accepts at once"**: a request was over 8,000 tokens by Groq's count, and could not be made small enough. The count is in the line `request_too_large`. It is [larger than our own estimate](../docs/plans/grounding.md#the-size-that-groq-counts), so this can happen with questions that need several searches. After an `answer_failed_check` line, it was the request to correct the answer. The line also has your Groq organisation's ID, so take that out before sharing it.
-- **"The model's answer did not match the filings, even after a correction"**: the second try failed too, so there is no answer. The `answer_failed_check` lines show both tries.
+- **"The model's answer did not pass the check against the filings, even after a correction"**: the second try failed too, so there is no answer. That does not mean that the filings lack it, or that the question was too broad. The `answer_failed_check` lines show both tries.
 
 Every figure in an answer is in the passage cited for it, or is the result of a calculation that was repeated. The [check](app/grounding/README.md) does not prove that a figure is from the right year or segment, and **claims without figures are not checked at all**. Three answers with [wrong claims](../docs/plans/grounding.md#round-3-the-fixes-and-the-check-of-quotes) have passed, so compare it with the filing before relying on it. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).
 

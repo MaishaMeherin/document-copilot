@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested, and so are the [repairs of small slips](#what-was-built-to-finish-this-phase) and [making a refused request smaller](#what-was-built-for-the-second-round).** Step 3, asking the brief's questions, **stopped at question 10 three times on 2026-12-24.** The [newest answer](#round-3-the-fixes-and-the-check-of-quotes) says that a filing links generative AI to better margins, which it does not. The other questions were not asked again. **The work is paused since then:** the user first builds the frontend (Phase 8) and deploys (Phase 9), and then comes back to [what is left](#what-is-left-to-decide).
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested, and so are the [repairs of small slips](#what-was-built-to-finish-this-phase) and [making a refused request smaller](#what-was-built-for-the-second-round).** Step 3, asking the brief's questions, **stopped at question 10 three times on 2026-12-24.** The [newest answer](#round-3-the-fixes-and-the-check-of-quotes) says that a filing links generative AI to better margins, which it does not. The other questions were not asked again. Later that day, two questions from the chat led to [more fixes](#two-questions-about-nvidia-from-the-chat). **The rest of the work is paused:** the user first builds the frontend (Phase 8) and deploys (Phase 9), and then comes back to [what is left](#what-is-left-to-decide).
 
 ## Goal
 
@@ -358,6 +358,59 @@ Decided by the user on 2026-12-24, and built the same day:
 
 **What this shows:** none of the new checks had anything to catch, because the answer has no figure or quote, and cites a passage that the model saw. It breaks two instructions outright: never write "the only filing", and keep a passage's conditions. **So stricter instructions are not enough for claims in words.**
 
+#### Two questions about NVIDIA from the chat
+
+On 2026-12-24 the user asked "nvda's summary over the years" and "invesments of nvdia over the years? did the profit margin went down or up?" in the chat. Both got no answer, although every figure that the check refused was right. The user approved five fixes, built the same day:
+
+| What went wrong | Fix |
+| --- | --- |
+| The citations were at the end of the next sentence, and the correction only said "has no citation" | The problem names the passage and the place: "If it is from there, write [P2] in the same sentence" |
+| `382 - 303 = 79 [P9]` left out P6, which has the 303 | The program adds a passage to a calculation, if each missing figure is in exactly one other that the answer cites |
+| The answer said that no gross margin was given for fiscal 2025. That passage had been left out for lack of room | The note about it now says not to claim that, and where to look |
+| For "summary", the model searched for "stock" | `instructions.md` has example searches for a broad question and for investments, and says that each filing has three years |
+| The message blamed the question, which was not in the log | A new message, and the log line `question_asked` |
+
+**The example searches were chosen by measuring**, without Groq, on all five companies: which wording brings up tables with dollar figures, within the room that there is. The script was not kept. For NVIDIA, the income statements then cover all five years, and so do the cash flow statements. For the other companies it is uneven:
+
+| Example search | Filings of the five years whose passages have the dollar figures |
+| --- | --- |
+| "consolidated statements of income: total revenue, cost of revenue, gross profit, operating income, net income" | Apple 5, Microsoft 5, NVIDIA 4, Alphabet 2, Amazon 2 |
+| "cash flows from investing activities: acquisitions, purchases of property and equipment" | Apple 5, Amazon 5 (without acquisitions), Microsoft 3, NVIDIA 3, Alphabet 0 |
+
+Each filing has two or three years, so a year without its own statement can still be covered. **The same questions about Alphabet and Amazon may still fail.** They were not asked.
+
+**The instructions could not get longer,** because the largest correction in the tests is only just under 8,000 tokens. So some older rules were shortened, and a few that repeated something were left out.
+
+**Asked again live, neither question got an answer at first.** 34 requests were made in five runs:
+
+- **The summary, four runs.** One stopped on a network error, and one on the daily limit. In the third, the model searched for "Revenue $" again and again, and gave wrong dates for the ends of the fiscal years. In the fourth, it had a good table, but looked for fiscal 2024 in five more searches, although the statement of 2025 has it. Two of its margins were 0.1 off, and the correction did not fit. The instructions were changed after each.
+- **The investments, one run.** The answer was refused because it wrote "5.4 pts". The check did not know that as percentage points, and told the model that 56.9% - 62.3% is -0.1. It now accepts `pts`, `pt`, `ppts` and `pp`. The saved answer then passes, after a repair.
+- **That answer is still partly wrong in words.** It says that no acquisition cost was reported for fiscal 2024 or 2025. The cash flow statements have $83 million and $1,007 million. This is the [open problem of claims in words](#what-is-left-to-decide) again. The example search for investments was added after it.
+
+**Then both were asked once more** the same day, with the user's permission, in 10 requests:
+
+- **The summary: right, but not shown.** One search found the statements for all five years. The first answer had a margin that was 0.1 off. The corrected one cited `(P6)` instead of `[P6]`, and was refused only for that. The program now changes the brackets before the check, and the saved answer passes. Its revenue, net income, margins and dates were compared with the passages by hand, and are right (table below).
+- **The investments: passed and shown, but weak.** This is the first of the seven runs to give an answer. All its figures are right, and one margin was repaired by the program. But it gives the net cash flow from investing instead of capital expenditures and acquisitions, which were in the same tables. It has the profit margin only for fiscal 2021 and 2022, because five searches for the rest used other words than the example. It says that the others were not found.
+
+After that, `instructions.md` got two small changes: the example search is also for profit and margins, and "investments" are not the net cash flow. **These two, and the brackets, are not seen live yet.**
+
+**What right answers would say,** from the filings, in millions of dollars:
+
+| Fiscal year | 2021 | 2022 | 2023 | 2024 | 2025 |
+| --- | --- | --- | --- | --- | --- |
+| Revenue | 16,675 | 26,914 | 26,974 | 60,922 | 130,497 |
+| Net income | 4,332 | 9,752 | 4,368 | 29,760 | 72,880 |
+| Gross margin | 62.3% | 64.9% | 56.9% | 72.7% | 75.0% |
+| Operating margin | 27.2% | 37.3% | 15.7% | 54.1% | 62.4% |
+| Research and development | 3,924 | 5,268 | 7,339 | 8,675 | 12,914 |
+| Property, equipment and intangible assets bought | 1,128 | 976 | 1,833 | 1,069 | 3,236 |
+| Acquisitions, net of cash acquired | 8,524 | 263 | 49 | 83 | 1,007 |
+
+**Also seen, and not fixed:**
+
+- The model repeats the same search with almost the same words, and then runs out of requests.
+- A network error while connecting to Groq only gives "Something went wrong. Please try again." in the chat.
+
 #### What is left to decide
 
 Phase 7 cannot be closed yet, and is paused until after Phases 8 and 9 (decided by the user on 2026-12-24). The [checklist](../todo.md#open-from-phase-7) has the same open points as a list to tick off. These need the user:
@@ -394,6 +447,15 @@ The `calculations` in both files are not from the model, which was not asked for
 `backend/tests/grounding/amazon_refused_correction.json` holds the third one, whose [correction did not fit](#a-correction-that-did-not-fit), with the nine passages that it cites. Its `calculations` are the model's own. The answer comes from the log line `answer_failed_check`, and the passages from repeating two of its searches. The check reports the same problem as in the live run.
 
 `backend/tests/grounding/amazon_three_slips.json` holds the fourth one, from the [brief's questions](#the-briefs-10-questions), with three margins that are one digit off. Its margins have no citation of their own.
+
+Four more are from the [questions about NVIDIA](#two-questions-about-nvidia-from-the-chat), all refused although their figures are right. The answers come from the log, and the passages from the same searches:
+
+| File in `backend/tests/grounding/` | Why it was refused | Now |
+| --- | --- | --- |
+| `nvidia_shareholders.json` | A calculation leaves out a passage | Repaired |
+| `nvidia_margins.json` | The citations are in the next sentence | Still goes back to the model, which is told where they belong |
+| `nvidia_percentage_points.json` | "5.4 pts" | Repaired, by adding "(calculated)". Its sentence about acquisitions is wrong, which the check cannot see |
+| `nvidia_round_brackets.json` | `(P6)` instead of `[P6]` | Passes |
 
 ## Known limits
 

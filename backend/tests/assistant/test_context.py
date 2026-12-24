@@ -75,10 +75,21 @@ def show(deps: DocumentAgentDeps, *found: SourcePassage, keep: tuple = (), room:
 def test_shows_only_what_fits_and_says_what_does_not(deps: DocumentAgentDeps) -> None:
     shown = show(deps, ONE, TWO, THREE, make_passage(4, year=2024), room=2)
     assert "chunk 1" in shown and "chunk 2" in shown and "chunk 3" not in shown
-    assert "no room for 2 more, from AAPL 2024. To see them, search again and keep fewer" in shown
+    assert "no room for 2 more, from AAPL 2024." in shown
+    assert "do not say that the filings lack something for that year" in shown
+    assert "The next two filings often have its figures too, so look there first" in shown
+    assert "search again for only that company and year" in shown
     # The model never saw the others, so it has no ID to cite them by.
     assert deps.passages == {"P1": ONE, "P2": TWO}
     assert deps.visible == ["P1", "P2"]
+
+
+def test_after_the_last_search_it_is_not_told_to_search_again(deps: DocumentAgentDeps) -> None:
+    ctx = make_context(deps, room=0, most=REQUEST_TOKENS)
+    ctx.usage.requests = MOST_CALLS
+    shown = show_passages(ctx, [THREE], ())
+    assert "do not say that the filings lack something for that year" in shown
+    assert "Say that you did not see all passages for it" in shown and "search again" not in shown
 
 
 def test_nothing_is_removed_while_there_is_room(deps: DocumentAgentDeps) -> None:

@@ -53,6 +53,8 @@ class Calculation:
     problem: str | None = None
     # The right result, without its sign, if only the last digit of the stated one is one off.
     right_digits: Decimal | None = None
+    # The passages to cite too, if each missing figure is in exactly one other cited passage.
+    missing_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -110,7 +112,15 @@ def check_calculation(
     }
     fewest = min(missing.values(), key=len)
     if fewest:
-        return Calculation(stated, result, describe_missing(text, fewest, ids))
+        # Without any citation, every unit misses all the figures, so each has to be tried.
+        possible = {
+            find_missing_ids(figures, scale, found)
+            for scale, figures in missing.items()
+            if len(figures) == len(fewest)
+        } - {()}
+        missing_ids = possible.pop() if len(possible) == 1 else ()
+        problem = describe_missing(text, fewest, ids, missing_ids)
+        return Calculation(stated, result, problem, missing_ids=missing_ids)
 
     # The names are what is left of the formula, for ast to read.
     numbers = iter(range(len(inputs)))
@@ -152,6 +162,19 @@ def check_calculation(
         "and in the answer.",
         right_digits,
     )
+
+
+def find_missing_ids(
+    missing: Iterable[Input], scale: int, found: Mapping[str, Sequence[Source]]
+) -> tuple[str, ...]:
+    """Return the passages that have these figures, or none if that is not clear for all."""
+    ids = []
+    for given in missing:
+        owners = [each for each in found if is_known(given, given.scale or scale, found[each])]
+        if len(owners) != 1:
+            return ()
+        ids += owners
+    return tuple(dict.fromkeys(ids))
 
 
 def find_right_digits(values: Iterable[Decimal], result: Figure) -> Decimal | None:
@@ -276,10 +299,22 @@ def describe_value(values: Iterable[Decimal], result: Figure) -> str:
     return f"{round_like(closest, result.value):,}{'%' if result.is_percent else ''}"
 
 
-def describe_missing(text: str, missing: Sequence[Input], ids: Sequence[str]) -> str:
+def describe_missing(
+    text: str, missing: Sequence[Input], ids: Sequence[str], missing_ids: Sequence[str]
+) -> str:
     figures = ", ".join(each.text for each in missing)
     where = f"not in {' or '.join(ids)}" if ids else "not from a passage, because it cites none"
+    problem = f'"{text}" in `calculations` uses {figures}, which is {where}.'
+    if missing_ids:
+        return (
+            f"{problem} {' and '.join(missing_ids)} has it, so write "
+            f"{write_ids(missing_ids)} in that line too."
+        )
     return (
-        f'"{text}" in `calculations` uses {figures}, which is {where}. Use the figures exactly as '
-        "the passage has them, with the brackets of a loss, and cite the passage."
+        f"{problem} Use the figures exactly as the passage has them, with the brackets of a loss, "
+        "and cite the passage."
     )
+
+
+def write_ids(ids: Iterable[str]) -> str:
+    return "".join(f"[{each}]" for each in ids)

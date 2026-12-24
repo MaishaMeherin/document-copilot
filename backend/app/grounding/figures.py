@@ -27,7 +27,7 @@ NUMBER = re.compile(
     (?P<digits>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)
     (?P<close>\s*\))?
     (?:
-        \s*(?P<percent>%|percent(?:age\ points?)?\b)
+        \s*(?P<percent>%|percent(?:age\ points?)?\b|p?pts?\b|pp\b)
         | [\s-]?(?P<scale>thousand|million|billion|trillion)s?\b
         | \s?(?P<short>bn|mm|mn|[bkmt])\b
         | \s?(?P<other>x|bps|basis\ points?)\b

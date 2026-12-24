@@ -75,12 +75,23 @@ def show_passages(
         deps.visible.append(passage_id)
     log.info("passages_shown", new=new, left_out=left_out, removed=removed)
     if left_out:
-        filings = ", ".join(dict.fromkeys(left_out))
-        blocks.append(
-            f"Note: there was no room for {len(left_out)} more, from {filings}. To see them, "
-            "search again and keep fewer passages."
-        )
+        blocks.append(describe_left_out(ctx, left_out))
     return "\n\n".join(blocks)
+
+
+def describe_left_out(ctx: RunContext[DocumentAgentDeps], left_out: Sequence[str]) -> str:
+    filings = ", ".join(dict.fromkeys(left_out))
+    note = (
+        f"Note: there was no room for {len(left_out)} more, from {filings}. They may have what you "
+        "need, so do not say that the filings lack something for that year. The next two "
+        "filings often have its figures too, so look there first."
+    )
+    if count_calls_left(ctx):
+        return (
+            f"{note} If they do not, search again for only that company and "
+            "year, and keep fewer passages."
+        )
+    return f"{note} Say that you did not see all passages for it."
 
 
 def make_room(ctx: RunContext[DocumentAgentDeps], message: str, keep: Collection[str]) -> None:

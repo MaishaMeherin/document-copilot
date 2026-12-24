@@ -123,7 +123,7 @@ def test_corrects_a_wrong_answer() -> None:
 
 
 def test_gives_a_wrong_answer_twice() -> None:
-    with pytest.raises(AssistantError, match="did not match the filings"):
+    with pytest.raises(AssistantError, match="did not pass the check"):
         ask("Be wrong")
 
 

@@ -14,7 +14,7 @@ async function fail(page: Page): Promise<void> {
   await ask(page, 'A short question')
   await expect(messages(page).getByText(ANSWER)).toBeVisible()
   await ask(page, QUESTION)
-  await expect(page.getByRole('alert')).toContainText('did not match the filings')
+  await expect(page.getByRole('alert')).toContainText('did not pass the check')
 }
 
 test('a question without an answer goes back into the input', async ({ page }) => {
@@ -54,7 +54,7 @@ for (const button of ['Try again', 'Send']) {
     await expect(messages(page).getByText(QUESTION)).toHaveCount(1)
     await expect(page.getByRole('list', { name: 'Progress' })).toBeVisible()
     await expect(input(page)).toHaveValue('')
-    await expect(page.getByRole('alert')).toContainText('did not match the filings')
+    await expect(page.getByRole('alert')).toContainText('did not pass the check')
     await expect(input(page)).toHaveValue(QUESTION)
     // With the same ID, it cannot be saved twice.
     expect(ids).toHaveLength(3)

@@ -4,7 +4,7 @@ Compares a finished answer with the passages that the model still sees, repeats 
 
 - [`validator.py`](validator.py): `find_problems` compares the answer with the passages.
 - [`calculations.py`](calculations.py): repeats the calculations that the model gives.
-- [`repairs.py`](repairs.py): `repair_slips` puts [two small slips](#small-slips-are-repaired) right.
+- [`repairs.py`](repairs.py): `repair_slips` puts [three small slips](#small-slips-are-repaired) right.
 - [`quotes.py`](quotes.py): `check_quotes` looks up the words in [quotation marks](#quotes).
 - [`figures.py`](figures.py): finds the numbers in a text, each with its unit, sign, citation and mark.
 
@@ -78,7 +78,7 @@ The model gives each calculation as one line in `calculations`, such as:
 | Units, which it needs if they differ | `2.5 billion / 34,550 million = 7.2% [P1]` |
 | Whole numbers up to 10, and 100, as part of the formula | `34,550 / 31,370 - 1 = 10.1% [P1]` |
 | A label in front | `AWS 2023: 24,631 / 90,757 = 27.1% [P5]` |
-| An earlier result, without a citation | `35.4% - 27.1% = 8.3 percentage points` |
+| An earlier result, without a citation | `35.4% - 27.1% = 8.3 percentage points`, or `pts`, `ppts` or `pp` |
 
 The formula is read with Python's `ast`, and only these signs are carried out. Nothing that the model writes is run as code.
 
@@ -90,16 +90,21 @@ The formula is read with Python's `ast`, and only these signs are carried out. N
 2. Otherwise the model gets the list of problems, and may correct its answer once. Its earlier reasoning is not sent with that. If there is still no room in Groq's 8,000 tokens, passages that the answer does not cite are removed too, oldest first. If Groq still refuses the request, more of them are. If the model searches again first, the cited passages stay too.
 3. If the corrected answer fails too, the user gets an `AssistantError` with a clear message, and never the answer.
 
+The problems say how to correct them, if that is known: "If it is from there, write [P2] in the same sentence", or "P6 has it, so write [P6] in that line too". Only passages that the answer cites are named. A margin that was calculated can be the same as some other percentage by chance, so the first is only an "if".
+
 Each failure is logged as `answer_failed_check`, with the answer, its calculations and its problems.
 
 ## Small slips are repaired
 
-A correction costs a request, and may be too large for Groq. So the program repairs two slips itself. The user chose them on 2026-12-24.
+A correction costs a request, and may be too large for Groq. So the program repairs three slips itself. The user chose them on 2026-12-24.
 
 | Slip | Before | After |
 | --- | --- | --- |
 | The last digit of a calculated result is one off | `24,631 / 90,757 = 27.2% [P5]` and "27.2% (calculated)" | 27.1% in both places |
 | "(calculated)" is missing after the exact result of a right calculation | "26.2% of net sales [P6]" | "26.2% (calculated) of net sales [P6]" |
+| A calculation leaves out a passage that it uses | `382 - 303 = 79 [P9]` | `382 - 303 = 79 [P9] [P6]` |
+
+**Round brackets are not a slip to repair.** `use_square_brackets` writes `(P6)` as `[P6]` before the check, but only for a passage in the answer's list of citations. "P5" can also be the name of a product.
 
 **It is all or nothing.** The repaired answer must pass the whole check. If any other problem is left, the model gets its own answer back, with all the problems.
 
@@ -110,10 +115,12 @@ A correction costs a request, and may be too large for Groq. So the program repa
 
 If two calculations are still possible, one of them wrong, it does not repair. In a sentence it never chooses between two, because the next citation may belong to another figure.
 
+**A passage is only added if that is clear:** each missing figure must be in exactly one other passage that the answer cites.
+
 **These go back to the model:**
 
 - A result that is further off, has the other sign, or should be 0.0%.
-- A result whose figures are not in the passage.
+- A result whose figures are in no cited passage, or in several others.
 - A marked figure that differs from its calculation, when the calculation is right.
 - A figure with both slips, so without a mark and one digit off.
 - A figure without a mark that is rounded further than its calculation.
@@ -212,7 +219,7 @@ The [plan](../../../docs/plans/grounding.md#known-limits) has the full list, and
   uv run pytest tests/grounding
   ```
 
-  They use four real answers with their passages, and two answers to question 10 from `evals/answers/` for the quotes. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The others have wrong margins that the model gave: [two](../../tests/grounding/amazon_wrong_margins.json), [one](../../tests/grounding/amazon_refused_correction.json) and [three](../../tests/grounding/amazon_three_slips.json).
+  They use eight real answers with their passages, and two answers to question 10 from `evals/answers/` for the quotes. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The others have wrong margins that the model gave: [two](../../tests/grounding/amazon_wrong_margins.json), [one](../../tests/grounding/amazon_refused_correction.json) and [three](../../tests/grounding/amazon_three_slips.json). Two about NVIDIA have right figures, but the citation in the wrong place: in [the next sentence](../../tests/grounding/nvidia_margins.json), and [missing from the calculations](../../tests/grounding/nvidia_shareholders.json). [Another](../../tests/grounding/nvidia_percentage_points.json) writes percentage points as "pts", and [one](../../tests/grounding/nvidia_round_brackets.json) cites with round brackets.
 - **A correct answer is rejected:** first add its sentence to the tests, then change the rule. For a minus sign, the fix is usually one more word in a list.
 - **Do not import Pydantic AI here**, so that the check can be tested without the agent.
 

@@ -7,7 +7,7 @@ from uuid import UUID
 import pytest
 
 from app.assistant.outputs import Citation, GroundedAnswer
-from app.grounding.repairs import repair_slips
+from app.grounding.repairs import repair_slips, use_square_brackets
 from app.grounding.validator import find_cited_ids, find_problems
 from app.retrieval.passages import SourcePassage
 
@@ -20,6 +20,10 @@ UNMARKED = read_saved("amazon_answer.json")
 WRONG_MARGINS = read_saved("amazon_wrong_margins.json")
 REFUSED_CORRECTION = read_saved("amazon_refused_correction.json")
 THREE_SLIPS = read_saved("amazon_three_slips.json")
+SHAREHOLDERS = read_saved("nvidia_shareholders.json")
+NVIDIA_MARGINS = read_saved("nvidia_margins.json")
+ROUND_BRACKETS = read_saved("nvidia_round_brackets.json")
+PERCENTAGE_POINTS = read_saved("nvidia_percentage_points.json")
 
 SALES = """\
 | (in millions) | 2024 | 2025 |
@@ -341,3 +345,102 @@ def test_says_what_was_changed() -> None:
         "8.3% is now 8.3%, marked (calculated), from R&D {2025}: 34,550 / 416,161 = 8.3% [P1]",
         "26.3% is now 26.2%, from 109,158 / 416,161 = 26.2% [P1]",
     ]
+
+
+def test_adds_the_passage_that_the_nvidia_calculations_left_out() -> None:
+    repaired, changes = repair_saved(SHAREHOLDERS)
+    assert repaired.answer == SHAREHOLDERS["answer"]
+    assert repaired.calculations == ["382 - 303 = 79 [P9] [P6]", "79 / 303 = 26.1% [P9] [P6]"]
+    assert changes == [
+        "[P6] added to 382 - 303 = 79 [P9]",
+        "[P6] added to 79 / 303 = 26.1% [P9]",
+    ]
+
+
+COSTS = "| (in millions) | 2025 |\n| - | - |\n| Advertising | 1,234 |"
+EARLIER = "| (in millions) | 2023 |\n| - | - |\n| Research and development | 29,915 |"
+MORE = {**PASSAGES, "P3": make_passage(EARLIER), "P4": make_passage(COSTS)}
+GROWTH_TEXT = "R&D grew 15.5% (calculated) from $29,915 million [P3] to $34,550 million [P1]."
+
+
+def repair_more(text: str, *calculations: str) -> GroundedAnswer | None:
+    repaired = repair_slips(write_answer(text, *calculations), MORE)
+    return repaired and repaired.answer
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("34,550 / 29,915 - 1 = 15.5% [P1]", "34,550 / 29,915 - 1 = 15.5% [P1] [P3]"),
+        ("34,550 / 29,915 - 1 = 15.5% [P3]", "34,550 / 29,915 - 1 = 15.5% [P3] [P1]"),
+        ("34,550 / 29,915 - 1 = 15.5%", "34,550 / 29,915 - 1 = 15.5% [P1][P3]"),
+    ],
+)
+def test_adds_a_passage_that_the_answer_cites_elsewhere(line: str, expected: str) -> None:
+    assert repair_more(GROWTH_TEXT, line).calculations == [expected]
+
+
+def test_adds_a_passage_and_repairs_the_last_digit_too() -> None:
+    text = GROWTH_TEXT.replace("15.5%", "15.6%")
+    repaired = repair_more(text, "34,550 / 29,915 - 1 = 15.6% [P1]")
+    assert repaired.answer == GROWTH_TEXT
+    assert repaired.calculations == ["34,550 / 29,915 - 1 = 15.5% [P1] [P3]"]
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        # Both P1 and P2 have 34,550, so it is not clear which one was used.
+        (f"{GROWTH_TEXT} Sales grew [P2].", "34,550 / 29,915 - 1 = 15.5% [P3]"),
+        # P3 has 29,915, but the answer does not cite it.
+        ("R&D grew 15.5% (calculated) [P1].", "34,550 / 29,915 - 1 = 15.5% [P1]"),
+        # No passage has 29,916.
+        (GROWTH_TEXT, "34,550 / 29,916 - 1 = 15.5% [P1]"),
+        # The result is wrong, and not only by its last digit.
+        (GROWTH_TEXT.replace("15.5%", "25.5%"), "34,550 / 29,915 - 1 = 25.5% [P1]"),
+        # Another mistake is left.
+        (f"{GROWTH_TEXT} Advertising was $1,235 million [P4].", "34,550 / 29,915 = 115.5% [P1]"),
+    ],
+)
+def test_adds_a_passage_only_if_that_is_clear_and_enough(text: str, line: str) -> None:
+    assert repair_more(text, line) is None
+
+
+def test_a_citation_in_the_wrong_sentence_goes_back() -> None:
+    assert repair_saved(NVIDIA_MARGINS) == (None, [])
+
+
+def test_reads_the_short_form_of_percentage_points() -> None:
+    """The check once told the model that 56.9% - 62.3% is -0.1, because it did not know "pts"."""
+    repaired, changes = repair_saved(PERCENTAGE_POINTS)
+    marked = PERCENTAGE_POINTS["answer"].replace("5.4 pts", "5.4 pts (calculated)")
+    assert repaired.answer == marked.replace("15.8 pts", "15.8 pts (calculated)")
+    assert len(changes) == 2
+
+
+def test_the_nvidia_summary_passes_with_square_brackets() -> None:
+    """Its figures were all right, but it cited them as (P6) instead of [P6]."""
+    passages = {k: SourcePassage(**each) for k, each in ROUND_BRACKETS["passages"].items()}
+    answer = GroundedAnswer.model_validate(ROUND_BRACKETS)
+    assert find_problems(answer, passages)
+    assert find_problems(use_square_brackets(answer), passages) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("R&D grew (P1).", "R&D grew [P1]."),
+        ("R&D grew (P1, P2).", "R&D grew [P1][P2]."),
+        ("R&D grew (P1 and P2).", "R&D grew [P1][P2]."),
+        ("R&D grew (both from P1).", "R&D grew (both from [P1])."),
+        # P5 is not listed, so it may be the name of a product.
+        ("It sells chips (P5) [P1].", "It sells chips (P5) [P1]."),
+        ("It sells P2 chips [P1].", "It sells P2 chips [P1]."),
+        ("R&D grew (by 10%) [P1].", "R&D grew (by 10%) [P1]."),
+        ("R&D grew (10% [P1]).", "R&D grew (10% [P1])."),
+    ],
+)
+def test_only_changes_the_brackets_of_a_listed_passage(text: str, expected: str) -> None:
+    listed = [Citation(passage_id=each) for each in ("P1", "P2")]
+    answer = GroundedAnswer(answer=text, citations=listed)
+    assert use_square_brackets(answer).answer == expected

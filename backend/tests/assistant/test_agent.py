@@ -253,9 +253,14 @@ def test_the_model_can_correct_an_answer_that_fails_the_check() -> None:
     assert "- $34,550 million is not in P1, which you cite for it." in told.content
 
 
+def test_a_citation_in_round_brackets_is_not_sent_back() -> None:
+    model = StandInModel(search(), give(write_answer("R&D expense grew (P1).", "P1")))
+    assert run(model, DocumentAgentDeps(StandInRetriever([ONE]))) == ANSWER
+
+
 def test_an_answer_that_stays_wrong_is_not_given() -> None:
     model = StandInModel(search(), *[give(UNSUPPORTED)] * 2, give())
-    with pytest.raises(AssistantError, match="did not match the filings, even after a correction"):
+    with pytest.raises(AssistantError, match="did not pass the check .* even after a correction"):
         run(model, DocumentAgentDeps(StandInRetriever([ONE])))
     # The good answer after it is never asked for, because there is only one correction.
     assert model.requests == 3
@@ -304,7 +309,14 @@ def test_the_model_may_search_again_to_correct_its_answer() -> None:
 
 def test_the_instructions_guard_claims_that_the_check_cannot_see() -> None:
     """Only a test that the rules are there. Whether the model follows them is seen live."""
-    for rule in ('such as "excluding', '"no other filing"', "several factors", "latest year"):
+    for rule in (
+        'such as "excluding',
+        '"no other filing"',
+        "several factors",
+        "latest year",
+        "same sentence",
+        'not "summary"',
+    ):
         assert rule in INSTRUCTIONS
 
 
@@ -432,7 +444,9 @@ def test_logs_each_step(groq_requests: list[httpx.Request], waits: list[float]) 
     replies = [make_reply(search()), busy, make_reply(give(UNSUPPORTED)), make_reply(give())]
     with capture_logs() as logs:
         ask_groq(groq_requests, *replies, found=[ONE])
+    assert logs[0]["question"] == "How much was R&D?"
     assert [each["event"] for each in logs] == [
+        "question_asked",
         "asking_groq",
         "groq_replied",
         "search_filings",
@@ -446,7 +460,7 @@ def test_logs_each_step(groq_requests: list[httpx.Request], waits: list[float]) 
         "answer_passed_check",
     ]
     assert [each["request"] for each in logs if each["event"] == "asking_groq"] == [1, 2, 3]
-    assert logs[1]["tokens_in"] == 1000
+    assert logs[2]["tokens_in"] == 1000
 
 
 def test_reports_each_step(groq_requests: list[httpx.Request], waits: list[float]) -> None:

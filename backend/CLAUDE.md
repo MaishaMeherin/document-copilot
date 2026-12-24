@@ -42,7 +42,7 @@ backend/
 │   ├── chat/            # turn orchestration, AI SDK message conversion, streaming
 │   ├── assistant/       # PydanticAI agent, deps, outputs, instructions (its README.md explains the whole pipeline, with diagrams)
 │   ├── retrieval/       # embedding model, pgvector/full-text queries, RRF fusion, source passage lookup
-│   ├── grounding/       # citation validation and answer grounding checks, including repeating its calculations, looking up its quotes and repairing two small slips, run on every answer by check_answer in assistant/agent.py (see its README.md)
+│   ├── grounding/       # citation validation and answer grounding checks, including repeating its calculations, looking up its quotes and repairing three small slips, run on every answer by check_answer in assistant/agent.py (see its README.md)
 │   ├── database/        # SQLAlchemy models, Supabase client wrapper, async engine for search and saving answers, chat queries
 │   └── prompts/         # prompt/instruction templates if not colocated with assistant
 ├── ingest/              # one-off ingestion scripts (chunking, embedding, Supabase writes; Markdown conversion and parsing live in ../data/)

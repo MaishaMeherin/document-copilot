@@ -198,7 +198,7 @@ def test_an_answer_that_fails_the_check_is_neither_sent_nor_saved() -> None:
     start, error = events(response.text)
     assert (start["type"], error["type"]) == ("start", "error")
     # The message of an AssistantError is written for the user.
-    assert error["errorText"].startswith("The model's answer did not match the filings, even after")
+    assert error["errorText"].startswith("The model's answer did not pass the check")
     assert "99,999" not in response.text
     chats.save_turn.assert_not_awaited()
 

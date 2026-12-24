@@ -1,0 +1,135 @@
+{
+  "question": "nvda's summary over the years",
+  "calculations": [
+    "10,041 / 26,914 = 37.3% [P2]",
+    "4,224 / 26,974 = 15.7% [P3]",
+    "97,858 / 130,497 = 75.0% [P5]",
+    "81,453 / 130,497 = 62.4% [P5]"
+  ],
+  "answer": "Fiscal 2021 (ended Jan 31, 2021): Revenue $16,675 million and Net income $4,332 million (both from P6); Gross margin 62.3% (P1); Operating margin 27.2% (P1).\nFiscal 2022 (ended Jan 30, 2022): Revenue $26,914 million and Net income $9,752 million (P2); Gross margin 64.9% (P7); Operating margin 37.3% (calculated) (P2).\nFiscal 2023 (ended Jan 29, 2023): Revenue $26,974 million and Net income $4,368 million (P3); Gross margin 56.9% (P8); Operating margin 15.7% (calculated) (P3).\nFiscal 2024 (ended Jan 28, 2024): Revenue $60,922 million and Net income $29,760 million (P5); Gross margin 72.7% (P4); Operating margin 54.1% (P4).\nFiscal 2025 (ended Jan 26, 2025): Revenue $130,497 million and Net income $72,880 million (P5); Gross margin 75.0% (calculated) (P5); Operating margin 62.4% (calculated) (P5).",
+  "citations": [
+    {
+      "passage_id": "P1"
+    },
+    {
+      "passage_id": "P2"
+    },
+    {
+      "passage_id": "P3"
+    },
+    {
+      "passage_id": "P4"
+    },
+    {
+      "passage_id": "P5"
+    },
+    {
+      "passage_id": "P6"
+    },
+    {
+      "passage_id": "P7"
+    },
+    {
+      "passage_id": "P8"
+    }
+  ],
+  "answered": true,
+  "passages": {
+    "P1": {
+      "chunk_id": "c56dccf2-9144-4fc9-b4af-e44576efa054",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 35,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations",
+      "text": "The following table sets forth, for the periods indicated, certain items in our Consolidated Statements of Income expressed as a percentage of revenue.\n\n|  | Year Ended - January 31, 2021 | January 26, 2020 |\n| - | - | - |\n| Revenue | 100.0% | 100.0% |\n| - Cost of revenue | 37.7 | 38.0 |\n| Gross profit | 62.3 | 62.0 |\n| Operating expenses: |  |  |\n| - Research and development | 23.5 | 25.9 |\n| - Sales, general and administrative | 11.6 | 10.0 |\n| - - Total operating expenses | 35.1 | 35.9 |\n| Income from operations | 27.2 | 26.1 |\n| - Interest income | 0.3 | 1.6 |\n| - Interest expense | (1.1) | (0.5) |\n| - Other, net | 0.1 | - |\n| - - Other income (expense), net | (0.7) | 1.1 |\n| Income before income tax expense | 26.5 | 27.2 |\n| Income tax expense | 0.5 | 1.6 |\n| Net income | 26.0% | 25.6% |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P2": {
+      "chunk_id": "17d992f7-8404-4391-a973-e43b57c6328d",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 47,
+      "section": "PART IV > ITEM 15. EXHIBITS AND FINANCIAL STATEMENT SCHEDULES > CONSOLIDATED STATEMENTS OF INCOME",
+      "text": "| (In millions, except per share data) | Year Ended - January 30, 2022 | January 31, 2021 | January 26, 2020 |\n| - | - | - | - |\n| Revenue | $26,914 | $16,675 | $10,918 |\n| - Cost of revenue | 9,439 | 6,279 | 4,150 |\n| Gross profit | 17,475 | 10,396 | 6,768 |\n| Operating expenses |  |  |  |\n| - Research and development | 5,268 | 3,924 | 2,829 |\n| - Sales, general and administrative | 2,166 | 1,940 | 1,093 |\n| - - Total operating expenses | 7,434 | 5,864 | 3,922 |\n| Income from operations | 10,041 | 4,532 | 2,846 |\n| - Interest income | 29 | 57 | 178 |\n| - Interest expense | (236) | (184) | (52) |\n| - Other, net | 107 | 4 | (2) |\n| - - Other income (expense), net | (100) | (123) | 124 |\n| Income before income tax | 9,941 | 4,409 | 2,970 |\n| Income tax expense | 189 | 77 | 174 |\n| Net income | $9,752 | $4,332 | $2,796 |\n| Net income per share: |  |  |  |\n| - Basic | $3.91 | $1.76 | $1.15 |\n| - Diluted | $3.85 | $1.73 | $1.13 |\n| Weighted average shares used in per share computation: |  |  |  |\n| - Basic | 2,496 | 2,467 | 2,439 |\n| - Diluted | 2,535 | 2,510 | 2,472 |\n\nSee accompanying notes to the consolidated financial statements.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P3": {
+      "chunk_id": "b9f96d0d-b529-49ea-8cbb-54bbc239a4ae",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 54,
+      "section": "PART IV > ITEM 15. EXHIBIT AND FINANCIAL STATEMENT SCHEDULES > CONSOLIDATED STATEMENTS OF INCOME",
+      "text": "| (In millions, except per share data) | Year Ended - January 29, 2023 | January 30, 2022 | January 31, 2021 |\n| - | - | - | - |\n| Revenue | $26,974 | $26,914 | $16,675 |\n| - Cost of revenue | 11,618 | 9,439 | 6,279 |\n| Gross profit | 15,356 | 17,475 | 10,396 |\n| Operating expenses |  |  |  |\n| - Research and development | 7,339 | 5,268 | 3,924 |\n| - Sales, general and administrative | 2,440 | 2,166 | 1,940 |\n| - Acquisition termination cost | 1,353 | - | - |\n| - - Total operating expenses | 11,132 | 7,434 | 5,864 |\n| Income from operations | 4,224 | 10,041 | 4,532 |\n| - Interest income | 267 | 29 | 57 |\n| - Interest expense | (262) | (236) | (184) |\n| - Other, net | (48) | 107 | 4 |\n| - - Other income (expense), net | (43) | (100) | (123) |\n| Income before income tax | 4,181 | 9,941 | 4,409 |\n| Income tax expense (benefit) | (187) | 189 | 77 |\n| Net income | $4,368 | $9,752 | $4,332 |\n| Net income per share: |  |  |  |\n| Basic | $1.76 | $3.91 | $1.76 |\n| Diluted | $1.74 | $3.85 | $1.73 |\n| Weighted average shares used in per share computation: |  |  |  |\n| Basic | 2,487 | 2,496 | 2,467 |\n| Diluted | 2,507 | 2,535 | 2,510 |\n\nSee accompanying notes to the consolidated financial statements.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P4": {
+      "chunk_id": "223ead0c-e59d-4115-b1bf-a05dbbbb4b5c",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 39,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations",
+      "text": "The following table sets forth, for the periods indicated, certain items in our Consolidated Statements of Income expressed as a percentage of revenue.\n\n|  | Year Ended - Jan 28, 2024 | Jan 29, 2023 |\n| - | - | - |\n| Revenue | 100.0% | 100.0% |\n| - Cost of revenue | 27.3 | 43.1 |\n| Gross profit | 72.7 | 56.9 |\n| Operating expenses |  |  |\n| - Research and development | 14.2 | 27.2 |\n| - Sales, general and administrative | 4.4 | 9.1 |\n| - Acquisition termination cost | - | 5.0 |\n| - - Total operating expenses | 18.6 | 41.3 |\n| Operating income | 54.1 | 15.6 |\n| - Interest income | 1.4 | 1.0 |\n| - Interest expense | (0.4) | (1.0) |\n| - Other, net | 0.4 | (0.1) |\n| - - Other income (expense), net | 1.4 | (0.1) |\n| Income before income tax | 55.5 | 15.5 |\n| Income tax expense (benefit) | 6.6 | (0.7) |\n| Net income | 48.9% | 16.2% |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P5": {
+      "chunk_id": "e7f7f4bb-8018-480e-9b75-0465b0f806d8",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 52,
+      "section": "Part IV > Item 15. Exhibits and Financial Statement Schedules > Consolidated Statements of Income",
+      "text": "| (In millions, except per share data) | Year Ended - Jan 26, 2025 | Jan 28, 2024 | Jan 29, 2023 |\n| - | - | - | - |\n| Revenue | $130,497 | $60,922 | $26,974 |\n| - Cost of revenue | 32,639 | 16,621 | 11,618 |\n| Gross profit | 97,858 | 44,301 | 15,356 |\n| Operating expenses |  |  |  |\n| - Research and development | 12,914 | 8,675 | 7,339 |\n| - Sales, general and administrative | 3,491 | 2,654 | 2,440 |\n| - Acquisition termination cost | - | - | 1,353 |\n| - - Total operating expenses | 16,405 | 11,329 | 11,132 |\n| Operating income | 81,453 | 32,972 | 4,224 |\n| - Interest income | 1,786 | 866 | 267 |\n| - Interest expense | (247) | (257) | (262) |\n| - Other, net | 1,034 | 237 | (48) |\n| - - Other income (expense), net | 2,573 | 846 | (43) |\n| Income before income tax | 84,026 | 33,818 | 4,181 |\n| Income tax expense (benefit) | 11,146 | 4,058 | (187) |\n| Net income | $72,880 | $29,760 | $4,368 |\n| Net income per share: |  |  |  |\n| Basic | $2.97 | $1.21 | $0.18 |\n| Diluted | $2.94 | $1.19 | $0.17 |\n| Weighted average shares used in per share computation: |  |  |  |\n| Basic | 24,555 | 24,690 | 24,870 |\n| Diluted | 24,804 | 24,940 | 25,070 |\n\nSee accompanying Notes to the Consolidated Financial Statements.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P6": {
+      "chunk_id": "3f684589-3eca-4da1-a612-f4523d846ca2",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 47,
+      "section": "PART IV > ITEM 15. EXHIBITS, FINANCIAL STATEMENT SCHEDULE > CONSOLIDATED STATEMENTS OF INCOME",
+      "text": "| (In millions, except per share data) | Year Ended - January 31, 2021 | January 26, 2020 | January 27, 2019 |\n| - | - | - | - |\n| Revenue | $16,675 | $10,918 | $11,716 |\n| - Cost of revenue | 6,279 | 4,150 | 4,545 |\n| Gross profit | 10,396 | 6,768 | 7,171 |\n| Operating expenses |  |  |  |\n| - Research and development | 3,924 | 2,829 | 2,376 |\n| - Sales, general and administrative | 1,940 | 1,093 | 991 |\n| - - Total operating expenses | 5,864 | 3,922 | 3,367 |\n| Income from operations | 4,532 | 2,846 | 3,804 |\n| - Interest income | 57 | 178 | 136 |\n| - Interest expense | (184) | (52) | (58) |\n| - Other, net | 4 | (2) | 14 |\n| - - Other income (expense), net | (123) | 124 | 92 |\n| Income before income tax | 4,409 | 2,970 | 3,896 |\n| Income tax expense (benefit) | 77 | 174 | (245) |\n| Net income | $4,332 | $2,796 | $4,141 |\n| Net income per share: |  |  |  |\n| - Basic | $7.02 | $4.59 | $6.81 |\n| - Diluted | $6.90 | $4.52 | $6.63 |\n| Weighted average shares used in per share computation: |  |  |  |\n| - Basic | 617 | 609 | 608 |\n| - Diluted | 628 | 618 | 625 |\n\nSee accompanying notes to the consolidated financial statements.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P7": {
+      "chunk_id": "b373cdc3-d43c-4d40-8de6-2470d6822cec",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 36,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing.\n\nOur overall gross margin was 64.9% and 62.3% for fiscal years 2022 and 2021, respectively. The increase in fiscal year 2022 was primarily due to lower Mellanox acquisition-related charges, including a non-recurring inventory step-up charge of $161 million in fiscal year 2021. The increase also benefited from a higher-end mix within Graphics, partially offset by a mix shift within Compute & Networking.\n\nInventory provisions totaled $354 million and $116 million for fiscal years 2022 and 2021, respectively. Sales of inventory that was previously written-off or written-down totaled $111 million and $145 million for fiscal years 2022 and 2021, respectively. As a result, the overall net effect on our gross margin was an unfavorable impact of 0.9% in fiscal year 2022 and insignificant in fiscal year 2021.\n\nThe gross margin of our Graphics segment increased during fiscal year 2022 when compared to fiscal year 2021, primarily due to higher-end mix within GeForce GPUs.\n\nThe gross margin of our Compute & Networking segment decreased during fiscal year 2022 when compared to fiscal year 2021, primarily due to a shift in product mix and partially offset by a reduced contribution from Automotive solutions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P8": {
+      "chunk_id": "7d64a9d0-1ae1-4a87-9ae0-12790bc0fd49",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 42,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing operations.\n\nGross margin was 56.9% and 64.9% for fiscal years 2023 and 2022, respectively. The decrease in fiscal year 2023 was primarily due to $2.17 billion of inventory provisions in fiscal year 2023, which consists of approximately $1.04 billion for inventory on hand and approximately $1.13 billion for inventory purchase obligations in excess of our current demand projections.\n\nInventory provisions totaled $2.17 billion and $354 million for fiscal years 2023 and 2022, respectively. Sales of inventory that was previously written-off totaled $137 million and $111 million for fiscal years 2023 and 2022, respectively. As a result, the overall net effect on our gross margin was an unfavorable impact of 7.5% and 0.9% in fiscal years 2023 and 2022, respectively.\n\nCompute & Networking - The gross margin of our Compute & Networking segment decreased during fiscal year 2023 when compared to fiscal year 2022, primarily due to inventory provisions.\n\nGraphics - The gross margin of our Graphics segment decreased during fiscal year 2023 when compared to fiscal year 2022, primarily due to inventory and related provisions and lower margins of GeForce GPUs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    }
+  }
+}

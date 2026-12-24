@@ -1,0 +1,130 @@
+{
+  "question": "invesments of nvdia over the years? did the profit margin went down or up?",
+  "calculations": [],
+  "answer": "NVIDIA’s gross margin was 62.3% in fiscal 2021 and 64.9% in fiscal 2022, then fell to 56.9% in fiscal 2023 before rising to 72.7% in fiscal 2024. No gross‑margin figure is provided for fiscal 2025 in the filings [P2][P3][P4].\n\nAccording to the stock‑performance tables, $100 invested would have grown to $207.79 by 1/31/2021, $365.66 by 1/30/2022, $326.34 by 1/29/2023, $978.42 by 1/28/2024, and $2,287.06 by 1/26/2025 [P5].",
+  "citations": [
+    {
+      "passage_id": "P2"
+    },
+    {
+      "passage_id": "P3"
+    },
+    {
+      "passage_id": "P4"
+    },
+    {
+      "passage_id": "P5"
+    }
+  ],
+  "answered": true,
+  "passages": {
+    "P1": {
+      "chunk_id": "7f740b3b-8869-4de4-a407-78e1fd32ad4b",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 33,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Critical Accounting Policies and Estimates > Inventories",
+      "text": "unexpected competitive pricing actions by our competition. In addition, cancellation or deferral of customer purchase orders could result in our holding excess inventory.\n\nThe overall net effect on our gross margin from inventory provisions and sales of items previously written down was insignificant in fiscal years 2021 and 2020. As a fabless semiconductor company, we must make commitments to purchase inventory based on forecasts of future customer demand. In doing so, we must account for our third-party manufacturers' lead times and constraints. We also adjust to other market factors, such as product offerings and pricing actions by our competitors, new product transitions, and macroeconomic conditions - all of which may impact demand for our products.\n\nRefer to the Gross Profit and Gross Margin discussion below in this Management's Discussion and Analysis for further discussion.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P2": {
+      "chunk_id": "b373cdc3-d43c-4d40-8de6-2470d6822cec",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 36,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing.\n\nOur overall gross margin was 64.9% and 62.3% for fiscal years 2022 and 2021, respectively. The increase in fiscal year 2022 was primarily due to lower Mellanox acquisition-related charges, including a non-recurring inventory step-up charge of $161 million in fiscal year 2021. The increase also benefited from a higher-end mix within Graphics, partially offset by a mix shift within Compute & Networking.\n\nInventory provisions totaled $354 million and $116 million for fiscal years 2022 and 2021, respectively. Sales of inventory that was previously written-off or written-down totaled $111 million and $145 million for fiscal years 2022 and 2021, respectively. As a result, the overall net effect on our gross margin was an unfavorable impact of 0.9% in fiscal year 2022 and insignificant in fiscal year 2021.\n\nThe gross margin of our Graphics segment increased during fiscal year 2022 when compared to fiscal year 2021, primarily due to higher-end mix within GeForce GPUs.\n\nThe gross margin of our Compute & Networking segment decreased during fiscal year 2022 when compared to fiscal year 2021, primarily due to a shift in product mix and partially offset by a reduced contribution from Automotive solutions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P3": {
+      "chunk_id": "7d64a9d0-1ae1-4a87-9ae0-12790bc0fd49",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 42,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing operations.\n\nGross margin was 56.9% and 64.9% for fiscal years 2023 and 2022, respectively. The decrease in fiscal year 2023 was primarily due to $2.17 billion of inventory provisions in fiscal year 2023, which consists of approximately $1.04 billion for inventory on hand and approximately $1.13 billion for inventory purchase obligations in excess of our current demand projections.\n\nInventory provisions totaled $2.17 billion and $354 million for fiscal years 2023 and 2022, respectively. Sales of inventory that was previously written-off totaled $137 million and $111 million for fiscal years 2023 and 2022, respectively. As a result, the overall net effect on our gross margin was an unfavorable impact of 7.5% and 0.9% in fiscal years 2023 and 2022, respectively.\n\nCompute & Networking - The gross margin of our Compute & Networking segment decreased during fiscal year 2023 when compared to fiscal year 2022, primarily due to inventory provisions.\n\nGraphics - The gross margin of our Graphics segment decreased during fiscal year 2023 when compared to fiscal year 2022, primarily due to inventory and related provisions and lower margins of GeForce GPUs.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P4": {
+      "chunk_id": "1ba256f0-cf85-4aa6-ae05-a4cc77dabf3c",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 40,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing operations.\n\nOur overall gross margin increased to 72.7% in fiscal year 2024 from 56.9% in fiscal year 2023. The year over year increase was primarily due to strong Data Center revenue growth of 217% and lower net inventory provisions as a percentage of revenue.\n\nProvisions for inventory and excess inventory purchase obligations totaled $2.2 billion for both fiscal years 2024 and 2023. Sales of previously reserved inventory or settlements of excess inventory purchase obligations resulted in a provision release of $540 million and $137 million for fiscal years 2024 and 2023, respectively. The net effect on our gross margin was an unfavorable impact of 2.7% and 7.5% in fiscal years 2024 and 2023, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P5": {
+      "chunk_id": "77f17970-ec5b-4fac-88dc-480544df9a2f",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 35,
+      "section": "Part II > Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities > Stock Performance Graphs",
+      "text": "*$100 invested on 1/26/2020 in stock and in indices, including reinvestment of dividends.\n\nSource: FactSet financial data and analytics.\n\n|  | 1/26/2020 | 1/31/2021 | 1/30/2022 | 1/29/2023 | 1/28/2024 | 1/26/2025 |\n| - | - | - | - | - | - | - |\n| NVIDIA Corporation | $100.00 | $207.79 | $365.66 | $326.34 | $978.42 | $2,287.06 |\n| S&P 500 | $100.00 | $114.79 | $138.90 | $129.69 | $158.39 | $200.32 |\n| Nasdaq 100 | $100.00 | $142.64 | $160.62 | $136.37 | $196.94 | $248.12 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P6": {
+      "chunk_id": "c9020b12-1f8a-4eba-a169-15700d354145",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 28,
+      "section": "PART II > ITEM 5. MARKET FOR REGISTRANT'S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES > Stock Performance Graphs",
+      "text": "The following graph compares the cumulative total shareholder return for our common stock, the S&P 500 Index, and the Nasdaq 100 Index for the five years ended January 31, 2021. The graph assumes that $100 was invested on January 31, 2016 in our common stock and in each of the S&P 500 Index and the Nasdaq 100 Index. Our common stock is a component of each of the presented indices. Total return assumes reinvestment of dividends in each of the indices indicated. Total return is based on historical results and is not intended to indicate future performance.\n\n*$100 invested on 1/31/16 in stock and in indices, including reinvestment of dividends.\n\nThe S&P 500 index is proprietary to and is calculated, distributed and marketed by S&P Opco, LLC (a subsidiary of S&P Dow Jones Indices LLC), its affiliates and/or its licensors and has been licensed for use. S&P® and S&P 500®, among other famous marks, are registered trademarks of Standard & Poor's Financial Services LLC, and Dow Jones® is a registered trademark of Dow Jones Trademark Holdings LLC. © 2016 S&P Dow Jones Indices LLC, its affiliates and/or its licensors. All rights reserved.\n\n|  | 1/31/2016 | 1/29/2017 | 1/28/2018 | 1/27/2019 | 1/26/2020 | 1/31/2021 |\n| - | - | - | - | - | - | - |\n| NVIDIA Corporation | $100.00 | $385.24 | $841.93 | $555.67 | $872.49 | $1,812.91 |\n| S&P 500 | $100.00 | $120.04 | $151.74 | $148.23 | $180.37 | $211.48 |\n| Nasdaq 100 | $100.00 | $121.13 | $166.38 | $167.14 | $219.95 | $318.93 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P7": {
+      "chunk_id": "a53662a7-6997-413a-9664-7634d93ead8f",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 32,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Fiscal Year 2022 Summary",
+      "text": "Although nearly all desktop NVIDIA Ampere architecture GeForce GPU shipments are LHR to help direct GeForce GPUs to gamers, our GPUs are capable of cryptocurrency mining. Gamers and others are therefore able to mine cryptocurrency using our GPUs, although we have limited visibility into how much this impacts our overall GPU demand. Volatility in the cryptocurrency market, including changes in the prices of cryptocurrencies or method of verifying transactions, such as proof of work or proof of stake, can impact demand for our products and degrade our ability to accurately estimate it. We are unable to estimate with any degree of precision the impact this volatility is likely to have in the future.\n\nData Center revenue was up 58% from a year ago primarily driven by sales of NVIDIA Ampere architecture GPUs across both training and inference for cloud computing and AI workloads such as natural language processing and deep recommender models.\n\nProfessional Visualization revenue was up 100% from a year ago driven by the ramp of NVIDIA Ampere architecture products and strong demand for workstations as enterprises support hybrid work environments, as well as growth in workloads such as 3D design, AI and rendering.\n\nAutomotive revenue was up 6% from a year ago due to self-driving and AI cockpit solutions offset by a decline in legacy cockpit revenue.\n\nOEM and Other revenue was up 84% from a year ago primarily driven by CMP sales. CMP revenue was $550 million for the fiscal year and was nominal in the prior year.\n\nRevenue for our CMP products declined significantly in the fourth quarter of fiscal year 2022. We are unable to estimate with any degree of precision the impact that volatility in the cryptocurrency market, as discussed above, is likely to have on future CMP sales.\n\nGross margin for fiscal year 2022 was up 260 basis points from a year ago driven by lower Mellanox acquisition-related charges, including a non-recurring inventory step-up charge of $161 million in fiscal year 2021. Margins also benefited from a higher-end mix within Gaming, partially offset by a mix shift within Data Center.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P8": {
+      "chunk_id": "9e227daf-1e13-4553-8989-08e37a1c9ef4",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 35,
+      "section": "PART II > ITEM 5. MARKET FOR REGISTRANT'S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES > Stock Performance Graphs",
+      "text": "The following graph compares the cumulative total shareholder return for our common stock, the S&P 500 Index, and the Nasdaq 100 Index for the five years ended January 29, 2023. The graph assumes that $100 was invested on January 28, 2018 in our common stock and in each of the S&P 500 Index and the Nasdaq 100 Index. Our common stock is a component of each of the presented indices. Total return assumes reinvestment of dividends in each of the indices indicated. Total return is based on historical results and is not intended to indicate future performance.\n\n*$100 invested on 1/28/18 in stock and in indices, including reinvestment of dividends.\n\nSource: FactSet financial data and analytics.\n\n|  | 1/28/2018 | 1/27/2019 | 1/26/2020 | 1/31/2021 | 1/30/2022 | 1/29/2023 |\n| - | - | - | - | - | - | - |\n| NVIDIA Corporation | $100.00 | $66.00 | $103.63 | $215.33 | $378.94 | $338.18 |\n| S&P 500 | $100.00 | $94.60 | $119.36 | $137.01 | $165.79 | $154.80 |\n| Nasdaq 100 | $100.00 | $97.69 | $133.01 | $189.72 | $213.63 | $181.38 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P9": {
+      "chunk_id": "d590ad97-bd06-468d-83b8-d75663e14de0",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 33,
+      "section": "Part II > Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities > Stock Performance Graphs",
+      "text": "The following graph compares the cumulative total shareholder return for our common stock, the S&P 500 Index, and the Nasdaq 100 Index for the five years ended January 28, 2024. The graph assumes that $100 was invested on January 27, 2019 in our common stock and in each of the S&P 500 Index and the Nasdaq 100 Index. Our common stock is a component of each of the presented indices. Total return assumes reinvestment of dividends in each of the indices indicated. Total return is based on historical results and is not intended to indicate future performance.\n\n*$100 invested on 1/27/19 in stock and in indices, including reinvestment of dividends.\n\nSource: FactSet financial data and analytics.\n\n|  | 1/27/2019 | 1/26/2020 | 1/31/2021 | 1/30/2022 | 1/29/2023 | 1/28/2024 |\n| - | - | - | - | - | - | - |\n| NVIDIA Corporation | $100.00 | $157.02 | $326.26 | $574.15 | $512.40 | $1,536.28 |\n| S&P 500 | $100.00 | $126.17 | $144.83 | $175.25 | $163.63 | $199.83 |\n| Nasdaq 100 | $100.00 | $136.15 | $194.20 | $218.68 | $185.67 | $268.13 |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    }
+  }
+}

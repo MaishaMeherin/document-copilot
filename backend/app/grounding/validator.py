@@ -67,6 +67,8 @@ def find_problems(answer: GroundedAnswer, passages: Mapping[str, SourcePassage])
         if is_checked(figure):
             scales = get_scales(figure, answer.answer)
             problem = check_figure(figure, scales, found, calculations)
+            if problem and not figure.passage_ids and not figure.is_marked_calculated:
+                problem += say_where_to_cite(figure, scales, found)
             problems += [problem] if problem else []
     problems += check_quotes(answer.answer, passages)
     return list(dict.fromkeys(problems))
@@ -123,9 +125,8 @@ def check_figure(
     if not figure.passage_ids and not figure.is_marked_calculated:
         return f"{figure.text} has no citation, and is not marked as (calculated)."
     known = [passage_id for passage_id in figure.passage_ids if passage_id in found]
-    for passage_id in known:
-        if any(supports(source, units, figure, scales) for source, units in found[passage_id]):
-            return None
+    if any(is_in(figure, scales, found[passage_id]) for passage_id in known):
+        return None
     if figure.is_marked_calculated:
         return f"{figure.text} is marked as calculated, but nothing in `calculations` gives it."
     # A passage that the model does not see is already reported.
@@ -136,6 +137,23 @@ def check_figure(
         "the unit, the minus sign and the passage ID. If you calculated it, write (calculated) "
         "directly after it, and add the calculation to `calculations`."
     )
+
+
+def say_where_to_cite(
+    figure: Figure, scales: frozenset[int], found: Mapping[str, Sequence[Source]]
+) -> str:
+    """Name the cited passages that have this figure. Its citation is often one sentence away."""
+    having = [each for each, sources in found.items() if is_in(figure, scales, sources)]
+    if not having:
+        return ""
+    place = "cell" if figure.in_table else "sentence"
+    # Only if, because a margin that was calculated can be the same as some other percentage.
+    ids = " or ".join(f"[{each}]" for each in having)
+    return f" If it is from there, write {ids} in the same {place}."
+
+
+def is_in(figure: Figure, scales: frozenset[int], sources: Sequence[Source]) -> bool:
+    return any(supports(source, units, figure, scales) for source, units in sources)
 
 
 def supports(

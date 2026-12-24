@@ -9,8 +9,9 @@ test('the reason why there is no answer is shown as the backend writes it', asyn
   await page.goto('/')
   await ask(page, 'A wrong answer')
   await expect(page.getByRole('alert')).toContainText(
-    "The model's answer did not match the filings, even after a correction, so it is not shown. " +
-      'Ask again, or try a narrower question, such as one about a single company and year.',
+    "The model's answer did not pass the check against the filings, even after a correction, so " +
+      'it is not shown. The filings may still have the answer. Ask again, because the model ' +
+      'writes a new one each time.',
   )
 })
 

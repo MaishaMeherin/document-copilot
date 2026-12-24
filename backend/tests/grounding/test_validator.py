@@ -18,6 +18,9 @@ def read_saved(name: str) -> dict:
 SAVED = read_saved("amazon_answer.json")
 WRONG_MARGINS = read_saved("amazon_wrong_margins.json")
 REFUSED_CORRECTION = read_saved("amazon_refused_correction.json")
+# Every figure in these two is right, but the citations are in the wrong place.
+SHAREHOLDERS = read_saved("nvidia_shareholders.json")
+NVIDIA_MARGINS = read_saved("nvidia_margins.json")
 MARGINS = ["29.8%", "2.6%", "-0.7%", "28.5%", "-0.9%", "-6.6%", "27.1%", "4.2%", "-2.0%"]
 MARGINS += ["37.0%", "6.4%", "2.7%", "35.4%", "6.9%", "2.9%"]
 
@@ -114,7 +117,8 @@ def plant(old: str, new: str) -> list[str]:
 
 
 def test_only_the_unmarked_margins_of_the_saved_answer_are_reported() -> None:
-    assert check_amazon(SAVED["answer"]) == [
+    problems = check_amazon(SAVED["answer"])
+    assert [problem.partition(" If it is from")[0] for problem in problems] == [
         f"{margin} has no citation, and is not marked as (calculated)." for margin in MARGINS
     ]
 
@@ -355,7 +359,8 @@ def test_a_later_mark_needs_exactly_the_result_of_a_calculation(text: str) -> No
 def test_a_later_mark_does_not_replace_a_citation() -> None:
     text = "R&D was $34,550 million, up 10.1% (calculated)."
     assert check(text, "P1", calculations=[GROWTH]) == [
-        "$34,550 million has no citation, and no line in `calculations` gives exactly that."
+        "$34,550 million has no citation, and no line in `calculations` gives exactly that. "
+        "If it is from there, write [P1] in the same sentence."
     ]
 
 
@@ -498,8 +503,36 @@ def test_a_mark_or_citation_in_the_first_cell_can_cover_its_row() -> None:
 def test_the_mark_only_covers_the_figure_before_it() -> None:
     text = "| Growth | R&D |\n| - | - |\n| 10.1% (calculated) | $34,550 million |\n\nSee [P1]."
     assert check(text, "P1", calculations=[GROWTH]) == [
-        "$34,550 million has no citation, and is not marked as (calculated)."
+        "$34,550 million has no citation, and is not marked as (calculated). "
+        "If it is from there, write [P1] in the same cell."
     ]
+
+
+def test_says_where_a_citation_in_the_next_sentence_belongs() -> None:
+    assert check_saved(NVIDIA_MARGINS) == [
+        f"{margin} has no citation, and is not marked as (calculated). If it is from there, "
+        f"write {ids} in the same sentence."
+        for margin, ids in [
+            ("62.3%", "[P2]"),
+            ("64.9%", "[P2] or [P3]"),
+            ("56.9%", "[P3] or [P4]"),
+            ("72.7%", "[P4]"),
+        ]
+    ]
+    moved = NVIDIA_MARGINS["answer"].replace("2024. No", "2024 [P2][P3][P4]. No")
+    assert check_saved(NVIDIA_MARGINS, answer=moved) == []
+
+
+def test_does_not_suggest_a_passage_without_the_figure() -> None:
+    (problem,) = check("R&D was $34,560 million. It grew [P1].", "P1")
+    assert problem.endswith("is not marked as (calculated).")
+
+
+def test_says_which_passage_a_calculation_must_cite_too() -> None:
+    problems = check_saved(SHAREHOLDERS)
+    assert len(problems) == 2
+    for problem in problems:
+        assert "uses 303, which is not in P9. P6 has it, so write [P6] in that line too." in problem
 
 
 @pytest.mark.parametrize(

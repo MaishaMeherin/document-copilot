@@ -104,6 +104,14 @@ def test_finds_a_figure_that_is_not_in_the_passage(text: str, missing: str) -> N
     assert f"uses {missing}" in problem
 
 
+@pytest.mark.parametrize("unit", ["percentage points", "pts", "pt", "ppts", "pp"])
+def test_a_difference_may_be_in_percentage_points(unit: str) -> None:
+    shares = ["31,370 / 82,999 = 37.8% [P1]", "34,550 / 131,819 = 26.2% [P1]"]
+    assert check(*shares, f"26.2% - 37.8% = -11.6 {unit}") == []
+    (problem,) = check(*shares, f"26.2% - 37.8% = -12.6 {unit}")
+    assert "it is -11.6%, not -12.6" in problem
+
+
 def test_a_calculation_needs_a_figure_from_a_passage() -> None:
     (problem,) = check("1 / 4 = 25% [P1]")
     assert "uses no figure from a passage" in problem

@@ -1,10 +1,14 @@
-"""Repair two small slips in an answer, so that the model does not have to write it again.
+"""Repair three small slips in an answer, so that the model does not have to write it again.
 
-Only these two, and only if it is clear which figure is meant:
+Only these three, and only if it is clear which figure or passage is meant:
 - the last digit of a calculated result is one off, as in 27.2% for 27.1%
 - "(calculated)" is missing after a figure that is exactly the result of a right calculation
+- a line of `calculations` leaves out a passage that it uses, but the answer cites it elsewhere
+
+Also writes citations in round brackets with square ones, before the check.
 """
 
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -17,8 +21,16 @@ from app.grounding.calculations import (
     get_units,
     gives,
     is_stated,
+    write_ids,
 )
-from app.grounding.figures import NUMBER, SMALL, Figure, find_figures, find_passage_ids
+from app.grounding.figures import (
+    NUMBER,
+    SMALL,
+    Figure,
+    Source,
+    find_figures,
+    find_passage_ids,
+)
 from app.grounding.validator import (
     check_figure,
     find_problems,
@@ -29,6 +41,8 @@ from app.grounding.validator import (
 from app.retrieval.passages import SourcePassage
 
 MARK = " (calculated)"
+# As in "(P6)", "(P6, P7)" and "(both from P6)".
+ROUND_BRACKETS = re.compile(r"\(([^()\[\]\n]*\bP\d+\b[^()\[\]\n]*)\)")
 
 
 @dataclass(frozen=True)
@@ -51,9 +65,28 @@ class Line:
         return self.calculation.right_digits is not None
 
 
+def use_square_brackets(answer: GroundedAnswer) -> GroundedAnswer:
+    """Write "(P6)" as "[P6]", which is how the check and the chat find a citation.
+
+    Only for passages that the answer lists, because "P5" can also be the name of a product.
+    """
+    listed = {citation.passage_id for citation in answer.citations}
+
+    def change(match: Match[str]) -> str:
+        ids = re.findall(r"P\d+", match[1])
+        if listed.issuperset(ids) and not re.sub(r"P\d+|\band\b|[,;\s]", "", match[1]):
+            return write_ids(ids)
+        return re.sub(
+            r"\bP\d+\b", lambda each: f"[{each[0]}]" if each[0] in listed else each[0], match[0]
+        )
+
+    return answer.model_copy(update={"answer": ROUND_BRACKETS.sub(change, answer.answer)})
+
+
 def repair_slips(answer: GroundedAnswer, passages: Mapping[str, SourcePassage]) -> Repaired | None:
     """Return the answer with its slips repaired, or None if that is not enough for it to pass."""
     found = read_cited_passages(answer, passages)
+    answer, changes = add_missing_ids(answer, found)
     lines = [
         Line(text, frozenset(find_passage_ids(text)), calculation)
         for text, calculation in zip(
@@ -62,7 +95,6 @@ def repair_slips(answer: GroundedAnswer, passages: Mapping[str, SourcePassage]) 
     ]
     calculations = [line.calculation for line in lines]
     text = answer.answer
-    changes = []
     corrected: dict[str, str] = {}
     for index, figure in enumerate(find_figures(answer.answer)):
         scales = get_scales(figure, answer.answer)
@@ -101,6 +133,21 @@ def repair_slips(answer: GroundedAnswer, passages: Mapping[str, SourcePassage]) 
     )
     # This also finds a wrong result that no figure shows, which may be hidden in the words.
     return None if find_problems(repaired, passages) else Repaired(repaired, changes)
+
+
+def add_missing_ids(
+    answer: GroundedAnswer, found: Mapping[str, Sequence[Source]]
+) -> tuple[GroundedAnswer, list[str]]:
+    """Let each calculation cite all its passages, if it is clear which one it leaves out."""
+    lines, changes = [], []
+    for text, calculation in zip(
+        answer.calculations, check_calculations(answer.calculations, found), strict=True
+    ):
+        if ids := write_ids(calculation.missing_ids):
+            changes.append(f"{ids} added to {text}")
+            text = f"{text} {ids}"
+        lines.append(text)
+    return answer.model_copy(update={"calculations": lines}), changes
 
 
 def is_marked(figure: Figure) -> bool:

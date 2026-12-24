@@ -24,7 +24,7 @@ from app.assistant.groq_limits import (
 from app.assistant.outputs import GroundedAnswer
 from app.assistant.progress import READING_AROUND, describe_search
 from app.config import settings
-from app.grounding.repairs import repair_slips
+from app.grounding.repairs import repair_slips, use_square_brackets
 from app.grounding.validator import find_cited_ids, find_problems
 from app.retrieval.passages import SearchFilters, Section, read_section
 
@@ -87,6 +87,7 @@ agent = Agent(
 
 
 async def answer_question(question: str, deps: DocumentAgentDeps) -> AgentRunResult[GroundedAnswer]:
+    log.info("question_asked", question=question)
     try:
         return await agent.run(question, deps=deps, usage_limits=LIMITS)
     except (UsageLimitExceeded, UnexpectedModelBehavior) as error:
@@ -113,6 +114,7 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
     """Let only an answer through that its passages support. The model may correct it once."""
     # Without the removed ones, because the model could only write about those from memory.
     passages = {each: ctx.deps.passages[each] for each in ctx.deps.visible}
+    answer = use_square_brackets(answer)
     problems = find_problems(answer, passages)
     if problems and (repaired := repair_slips(answer, passages)):
         log.info(
@@ -136,9 +138,9 @@ def check_answer(ctx: RunContext[DocumentAgentDeps], answer: GroundedAnswer) -> 
     )
     if ctx.deps.has_failed_check:
         raise AssistantError(
-            "The model's answer did not match the filings, even after a correction, so it is not "
-            "shown. Ask again, or try a narrower question, such as one about a single company and "
-            "year."
+            "The model's answer did not pass the check against the filings, even after a "
+            "correction, so it is not shown. The filings may still have the answer. Ask again, "
+            "because the model writes a new one each time."
         )
     ctx.deps.has_failed_check = True
     correction = CORRECTION.format(problems="\n".join(f"- {problem}" for problem in problems))

@@ -10,9 +10,15 @@ Finish each phase's **Done when** check before starting the next. **One exceptio
 
 **[Phase 8](#phase-8-cited-answers-in-the-chat) is finished** (2026-12-24). The chat shows what the agent is doing, and then its checked answer with tables, numbered citations, sources and calculations. A click on a number opens the passage next to the answer. It was checked with the stand-in model, the live tests and one real question. The [chat plan](plans/chat.md) explains how it works, and why.
 
-**Next: [Phase 9](#phase-9-deploy), once the user says so.** The user first decides [who may use the live site](#open-from-phase-7). The user reads the documentation afterwards, so long explanations along the way are not needed.
+**Resume here:**
 
-**Know this before anyone relies on the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure.
+1. Restart the backend, and ask the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) in the chat. The last fixes to them are tested, but not seen live. This takes up to 18 of Groq's 100 requests a day, so ask the user first. Compare each answer with the figures in that section.
+2. Let the user decide [who may use the live site](#open-from-phase-7), and look again at how to check claims in words. An answer about NVIDIA was wrong in words too.
+3. Start Phase 9.
+
+**Next phase: [Phase 9](#phase-9-deploy), once the user says so.** The user first decides [who may use the live site](#open-from-phase-7). The user reads the documentation afterwards, so long explanations along the way are not needed.
+
+**Know this before anyone relies on the chat:** an answer that passes the check can still be wrong. The brief's question 10 was asked three times, and all three answers had wrong statements in words, without a figure. An answer about NVIDIA's investments said that no acquisition cost was reported for fiscal 2024 and 2025, although the filings have $83 million and $1,007 million.
 
 ### Open from Phase 7
 
@@ -27,7 +33,8 @@ Work, after those decisions:
 - [ ] Build the chosen check of claims, and try it first on the saved answers to questions 10 and 2.
 - [ ] Ask question 10 again, then 4, 1, 3 and 5 to 9, with the user's permission. Compare every figure and claim with the passages, and stop at a wrong one.
 - [ ] Ask one question that the filings cannot answer. This was never done.
-- [ ] See a request that was [made smaller](plans/grounding.md#what-was-built-for-the-second-round) succeed with Groq. It is only tested without it.
+- [x] See a request that was [made smaller](plans/grounding.md#what-was-built-for-the-second-round) succeed with Groq. Seen four times on 2026-12-24, with the questions about NVIDIA.
+- [ ] See the [two questions about NVIDIA](plans/grounding.md#two-questions-about-nvidia-from-the-chat) get a right answer in the chat. The five fixes are built and tested (2026-12-24). With Groq, the summary was right but refused for its brackets, which is fixed. The investments got a right but incomplete answer. Left: ask both once more after the last changes, with the user's permission.
 - [ ] The user reads `backend/notebooks/brief_questions.ipynb`, which has all three answers to question 10 with a verdict for each claim.
 
 Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
@@ -37,10 +44,10 @@ Smaller ideas are in the [plan](plans/grounding.md#what-is-left-to-decide) too.
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
 - **Third round** (2026-12-24): only question 10, in 4 requests, after three changes that the user asked for. A passage that a rejected answer cites is never removed, a removed passage cannot be cited, and words in quotation marks must be in the cited passage (`backend/app/grounding/quotes.py`). They work in the tests, but this answer had none of those mistakes.
 - **Second round** (2026-12-24): only question 10, in 5 requests. The conclusion was right, but it had an invented quote, one that is too strong, a wrong year, and a claim about Amazon that is too broad.
-- **A request that Groq refuses as too large is now [made smaller](plans/grounding.md#what-was-built-for-the-second-round)** (2026-12-24, decided by the user): the program takes out at least as many tokens as Groq says are too many, and sends it again, at most twice. Tested with Groq's own sizes, but **not seen live**, because no request was refused since.
+- **A request that Groq refuses as too large is now [made smaller](plans/grounding.md#what-was-built-for-the-second-round)** (2026-12-24, decided by the user): the program takes out at least as many tokens as Groq says are too many, and sends it again, at most twice. Tested with Groq's own sizes, and seen to work live four times on 2026-12-24.
 - **Claims without figures:** only stricter instructions, decided by the user on 2026-12-24. No second request to check claims. The third round showed that this is not enough, so it is [open again](#open-from-phase-7).
 - **First round, stopped at question 10** (2026-12-24): all 10 brief questions were asked, in 26 requests. One answer with wrong statements (10), one that is right once repaired (2), and eight clear messages. The results are in `backend/evals/answers/`, with the passages.
-- **Small slips are repaired by the program** (2026-12-24, decided by the user, `backend/app/grounding/repairs.py`): a calculated result whose last digit is one off, and a missing "(calculated)". Only if it is clear which figure is meant, and only if the answer then passes the whole check. Each change is logged as `answer_repaired`.
+- **Small slips are repaired by the program** (2026-12-24, decided by the user, `backend/app/grounding/repairs.py`): a calculated result whose last digit is one off, a missing "(calculated)", and a passage missing from a calculation. Only if it is clear which one is meant, and only if the answer then passes the whole check. Each change is logged as `answer_repaired`.
 - **Corrections are smaller:** the model's earlier reasoning is not sent with them. Groq's own words about a request that is too large are now in the log line `request_too_large`.
 - **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values. The real model gave its 12 calculations in the right form.
 - **Two rules that refused correct answers were changed** (2026-12-24, approved by the user): "(calculated)" may come later in the same sentence, if a calculation gives exactly that figure, and the usual expense rows may be used without their brackets. Both Apple questions that got no answer before now get a right one, each after one correction ([details](plans/grounding.md#the-two-rule-changes)). A right figure without any mark was still sent back then. The program now adds the mark.
@@ -82,7 +89,7 @@ The chat calls the agent since task 2 of Phase 8, so **each question in the chat
 Check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 577 tests should pass
+2. `uv run pytest -m "not integration"`: 608 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 

@@ -1,0 +1,164 @@
+{
+  "question": "invesments of nvdia over the years? did the profit margin went down or up?",
+  "calculations": [
+    "56.9% - 62.3% = -5.4 pts (down) [P13][P16]",
+    "72.7% - 56.9% = 15.8 pts (up) [P14][P13]",
+    "75.0% - 72.7% = 2.3 pts (up) [P15][P14]"
+  ],
+  "answer": "NVIDIA’s investment items reported in the filings are:\n- Research and development (R&D) expenses: $3.9 B in FY2021, $5.3 B in FY2022, $7.3 B in FY2023, $8.7 B in FY2024, and $12.9 B in FY2025 [P6][P7][P3][P4][P5].\n- Capital expenditures: $1.1 B in FY2024 and $3.4 B in FY2025 [P22]. Earlier years’ capex were not found in the passages.\n- Acquisitions: a termination cost of $1.35 B related to the Arm transaction recorded in FY2023; no acquisition cost was reported for FY2024 or FY2025 [P3][P4].\n\nProfit margin (gross margin) trend:\n- FY2021: 62.3% [P16]\n- FY2023: 56.9% (down 5.4 pts from FY2021) [P13]\n- FY2024: 72.7% (up 15.8 pts from FY2023) [P14]\n- FY2025: 75.0% (up 2.3 pts from FY2024) [P15]\nThus, gross margin fell between FY2021 and FY2023, then rose sharply in FY2024 and continued to increase in FY2025.",
+  "citations": [
+    {
+      "passage_id": "P6"
+    },
+    {
+      "passage_id": "P7"
+    },
+    {
+      "passage_id": "P3"
+    },
+    {
+      "passage_id": "P4"
+    },
+    {
+      "passage_id": "P5"
+    },
+    {
+      "passage_id": "P22"
+    },
+    {
+      "passage_id": "P16"
+    },
+    {
+      "passage_id": "P13"
+    },
+    {
+      "passage_id": "P14"
+    },
+    {
+      "passage_id": "P15"
+    }
+  ],
+  "answered": true,
+  "passages": {
+    "P6": {
+      "chunk_id": "3b7007d3-079d-47af-ba64-d98bbfdf7c03",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 36,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Operating Expenses",
+      "text": "|  | Year Ended - January 31, 2021 - ($ in millions) | January 26, 2020 | $ Change | % Change |\n| - | - | - | - | - |\n| Research and development expenses | $3,924 | $2,829 | $1,095 | 39% |\n| % of net revenue | 23.5% | 25.9% |  |  |\n| Sales, general and administrative expenses | 1,940 | 1,093 | 847 | 77% |\n| % of net revenue | 11.6% | 10.0% |  |  |\n| - Total operating expenses | $5,864 | $3,922 | $1,942 | 50% |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P7": {
+      "chunk_id": "5eed571b-7e28-4ce2-8cef-3591463227a0",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2022,
+      "filing_date": "2022-03-18",
+      "page": 37,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Operating Expenses",
+      "text": "|  | Year Ended - January 30, 2022 - ($ in millions) | January 31, 2021 | $ Change | % Change |\n| - | - | - | - | - |\n| Research and development expenses | $5,268 | $3,924 | $1,344 | 34% |\n| % of net revenue | 19.6% | 23.5% |  |  |\n| Sales, general and administrative expenses | 2,166 | 1,940 | 226 | 12% |\n| % of net revenue | 8.0% | 11.6% |  |  |\n| - Total operating expenses | $7,434 | $5,864 | $1,570 | 27% |",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    "P3": {
+      "chunk_id": "afa6381f-97eb-4ec4-b86c-9c6ac011329b",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 43,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Results of Operations > Operating Expenses",
+      "text": "|  | Year Ended - January 29, 2023 - ($ in millions) | January 30, 2022 | $ Change | % Change |\n| - | - | - | - | - |\n| Research and development expenses | $7,339 | $5,268 | $2,071 | 39% |\n| % of revenue | 27.2% | 19.6% |  |  |\n| Sales, general and administrative expenses | 2,440 | 2,166 | 274 | 13% |\n| % of revenue | 9.1% | 8.0% |  |  |\n| Acquisition termination cost | 1,353 | - | 1,353 | 100% |\n| % of revenue | 5.0% | -% |  |  |\n| - Total operating expenses | $11,132 | $7,434 | $3,698 | 50% |\n| - % of revenue | 41.3% | 27.6% |  |  |\n\nThe increase in research and development expense for fiscal year 2023 was primarily driven by increased compensation, employee growth, engineering development costs, and data center infrastructure.\n\nThe increase in sales, general and administrative expense for fiscal year 2023 was primarily driven by increased compensation and employee growth.\n\nWe recorded an acquisition termination cost related to the Arm transaction of $1.35 billion in fiscal year 2023 reflecting the write-off of the prepayment provided at signing.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P4": {
+      "chunk_id": "29d13cad-8cd0-46f6-8d80-e508bb2cbeb5",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 40,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Expenses",
+      "text": "|  | Year Ended - Jan 28, 2024 - ($ in millions) | Jan 29, 2023 | $ Change | % Change |\n| - | - | - | - | - |\n| Research and development expenses | $8,675 | $7,339 | $1,336 | 18% |\n| % of net revenue | 14.2% | 27.2% |  |  |\n| Sales, general and administrative expenses | 2,654 | 2,440 | 214 | 9% |\n| % of net revenue | 4.4% | 9.1% |  |  |\n| Acquisition termination cost | - | 1,353 | (1,353) | (100)% |\n| % of net revenue | -% | 5.0% |  |  |\n| - Total operating expenses | $11,329 | $11,132 | $197 | 2% |\n| - % of net revenue | 18.6% | 41.3% |  |  |\n\nThe increase in research and development expenses and sales, general and administrative expenses for fiscal year 2024 was primarily driven by compensation and benefits, including stock-based compensation, reflecting employee growth and compensation increases.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P5": {
+      "chunk_id": "043ef65e-894d-4242-a1c2-126447275fe7",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 42,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Expenses",
+      "text": "|  | Year Ended - Jan 26, 2025 - ($ in millions) | Jan 28, 2024 | $ Change | % Change |\n| - | - | - | - | - |\n| Research and development expenses | $12,914 | $8,675 | $4,239 | 49% |\n| % of net revenue | 9.9% | 14.2% |  |  |\n| Sales, general and administrative expenses | 3,491 | 2,654 | 837 | 32% |\n| % of net revenue | 2.7% | 4.4% |  |  |\n| - Total operating expenses | $16,405 | $11,329 | $5,076 | 45% |\n| - % of net revenue | 12.6% | 18.6% |  |  |\n\nThe increases in research and development expenses for fiscal year 2025 were driven by a 32% increase in compensation and benefits, including stock-based compensation, reflecting employee growth and compensation increases, a 100% increase in compute and infrastructure, and a 234% increase in engineering development costs for new product introductions.\n\nThe increases in sales, general and administrative expenses for fiscal year 2025 were primarily driven by compensation and benefits, including stock-based compensation, reflecting employee growth and compensation increases.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P22": {
+      "chunk_id": "b37d5ce3-9a9d-4223-b428-309e6aa55855",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 45,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Liquidity and Capital Resources > Material Cash Requirements and Other Obligations",
+      "text": "For a description of our long-term debt, purchase obligations, and operating lease obligations, refer to Note 11, Note 12, and Note 17 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K, respectively.\n\nDuring fiscal year 2025 and fiscal year 2024, we spent $3.4 billion and $1.1 billion on capital expenditures, respectively. We expect to increase capital expenditures in fiscal year 2026 relative to fiscal year 2025 to support the future growth of our business.\n\nUnrecognized tax benefits of $2.2 billion, which includes related interest and penalties of $251 million, were recorded in non-current income tax payable at the end of fiscal year 2025. We are unable to estimate the timing of any potential tax liability, interest payments, or penalties in individual years due to uncertainties in the underlying income tax positions and the timing of the effective settlement of such tax positions. Refer to Note 13 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for further information.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    "P16": {
+      "chunk_id": "edb320d1-1eb1-4e6b-8a6c-75ffcea1192b",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2021,
+      "filing_date": "2021-02-26",
+      "page": 30,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Fiscal Year 2021 Summary",
+      "text": "|  | Year Ended - January 31, 2021 - ($ in millions, except per share data) | January 26, 2020 | Change |\n| - | - | - | - |\n| Revenue | $16,675 | $10,918 | Up 53% |\n| Gross margin | 62.3% | 62.0% | Up 30 bps |\n| Operating expenses | $5,864 | $3,922 | Up 50% |\n| Income from operations | $4,532 | $2,846 | Up 59% |\n| Net income | $4,332 | $2,796 | Up 55% |\n| Net income per diluted share | $6.90 | $4.52 | Up 53% |\n\nRevenue for fiscal year 2021 was $16.68 billion, up 53% from a year earlier.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm"
+    },
+    "P13": {
+      "chunk_id": "2c60e96d-6c41-43f9-a5ae-8598ba01333b",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2023,
+      "filing_date": "2023-02-24",
+      "page": 37,
+      "section": "PART II > ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS > Fiscal Year 2023 Summary",
+      "text": "|  | Year Ended - January 29, 2023 - ($ in millions, except per share data) | January 30, 2022 | Change |\n| - | - | - | - |\n| Revenue | $26,974 | $26,914 | -% |\n| Gross margin | 56.9% | 64.9% | Down 8.0 pts |\n| Operating expenses | $11,132 | $7,434 | Up 50% |\n| Income from operations | $4,224 | $10,041 | Down 58% |\n| Net income | $4,368 | $9,752 | Down 55% |\n| Net income per diluted share | $1.74 | $3.85 | Down 55% |\n\nWe specialize in markets where our computing platforms can provide tremendous acceleration for applications. These platforms incorporate processors, interconnects, software, algorithms, systems, and services to deliver unique value. Our platforms address four large markets where our expertise is critical: Data Center, Gaming, Professional Visualization, and Automotive.\n\nRevenue for fiscal year 2023 revenue was $26.97 billion, flat compared with a year ago.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+    },
+    "P14": {
+      "chunk_id": "1ba256f0-cf85-4aa6-ae05-a4cc77dabf3c",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2024,
+      "filing_date": "2024-02-21",
+      "page": 40,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total revenue, net of allowances, less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related costs, development costs for license and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing operations.\n\nOur overall gross margin increased to 72.7% in fiscal year 2024 from 56.9% in fiscal year 2023. The year over year increase was primarily due to strong Data Center revenue growth of 217% and lower net inventory provisions as a percentage of revenue.\n\nProvisions for inventory and excess inventory purchase obligations totaled $2.2 billion for both fiscal years 2024 and 2023. Sales of previously reserved inventory or settlements of excess inventory purchase obligations resulted in a provision release of $540 million and $137 million for fiscal years 2024 and 2023, respectively. The net effect on our gross margin was an unfavorable impact of 2.7% and 7.5% in fiscal years 2024 and 2023, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+    },
+    "P15": {
+      "chunk_id": "17666242-20f0-4746-a0ef-1a31e27b8580",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corporation",
+      "form": "10-K",
+      "fiscal_year": 2025,
+      "filing_date": "2025-02-26",
+      "page": 42,
+      "section": "Part II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Gross Profit and Gross Margin",
+      "text": "Gross profit consists of total net revenue less cost of revenue. Cost of revenue consists primarily of the cost of semiconductors, including wafer fabrication, assembly, testing and packaging, board and device costs, manufacturing support costs, including labor and overhead associated with such purchases, final test yield fallout, inventory and warranty provisions, memory and component costs, tariffs, and shipping costs. Cost of revenue also includes acquisition-related intangible amortization expense, costs for license and development and service arrangements, IP-related costs, and stock-based compensation related to personnel associated with manufacturing operations.\n\nGross margins increased to 75.0% in fiscal year 2025 from 72.7% in fiscal year 2024. The year over year increase was primarily driven by a higher mix of Data Center revenue.\n\nProvisions for inventory and excess inventory purchase obligations totaled $3.7 billion and $2.2 billion for fiscal years 2025 and 2024, respectively. Sales of previously reserved inventory and settlements of excess inventory purchase obligations resulted in a provision release of $689 million and $540 million for fiscal years 2025 and 2024, respectively. The net effect on our gross margin was an unfavorable impact of 2.3% and 2.7% in fiscal years 2025 and 2024, respectively.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    }
+  }
+}

@@ -49,7 +49,6 @@ def main() -> None:
 async def ask(question: str, save_to: Path | None = None) -> str | None:
     """Print the answer, or return what went wrong. The agent logs its tool calls as it runs."""
     started = time.perf_counter()
-    log.info("question_asked", question=question)
     engine = create_search_engine().execution_options(postgresql_readonly=True)
     deps = DocumentAgentDeps(DocumentRetriever(engine, load_model()))
     answer = problem = None
