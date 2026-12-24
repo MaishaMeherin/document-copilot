@@ -163,6 +163,47 @@ The Amazon question's second try, on 2026-12-24, by our estimate:
 - **Groq also rejected two responses.** One was again a search with `Item 8` as the section, so the warning in the tool's description does not prevent it. The other was empty.
 - **Not known:** the numbers in Groq's refusal, because the app does not log them.
 
+#### Correct answers that were refused
+
+Found on 2026-12-24 with `backend/notebooks/research_pipeline.ipynb`. **Two questions that need a calculation gave no answer in three live runs.** The first run's output was not kept. In the other two, the check refused figures that are right:
+
+| Question | Requests, tokens | Wrongly refused |
+| --- | --- | --- |
+| How did Apple's R&D change from fiscal 2024 to 2025, and what share of net sales was it? | 3, 14,216 | Both calculations, and $34,550 million |
+| How much did Apple's Services net sales grow from fiscal 2024 to 2025, and what share of net sales were they? | 3, 9,791 | 26.2%, the only problem left after the correction |
+
+The first answer to the R&D question also had a real fault: 10.1% without a mark or a calculation. Its correction left that figure out.
+
+Both causes were then reproduced without Groq, with the real passages:
+
+**1. The mark must be directly after the figure.** The model often writes it at the end of the sentence:
+
+| Answer, with `109,158 / 416,161 = 26.2% [P6]` in `calculations` | Result |
+| --- | --- |
+| Services were 26.2% (calculated) of total net sales in fiscal 2025 [P6]. | Passes |
+| Services were 26.2% of total net sales in fiscal 2025 (calculated) [P6]. | Refused |
+
+The problem that the model gets says "write (calculated) after it". It had done that, so it could not tell what to change.
+
+**2. An expense in brackets cannot be used in a calculation.** Apple's segment table (fiscal 2025, page 47) has R&D as `(34,550)`:
+
+| Calculation | Result |
+| --- | --- |
+| `34,550 / 416,161 = 8.3%` | Refused: "34,550 is not in P4", because the check reads it as negative |
+| `(34,550) / 416,161 = 8.3%` | Refused: "it is -8.3%, not 8.3%" |
+
+- **No way of writing it passes** with the positive share that an analyst expects. The first message asks for the brackets, and so leads to the second.
+- **The same happens with** "Selling and marketing" and "General and administrative", which are not in the list `SPENDING` in `figures.py`, and with "Cost of sales". "Cost" is in the list, but "sales" comes after it, and the last word counts.
+- **In a sentence it depends on the words before it.** "R&D expense was $34,550 million" passes. "8.3% of net sales ($34,550 million of $416,161 million)" does not, because "sales" is the last word that gives a direction.
+
+**Not decided.** The rules were settled with the user, so ask first. Suggestion:
+
+- **The mark:** accept it anywhere later in the same sentence, if a calculation gives exactly that figure. The calculation is the real proof. If the [program fills in the results](#next-avoid-corrections-that-do-not-fit), it can also write the mark, and this problem is gone.
+- **The brackets:** treat the usual expense rows as spending, "Cost of sales" included, for calculations and for sentences. Letting the program do the arithmetic does not solve this one. A real loss, such as `(924)` for operating income, must still be refused as a positive figure.
+- Add the sentences above to the tests first.
+
+**What did work with Groq, for the first time:** the request for a correction was accepted both times, and the model did change its answer. A question about buying NVIDIA stock was declined with `answered` set to false, in each of two runs. A question without a calculation passed on the first try, in 2 requests and 4,714 tokens.
+
 #### Next: avoid corrections that do not fit
 
 **Suggested on 2026-12-24, and not confirmed by the user yet.** They want to start this in a new session. It needs no Groq calls: use a stand-in model and the [saved answer](#the-saved-test-cases) whose correction was refused.
@@ -197,7 +238,7 @@ The `calculations` in both files are not from the model, which was not asked for
 - **A calculation may use the wrong figures.** If they are in the cited passage and the arithmetic is right, it passes, even for another year or segment.
 - **One calculation can cover two figures.** If two margins are both 2.9%, a line for one is enough.
 - **Whole numbers up to 10, and 100, count as part of the formula.** An amount of 5 in a table in millions is therefore read as 5, and the calculation is reported as wrong.
-- **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word.
+- **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word. It [happened](#correct-answers-that-were-refused), and one more word is not always enough.
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.
 - **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says. An answer can even contradict its own table, which [happened live](#a-correction-that-did-not-fit).

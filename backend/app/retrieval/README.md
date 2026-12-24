@@ -122,5 +122,6 @@ passages = await retriever.search_each_filing(
 
 ## More detail
 
+- [Assistant README](../assistant/README.md): the whole pipeline in diagrams, from the question to the checked answer
 - [Retrieval plan](../../../docs/plans/retrieval.md): why it works this way, and how it scored
 - [Ingestion plan](../../../docs/plans/ingestion.md): how the chunks were made

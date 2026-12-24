@@ -141,7 +141,7 @@ The exact API surface should be verified during implementation against the insta
 
 ## Backend LLM Layer
 
-PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks every answer. The agent is not connected to the chat yet (Phase 8).
+PydanticAI is the backend's orchestration layer for answer generation: a typed agent instead of ad hoc prompt calls. The agent is built and can be tried [from the command line](../backend/README.md#ask-the-agent-a-question). The grounding validator checks every answer. The agent is not connected to the chat yet (Phase 8). The [assistant README](../backend/app/assistant/README.md) shows the whole pipeline in diagrams, and `backend/notebooks/research_pipeline.ipynb` runs it one step at a time.
 
 Recommended backend modules:
 

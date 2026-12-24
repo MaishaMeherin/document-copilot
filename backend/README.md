@@ -97,9 +97,22 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 uv run evals/ask.py "How much did Apple spend on R&D in fiscal 2025?"
 ```
 
-Prints each tool call as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat does not use the agent yet.
+Prints each step as it happens, then the tokens per Groq request, the answer, its citations with the page, the start of the passage and the SEC link, and its calculations. It changes nothing in the database. The chat does not use the agent yet.
+
+In a notebook, the same steps appear below the cell:
+
+```python
+from evals.ask import ask
+
+await ask("How much did Apple spend on R&D in fiscal 2025?")
+```
+
+To follow one question through the search, the agent and the grounding check, one step per cell, open `notebooks/research_pipeline.ipynb` with the `.venv` kernel. The [assistant README](app/assistant/README.md) explains the same steps with diagrams. Running all cells asks Groq two questions, and stops at section 2.2 if the answer to the first is refused. For now, that often happens with [questions that need a calculation](../docs/plans/grounding.md#correct-answers-that-were-refused), even when the answer is right.
 
 - **This calls Groq.** A question takes 2 to 9 requests of the 100 a day.
+- **`asking_groq` and `groq_replied`**: one request, and the tokens it took. A long gap between them is Groq working on its reply.
+- **`search_filings` and `passages_shown`**: what the model searched for, and the passages it got, by ID.
+- **`answer_passed_check`**: every figure and citation in the answer passed.
 - **`waiting_for_groq`**: the 8,000 tokens for this minute are used up. The agent waits as long as Groq asks, at most a minute at a time, and then goes on by itself. A question about several companies or years can take several minutes.
 - **"Groq's daily limit was reached"**: it does not wait for that one. The message says when to try again.
 - **"The model gave no usable answer"**: it ran out of requests, or Groq rejected its answers. Ask again, or about fewer companies or years.

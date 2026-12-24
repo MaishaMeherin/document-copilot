@@ -12,16 +12,18 @@ Finish each phase's **Done when** check before starting the next.
 
 1. Run the four checks under [To resume](#to-resume).
 2. Read [why the last Amazon answer failed](plans/grounding.md#a-correction-that-did-not-fit) and the [four suggested changes](plans/grounding.md#next-avoid-corrections-that-do-not-fit). The main one is to let the program do the arithmetic.
-3. Confirm them with the user, and settle how the model says what kind of result it needs. Then build them, without Groq calls.
-4. Agree with the user on the questions that must be refused, and on the order of the live questions.
-5. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
+3. Read which [correct answers were refused](plans/grounding.md#correct-answers-that-were-refused), and settle both cases with the user. Until then, questions that need a calculation often get no answer.
+4. Confirm the changes with the user, and settle how the model says what kind of result it needs. Then build them, without Groq calls.
+5. Agree with the user on the questions that must be refused, and on the order of the live questions.
+6. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
 
 Where the grounding work stands:
 
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
 - **Step 3 has started:** the Amazon question was asked twice. The first answer passed in 2 requests, but two of its 15 margins were 0.1 points too high, which the check could not see then. The second time, the new check found a wrong margin, but Groq refused the correction as too large (about 9,100 tokens), so there was no answer.
 - **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values. The real model gave its 12 calculations in the right form.
-- **Not yet seen to work with Groq:** the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
+- **The check also refuses correct answers** (2026-12-24): when "(calculated)" is not directly after the figure, and when a calculation uses an expense that its table has in brackets. Two questions about Apple got no answer in three live runs. Reproduced without Groq, and [not fixed](plans/grounding.md#correct-answers-that-were-refused).
+- **Seen to work with Groq since 2026-12-24:** `answered` set to false, for a question about buying a stock, and the request for a correction. No corrected answer has passed yet, because of the two cases above. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
 - **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed. This leaves 2,000 tokens for the new answer.
 - **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
 
@@ -38,6 +40,8 @@ What to know about the agent and the search:
 - **Weak spots seen live, for the Grounding part:** asked for iPhone unit sales, the agent searched only the business section and then said the filing "does not disclose" them. That is true, but it had not checked enough to say so. The instructions now ask it to search once more first, which is not tested live. Its answers about NVIDIA also leave out when the fiscal year ended, although the instructions ask for it.
 - **The last three requests are for the answer:** `choose_settings` forces it, because the model otherwise used its last request for another search and gave no answer. One is to give it, one to correct it, and one is a spare, in case Groq rejects one. The instructions name the `final_result` tool, because the model otherwise often called one named `json`, which Groq rejects.
 - **Waiting:** when Groq's limit per minute is reached, the agent waits as long as Groq asks, up to a minute at a time, and logs `waiting_for_groq` (`backend/app/assistant/groq_limits.py`). The daily limit gives a message instead. Phase 8 should show the waiting in the chat.
+- **To see it all:** `backend/notebooks/research_pipeline.ipynb` follows one question from the search to the checked answer, and `backend/app/assistant/README.md` explains it with diagrams. The agent now also logs each request to Groq and each answer that passed.
+- **The search could be faster:** about 1.8 seconds for 10 filings instead of 5, with 4 connections. [Measured, not built](plans/retrieval.md#searching-faster), and waiting for the user's decision.
 - **The search:** `DocumentRetriever` in `backend/app/retrieval/retriever.py` runs the hybrid search. `backend/evals/evaluate_retrieval.py` scores it against the 25 approved questions in `backend/evals/retrieval_questions.json`, and `backend/notebooks/search_scores.ipynb` shows the scores and misses.
 - **Result:** hybrid search with filters finds the right page for all 15 lookups, so the target of 14 is met without tuning. For the brief's questions, one search finds 46 of the 106 pieces of evidence, so the agent makes several searches for those.
 - **No reranker:** it was measured and left out, because it lowered those 46 pieces to 35. The [retrieval plan](plans/retrieval.md#the-reranker) has the numbers and when to try again.
@@ -55,7 +59,7 @@ The chat does not call the agent yet. The [ingestion plan](plans/ingestion.md) e
 Check the starting point from `backend/`:
 
 1. `uv sync`
-2. `uv run pytest -m "not integration"`: 362 tests should pass
+2. `uv run pytest -m "not integration"`: 363 tests should pass
 3. `uv run alembic current`: should print `0002 (head)`
 4. `uv run ingest/load_chunks.py`: should end with `Total: 6958 chunks`. This is a dry run and takes about 20 seconds
 
@@ -355,6 +359,9 @@ No tuning is needed, because the target is met.
   - Built and tested with the item above. The model marked all 15 margins of its next live answer.
   - Two of those margins were wrong, so since 2026-12-24 the model also gives each calculation, and the check repeats it. It found a wrong margin in the next live answer.
 - [x] Unit tests for citation extraction and grounding
+- [x] Notebook that follows one question through the search, the agent and the check, with live Groq calls: `backend/notebooks/research_pipeline.ipynb`
+- [x] README with diagrams of the whole pipeline: `backend/app/assistant/README.md`
+- [ ] Stop refusing [correct answers](plans/grounding.md#correct-answers-that-were-refused): where "(calculated)" goes, and expenses in brackets
 - [ ] Add questions that must be refused: outside the corpus, stock picks, "did AI improve margins?"
 
 **Done when:** you have checked all 10 brief questions by hand, with no invented facts and correct refusals.

@@ -304,3 +304,20 @@ For comparison, one search with the whole question finds 26 in its top 5 and 46 
 - **One topic at a time matters most**, so the instructions ask for it. The topics here are the `needs` in the evaluation file, such as "Operating income by segment". The agent has to think of its own, so expect it to find less.
 - **Two passages per filing** is what the agent gets for one company over five years. Three find a little more, but take about 40% more tokens.
 - **Not everything fits.** The best 2 for every topic take 1,600 to 12,900 tokens per question, and about 5,000 fit in a request. That is why the model says which passages to keep.
+
+### Searching faster
+
+**Measured on 2026-12-24, and not built.** A search of 10 filings takes about 5 seconds, most of it waiting for the network. One round trip to the database takes about 0.18 seconds, and each kind of search goes through the filings one by one, on its own connection.
+
+| Way to search 10 filings | Median | Range |
+| --- | --- | --- |
+| Now: 2 connections | 5.1 s | 4.8 to 6.5 s |
+| The index settings (`SEARCH_UNTIL_ENOUGH`) sent once, and not for each filing | 3.0 s | 2.8 to 3.1 s |
+| The same, with 4 connections | **1.8 s** | 1.6 to 2.4 s |
+| The same, with 6 connections | 2.1 s | 1.9 to 2.8 s |
+
+Three questions, each asked twice, for Apple and Amazon in all five years. The two searches gave the same chunks in the same order every time. The times leave out finding the filings and loading the passages.
+
+- **Suggestion:** 4 connections. Sending the settings once costs nothing, and is worth doing anyway.
+- **The catch:** each search then uses twice as many connections, which matters when several people use the chat. The database allows 60 in total.
+- **Not worth running in parallel:** the requests to Groq, because each depends on the reply before it and the limit is tokens per minute, and the grounding check, which takes about 5 milliseconds.

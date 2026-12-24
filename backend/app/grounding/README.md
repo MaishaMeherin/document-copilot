@@ -98,6 +98,17 @@ These examples were run against a table in millions, with research and developme
 | R&D grew 10.2% (calculated) to $34,550 million [P1]. | Problem: whether the calculation says 10.1% or 10.2% |
 | R&D grew 10.1% to $34,550 million [P1]. | Problem: 10.1% is not in the passage, and not marked |
 
+## What it wrongly refuses
+
+Seen with Groq on 2026-12-24, and not fixed yet. The [plan](../../../docs/plans/grounding.md#correct-answers-that-were-refused) has the causes and a suggestion.
+
+| Correct, but refused | Passes |
+| --- | --- |
+| "26.2% of net sales in fiscal 2025 (calculated)" | "26.2% (calculated) of net sales in fiscal 2025" |
+| `34,550 / 416,161 = 8.3%`, when the table has R&D as `(34,550)` | No way of writing it, unless another passage has the figure without brackets |
+
+The second also happens with cost of sales, selling and marketing, and general and administrative expenses.
+
 ## What it cannot catch
 
 - A figure from the wrong row or year, if the same number is in the cited passage.
@@ -143,4 +154,5 @@ problems = find_problems(answer, deps.passages)
 ## More detail
 
 - [Grounding plan](../../../docs/plans/grounding.md): the decisions, the results, and what comes next
+- [Assistant README](../assistant/README.md): the whole pipeline in diagrams, from the question to the checked answer
 - [Retrieval README](../retrieval/README.md): where the passages come from
