@@ -91,7 +91,7 @@ export function Conversation({ chat }: { chat: Chat<ChatMessage> }) {
 
   return (
     <div className="flex flex-1">
-      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col px-4">
+      <div className="mx-auto flex w-full max-w-3xl min-w-80 flex-1 flex-col px-4">
         <div ref={log} role="log" aria-label="Messages" className="flex flex-1 flex-col gap-6 py-4">
           {messages.length === 0 && (
             <div className="my-auto grid gap-3">

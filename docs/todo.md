@@ -517,6 +517,9 @@ Paths start at `backend/` or `frontend/src/`. Backend tasks start with failing t
   - Live tests (2026-12-24, with the user's permission): all 18 in `tests/api/test_chat_live.py`, `tests/database/test_chats_live.py` and `tests/retrieval` pass
   - Real question (2026-12-24, with the user's permission): "How much did Apple spend on R&D in fiscal 2025?" took 2 requests, 4,883 tokens and 12 seconds. The answer, $34.55 billion, is on page 24 of the filing on sec.gov, as cited
   - Seen once: right after that question, Supabase did not answer the sign-in check within 5 seconds, so loading the conversations failed with a 502. 15 more reloads worked. If it comes back, let `get_current_user` try a second time
+- [x] **Added after the phase: make both side panels wider or narrower** (2026-12-24, asked for by the user)
+  - Files: `components/chat/resize-handle.tsx`, `lib/use-panel-width.ts`, `e2e/resize.spec.ts`, and the two panels
+  - Checked: 8 new Playwright tests, and all 52 pass. Looked at in the browser at 1024, 1280 and 1440 pixels
 
 **Done when:** you can ask a question, verify a citation in one click, refresh, and still see the cited answer.
 

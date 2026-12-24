@@ -1,6 +1,7 @@
 import { SquarePen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { ResizeHandle } from '@/components/chat/resize-handle'
 import { ThreadList } from '@/components/chat/thread-list'
 import { SignOutButton } from '@/components/sign-out-button'
 import {
@@ -13,20 +14,23 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { SIDEBAR_LIMITS, SIDEBAR_SHARE, type usePanelWidth } from '@/lib/use-panel-width'
 import type { useThreads } from '@/lib/use-threads'
 
 interface ChatSidebarProps {
   email: string | undefined
   conversations: ReturnType<typeof useThreads>
+  panel: ReturnType<typeof usePanelWidth>
 }
 
-export function ChatSidebar({ email, conversations }: ChatSidebarProps) {
-  const { setOpenMobile } = useSidebar()
+export function ChatSidebar({ email, conversations, panel }: ChatSidebarProps) {
+  const { open, isMobile, setOpenMobile } = useSidebar()
   // On phones the sidebar covers the page, so get it out of the way after a choice.
   const close = () => setOpenMobile(false)
 
   return (
-    <Sidebar>
+    // Above the page's top bar, which would cover half of the edge.
+    <Sidebar className="z-20">
       <SidebarHeader>
         <p className="px-2 py-1 font-semibold">Document Copilot</p>
         <SidebarMenuButton asChild variant="outline">
@@ -50,6 +54,15 @@ export function ChatSidebar({ email, conversations }: ChatSidebarProps) {
         </p>
         <SignOutButton />
       </SidebarFooter>
+      {open && !isMobile && (
+        <ResizeHandle
+          label="Width of the conversations"
+          edge="right"
+          panel={panel}
+          limits={SIDEBAR_LIMITS}
+          getRoom={() => window.innerWidth * SIDEBAR_SHARE}
+        />
+      )}
     </Sidebar>
   )
 }

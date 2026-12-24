@@ -47,6 +47,7 @@ Lint gives three harmless warnings about shadcn's own files (`button.tsx`, `side
 | Tables, lists, headings and bold text | `components/chat/markdown.tsx` |
 | Numbers in the text, with their previews | `components/chat/citation.tsx`, `lib/citations.ts` |
 | The panel with the filing's own words | `components/chat/source-panel.tsx`, `components/chat/passage.tsx` |
+| The edges that make both side panels wider or narrower | `components/chat/resize-handle.tsx`, `lib/use-panel-width.ts` |
 | What the backend sends with an answer | `lib/message.ts` |
 | Colours, fonts, and how answers and tables look | `index.css`, `fonts/` |
 

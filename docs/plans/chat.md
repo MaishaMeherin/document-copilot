@@ -153,6 +153,7 @@ sequenceDiagram
 - **Progress** is a short list where the answer will appear: finished steps with a check mark, and the current one with the time so far.
 - **Citations** are small numbers in the text. A click opens a panel with the source's details, the passage and the SEC link, on the right.
 - **The panel** is next to the answer, not over it, so that both can be compared. The text gets narrower, but the line that was clicked stays where it is. Esc or the cross closes it.
+- **Both side panels can be made wider or narrower** (asked for by the user on 2026-12-24, after Phase 8): drag the edge of the conversations or of the source, or use the arrow keys on it. A double-click resets it. The browser remembers both widths. The conversation between them keeps at least 320 pixels, so the source gives way first. This is our own small component, because the one of shadcn/ui needs another package.
 - **Previews:** resting the mouse on a citation, or reaching it with the keyboard, shows the company, filing, page and the start of the passage. Esc closes it.
 - **Sources** are a numbered list under the answer, with company, filing and page. The one that is open is highlighted, there and in the text.
 - **The passage** is shown as stored. Only its tables are drawn as tables.
