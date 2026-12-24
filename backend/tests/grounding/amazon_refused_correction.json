@@ -1,0 +1,148 @@
+{
+  "question": "For Amazon, compare AWS operating income and margin against North America and International from 2021–2025. In which years did AWS appear to fund losses or weaker profitability elsewhere?",
+  "answer": "Amazon’s segment operating income and calculated operating margin (operating income ÷ net sales) for 2021‑2024 are:\n\n| Fiscal Year | AWS Operating Income (M) | AWS Margin (calculated) | North America Operating Income (M) | NA Margin (calculated) | International Operating Income (M) | International Margin (calculated) |\n|---|---|---|---|---|---|---|\n| 2021 | 18,532 [P1] | 29.8% (calculated) [P1][P21] | 7,271 [P1] | 2.6% (calculated) [P1][P21] | (924) [P1] | -0.7% (calculated) [P1][P21] |\n| 2022 | 22,841 [P2] | 28.5% (calculated) [P2][P22] | (2,847) [P2] | -0.9% (calculated) [P2][P22] | (7,746) [P2] | -6.6% (calculated) [P2][P22] |\n| 2023 | 24,631 [P3] | 27.1% (calculated) [P3][P23] | 14,877 [P3] | 4.2% (calculated) [P3][P23] | (2,656) [P3] | -2.0% (calculated) [P3][P23] |\n| 2024 | 39,834 [P4] | 37.0% (calculated) [P4][P24] | 24,967 [P4] | 6.4% (calculated) [P4][P24] | 3,792 [P4] | 2.6% (calculated) [P4][P24] |\n| 2025 | 45,606 [P5] | margin not calculable (net‑sales not found) | 29,619 [P5] | — | 4,750 [P5] | — |\n\nYears in which AWS’s operating income grew while other segments posted losses or weaker profitability were **2022** (both North America and International reported operating losses) and **2021** (AWS grew while International reported a loss). In 2023‑2025 AWS continued to grow, but the other segments were profitable, so no clear funding pattern is evident.",
+  "citations": [
+    {
+      "passage_id": "P1"
+    },
+    {
+      "passage_id": "P2"
+    },
+    {
+      "passage_id": "P3"
+    },
+    {
+      "passage_id": "P4"
+    },
+    {
+      "passage_id": "P5"
+    },
+    {
+      "passage_id": "P21"
+    },
+    {
+      "passage_id": "P22"
+    },
+    {
+      "passage_id": "P23"
+    },
+    {
+      "passage_id": "P24"
+    }
+  ],
+  "calculations": [
+    "7,271 / 279,833 = 2.6% [P1][P21]",
+    "-924 / 127,787 = -0.7% [P1][P21]",
+    "18,532 / 62,202 = 29.8% [P1][P21]",
+    "-2,847 / 315,880 = -0.9% [P2][P22]",
+    "-7,746 / 118,007 = -6.6% [P2][P22]",
+    "22,841 / 80,096 = 28.5% [P2][P22]",
+    "14,877 / 352,828 = 4.2% [P3][P23]",
+    "-2,656 / 131,200 = -2.0% [P3][P23]",
+    "24,631 / 90,757 = 27.1% [P3][P23]",
+    "24,967 / 387,497 = 6.4% [P4][P24]",
+    "3,792 / 142,906 = 2.6% [P4][P24]",
+    "39,834 / 107,556 = 37.0% [P4][P24]"
+  ],
+  "passages": {
+    "P1": {
+      "chunk_id": "e08df5e0-d9dd-4038-aca6-53b18ec935c7",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2020 | 2021 |\n| - | - | - |\n| Operating Income (Loss): |  |  |\n| - North America | $8,651 | $7,271 |\n| - International | 717 | (924) |\n| - AWS | 13,531 | 18,532 |\n| - - Consolidated | $22,899 | $24,879 |\n\nOperating income was $22.9 billion and $24.9 billion for 2020 and 2021. We believe that operating income (loss) is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe decrease in North America operating income in absolute dollars in 2021, compared to the prior year, is primarily due to increased shipping and fulfillment costs, due in part to increased investments in our fulfillment network, increased wage rates and incentives, increased carrier rates, and fulfillment network inefficiencies, and growth in certain operating expenses, including marketing, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign exchange rates impacted operating income by $8 million and $88 million for 2020 and 2021.\n\nThe International operating loss in 2021, as compared to the operating income in the prior year, is primarily due to increased shipping and fulfillment costs, due in part to increased investments in our fulfillment network, increased wage rates and incentives, and increased carrier rates, and growth in certain operating expenses, including marketing, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign exchange rates impacted operating income (loss) by $411 million and $435 million for 2020 and 2021.\n\nThe increase in AWS operating income in absolute dollars in 2021, compared to the prior year, is primarily due to increased customer usage and cost structure productivity, partially offset by increased spending on technology infrastructure and payroll and related expenses, all of which were primarily driven by additional investments to support the business growth, and reduced prices for our customers. Changes in foreign exchange rates impacted operating income by $30 million and $(372) million for 2020 and 2021.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P2": {
+      "chunk_id": "8cbc647c-93d3-4606-bba9-4fc54089c8d2",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2021 | 2022 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $7,271 | $(2,847) |\n| - International | (924) | (7,746) |\n| - AWS | 18,532 | 22,841 |\n| - - Consolidated | $24,879 | $12,248 |\n\nOperating income was $24.9 billion and $12.2 billion for 2021 and 2022. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe North America operating loss in 2022, as compared to the operating income in the prior year, is primarily due to increased fulfillment and shipping costs, due in part to increases in investments in our fulfillment network, transportation costs, and wage rates and incentives, increased technology and content costs, and growth in certain operating expenses, partially offset by increased unit sales, including sales by third-party sellers, and advertising sales. Changes in foreign currency exchange rates positively impacted operating loss by $274 million in 2022.\n\nThe increase in International operating loss in absolute dollars in 2022, compared to the prior year, is primarily due to increased fulfillment and shipping costs, due in part to increases in investments in our fulfillment network, transportation costs, and wage rates and incentives, increased technology and content costs, and growth in certain operating expenses, partially offset by increased advertising sales and increased unit sales, including sales by third-party sellers. Changes in foreign currency exchange rates negatively impacted operating loss by $857 million in 2022.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P3": {
+      "chunk_id": "ab551be7-6100-413d-8651-60ff57b66410",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 25,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2022 | 2023 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $(2,847) | $14,877 |\n| - International | (7,746) | (2,656) |\n| - AWS | 22,841 | 24,631 |\n| - - Consolidated | $12,248 | $36,852 |\n\nOperating income was $12.2 billion and $36.9 billion for 2022 and 2023. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services.\n\nThe North America operating income in 2023, as compared to the operating loss in the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased shipping and fulfillment costs and increased technology and infrastructure costs.\n\nThe decrease in International operating loss in absolute dollars in 2023, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment and shipping costs and increased technology and infrastructure costs. Changes in foreign exchange rates positively impacted operating loss by $246 million in 2023.\n\nThe increase in AWS operating income in absolute dollars in 2023, compared to the prior year, is primarily due to increased sales, partially offset by increased payroll and related expenses and spending on technology infrastructure, both of which were primarily driven by additional investments to support AWS business growth. Changes in foreign exchange rates positively impacted operating income by $220 million in 2023.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P4": {
+      "chunk_id": "beac8163-09bf-4309-abcb-00a32fe3d430",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-07",
+      "page": 27,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income (Loss)",
+      "text": "Operating income (loss) by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2023 | 2024 |\n| - | - | - |\n| Operating Income (Loss) |  |  |\n| - North America | $14,877 | $24,967 |\n| - International | (2,656) | 3,792 |\n| - AWS | 24,631 | 39,834 |\n| - - Consolidated | $36,852 | $68,593 |\n\nOperating income was $36.9 billion and $68.6 billion for 2023 and 2024. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services. For more information on the operating expenses that impact segment operating income, see \"Operating Expenses\" and the descriptions of operating expense line item changes on pages 25 to 27, and \"Note 10 - Segment Information\" on page 65.\n\nThe increase in North America operating income in 2024, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment and shipping costs.\n\nThe International operating income in 2024, as compared to the operating loss in the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased shipping and fulfillment costs. Changes in foreign exchange rates did not significantly impact operating income in 2024.\n\nThe increase in AWS operating income in 2024, compared to the prior year, is primarily due to increased sales, decreased payroll and related expenses, and a reduction in depreciation and amortization expense from our change in the estimated useful lives of our servers, partially offset by spending on technology infrastructure that was primarily driven by additional investments to support AWS business growth. Changes in foreign exchange rates positively impacted operating income by $240 million in 2024.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    },
+    "P5": {
+      "chunk_id": "d62f9373-1c79-48b2-b760-431a5d8119d9",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2025,
+      "filing_date": "2026-02-06",
+      "page": 27,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Operating Income",
+      "text": "Operating income by segment is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2024 | 2025 |\n| - | - | - |\n| Operating Income |  |  |\n| - North America | $24,967 | $29,619 |\n| - International | 3,792 | 4,750 |\n| - AWS | 39,834 | 45,606 |\n| - - Consolidated | $68,593 | $79,975 |\n\nOperating income was $68.6 billion and $80.0 billion for 2024 and 2025. Operating income for 2025 includes charges of $2.5 billion we recorded in Q3 2025 related to the settlement of a lawsuit with the FTC and $2.7 billion, of which $1.8 billion was recorded in Q3 2025, of estimated severance costs primarily related to planned role eliminations. We believe that operating income is a more meaningful measure than gross profit and gross margin due to the diversity of our product categories and services. For more information on the operating expenses that impact segment operating income, see \"Operating Expenses\" and the descriptions of operating expense line item changes on pages 25 to 27, and \"Note 10 - Segment Information\" on page 67.\n\nThe increase in North America operating income in 2025, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment, technology and infrastructure, shipping, and other operating costs. Changes in foreign exchange rates negatively impacted operating income by $204 million in 2025.\n\nThe increase in International operating income in 2025, compared to the prior year, is primarily due to increased unit sales and increased advertising sales, partially offset by increased fulfillment and shipping costs. Changes in foreign exchange rates positively impacted operating income by $903 million in 2025.\n\nThe increase in AWS operating income in 2025, compared to the prior year, is primarily due to increased sales, partially offset by spending on technology infrastructure that was primarily driven by additional investments to support AWS business growth. Changes in foreign exchange rates negatively impacted operating income by $341 million in 2025.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+    },
+    "P21": {
+      "chunk_id": "72b38438-19e6-46b1-a48e-11de1c6567a8",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2021,
+      "filing_date": "2022-02-04",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Net Sales",
+      "text": "Net sales include product and service sales. Product sales represent revenue from the sale of products and related shipping fees and digital media content where we record revenue gross. Service sales primarily represent third-party seller fees, which includes commissions and any related fulfillment and shipping fees, AWS sales, advertising services, Amazon Prime membership fees, and certain digital content subscriptions. Net sales information is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2020 | 2021 |\n| - | - | - |\n| Net Sales: |  |  |\n| - North America | $236,282 | $279,833 |\n| - International | 104,412 | 127,787 |\n| - AWS | 45,370 | 62,202 |\n| - - Consolidated | $386,064 | $469,822 |\n| Year-over-year Percentage Growth: |  |  |\n| - North America | 38% | 18% |\n| - International | 40 | 22 |\n| - AWS | 30 | 37 |\n| - - Consolidated | 38 | 22 |\n| Year-over-year Percentage Growth, excluding the effect of foreign exchange rates: |  |  |\n| - North America | 38% | 18% |\n| - International | 38 | 20 |\n| - AWS | 30 | 37 |\n| - - Consolidated | 37 | 21 |\n| Net sales mix: |  |  |\n| - North America | 61% | 60% |\n| - International | 27 | 27 |\n| - AWS | 12 | 13 |\n| - - Consolidated | 100% | 100% |\n\nSales increased 22% in 2021, compared to the prior year. Changes in foreign currency exchange rates impacted net sales by $1.4 billion and $3.8 billion for 2020 and 2021. For a discussion of the effect of foreign exchange rates on sales growth, see \"Effect of Foreign Exchange Rates\" below.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm"
+    },
+    "P22": {
+      "chunk_id": "560796b4-0c3e-4b5d-9382-b07053f9757e",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2022,
+      "filing_date": "2023-02-03",
+      "page": 23,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Net Sales",
+      "text": "Net sales include product and service sales. Product sales represent revenue from the sale of products and related shipping fees and digital media content where we record revenue gross. Service sales primarily represent third-party seller fees, which includes commissions and any related fulfillment and shipping fees, AWS sales, advertising services, Amazon Prime membership fees, and certain digital content subscriptions. Net sales information is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2021 | 2022 |\n| - | - | - |\n| Net Sales: |  |  |\n| - North America | $279,833 | $315,880 |\n| - International | 127,787 | 118,007 |\n| - AWS | 62,202 | 80,096 |\n| - - Consolidated | $469,822 | $513,983 |\n| Year-over-year Percentage Growth (Decline): |  |  |\n| - North America | 18% | 13% |\n| - International | 22 | (8) |\n| - AWS | 37 | 29 |\n| - - Consolidated | 22 | 9 |\n| Year-over-year Percentage Growth, excluding the effect of foreign exchange rates: |  |  |\n| - North America | 18% | 13% |\n| - International | 20 | 4 |\n| - AWS | 37 | 29 |\n| - - Consolidated | 21 | 13 |\n| Net sales mix: |  |  |\n| - North America | 60% | 61% |\n| - International | 27 | 23 |\n| - AWS | 13 | 16 |\n| - - Consolidated | 100% | 100% |\n\nSales increased 9% in 2022, compared to the prior year. Changes in foreign currency exchange rates reduced net sales by $15.5 billion in 2022. For a discussion of the effect of foreign exchange rates on sales growth, see \"Effect of Foreign Exchange Rates\" below.\n\nNorth America sales increased 13% in 2022, compared to the prior year. The sales growth primarily reflects increased unit sales, including sales by third-party sellers, advertising sales, and subscription services. Increased unit sales were driven largely by our continued focus on price, selection, and convenience for our customers, including from our shipping offers.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm"
+    },
+    "P23": {
+      "chunk_id": "feb16686-31c0-4db1-ad97-27734a1efcc8",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2023,
+      "filing_date": "2024-02-02",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Net Sales",
+      "text": "Net sales include product and service sales. Product sales represent revenue from the sale of products and related shipping fees and digital media content where we record revenue gross. Service sales primarily represent third-party seller fees, which includes commissions and any related fulfillment and shipping fees, AWS sales, advertising services, Amazon Prime membership fees, and certain digital media content subscriptions. Net sales information is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2022 | 2023 |\n| - | - | - |\n| Net Sales: |  |  |\n| - North America | $315,880 | $352,828 |\n| - International | 118,007 | 131,200 |\n| - AWS | 80,096 | 90,757 |\n| - - Consolidated | $513,983 | $574,785 |\n| Year-over-year Percentage Growth (Decline): |  |  |\n| - North America | 13% | 12% |\n| - International | (8) | 11 |\n| - AWS | 29 | 13 |\n| - - Consolidated | 9 | 12 |\n| Year-over-year Percentage Growth, excluding the effect of foreign exchange rates: |  |  |\n| - North America | 13% | 12% |\n| - International | 4 | 11 |\n| - AWS | 29 | 13 |\n| - - Consolidated | 13 | 12 |\n| Net Sales Mix: |  |  |\n| - North America | 61% | 61% |\n| - International | 23 | 23 |\n| - AWS | 16 | 16 |\n| - - Consolidated | 100% | 100% |\n\nSales increased 12% in 2023, compared to the prior year. Changes in foreign exchange rates reduced net sales by $71 million in 2023. For a discussion of the effect of foreign exchange rates on sales growth, see \"Effect of Foreign Exchange Rates\" below.\n\nNorth America sales increased 12% in 2023, compared to the prior year. The sales growth primarily reflects increased unit sales, primarily by third-party sellers, advertising sales, and subscription services. Increased unit sales were driven largely by our continued focus on price, selection, and convenience for our customers, including from our shipping offers.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm"
+    },
+    "P24": {
+      "chunk_id": "85c750ca-59e7-4ecb-9c13-f0eab55c2582",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "fiscal_year": 2024,
+      "filing_date": "2025-02-07",
+      "page": 24,
+      "section": "PART II > Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations > Results of Operations > Net Sales",
+      "text": "Net sales include product and service sales. Product sales represent revenue from the sale of products and related shipping fees and digital media content where we record revenue gross. Service sales primarily represent third-party seller fees, which includes commissions and any related fulfillment and shipping fees, AWS sales, advertising services, Amazon Prime membership fees, and certain digital media content subscriptions. Net sales information is as follows (in millions):\n\n| (in millions) | Year Ended December 31, - 2023 | 2024 |\n| - | - | - |\n| Net Sales: |  |  |\n| - North America | $352,828 | $387,497 |\n| - International | 131,200 | 142,906 |\n| - AWS | 90,757 | 107,556 |\n| - - Consolidated | $574,785 | $637,959 |\n| Year-over-year Percentage Growth: |  |  |\n| - North America | 12% | 10% |\n| - International | 11 | 9 |\n| - AWS | 13 | 19 |\n| - - Consolidated | 12 | 11 |\n| Year-over-year Percentage Growth, excluding the effect of foreign exchange rates: |  |  |\n| - North America | 12% | 10% |\n| - International | 11 | 10 |\n| - AWS | 13 | 19 |\n| - - Consolidated | 12 | 11 |\n| Net Sales Mix: |  |  |\n| - North America | 61% | 61% |\n| - International | 23 | 22 |\n| - AWS | 16 | 17 |\n| - - Consolidated | 100% | 100% |\n\nSales increased 11% in 2024, compared to the prior year. Changes in foreign exchange rates reduced net sales by $2.3 billion in 2024. For a discussion of the effect of foreign exchange rates on sales growth, see \"Effect of Foreign Exchange Rates\" below.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    }
+  }
+}

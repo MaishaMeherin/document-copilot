@@ -124,7 +124,7 @@ The [plan](../../../docs/plans/grounding.md#known-limits) has the full list, and
   uv run pytest tests/grounding
   ```
 
-  They use two real answers with their passages. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The [other](../../tests/grounding/amazon_wrong_margins.json) has two wrong margins that the model gave.
+  They use three real answers with their passages. In [one](../../tests/grounding/amazon_answer.json), mistakes are planted one at a time. The others have wrong margins that the model gave: [two](../../tests/grounding/amazon_wrong_margins.json) and [one](../../tests/grounding/amazon_refused_correction.json).
 - **A correct answer is rejected:** first add its sentence to the tests, then change the rule. For a minus sign, the fix is usually one more word in a list.
 - **Do not import Pydantic AI here**, so that the check can be tested without the agent.
 

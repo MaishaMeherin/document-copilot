@@ -1,6 +1,6 @@
 # Grounding plan: block answers that their sources do not support
 
-Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested.** Step 3, trying it with Groq, has started. Its first answer led to the [check of calculations](#the-check-of-calculations), which is built and has not been tried with Groq.
+Written 2026-12-24 for the Grounding part of Phase 7 in the [checklist](../todo.md#grounding). The checklist tracks progress; this file explains how to build it. **Steps 1 and 2 are built and tested.** Step 3, trying it with Groq, has started. Its first answer led to the [check of calculations](#the-check-of-calculations). That check found a wrong margin in the next answer, but [the correction did not fit](#a-correction-that-did-not-fit), so the user got no answer. [What to do about that](#next-avoid-corrections-that-do-not-fit) is next.
 
 ## Goal
 
@@ -108,7 +108,7 @@ With the saved Amazon answer after six searches, all six passages that it does n
 What can still go wrong:
 
 - **The right passage may be gone,** if the answer cited a wrong one. The model can only search for it again if it has tool calls left.
-- **Everything may be cited.** Then nothing can be removed. If Groq refuses the request, the user is told to ask a narrower question.
+- **Everything may be cited.** Then nothing can be removed. If Groq refuses the request, the user is told to ask a narrower question. [This happened live.](#a-correction-that-did-not-fit)
 - **The new answer may bring the total over 8,000,** because the model also reasons, with about 1,000 tokens for the Amazon answer. That is probably allowed. Groq's [docs](https://console.groq.com/docs/rate-limits) do not say what counts. In a [report from another project](https://meta.discourse.org/t/ai-exceeds-llm-token-thresholds-randomly-and-unpredictably/402334), a request with the same limit was accepted after its maximum output was lowered, so Groq seems to count that maximum. We do not set one. Not tested.
 - **Groq may reject the correction too.** The model then writes it again, with the rejected one still in the conversation. In the same test, that request was 7,860 tokens, and 8,954 with the new answer.
 
@@ -118,9 +118,10 @@ What can still go wrong:
 - Ask the refusal questions and the brief's 10 questions, and check every answer by hand with the user.
 - Plan it over about two days. The Amazon question took 7 requests and about 29,000 tokens the first time, and 2 requests and 8,609 tokens the second. Groq allows 100 requests a day, and its docs list 200,000 tokens a day, which is about 7 questions like the first.
 
-**Progress:** 1 of the brief's 10 questions, and none of those that must be refused.
+**Progress:** 1 of the brief's 10 questions, asked twice, and none of those that must be refused. Its second try gave no answer.
 
-- **Amazon (number 2), on 2026-12-24:** passed the check on the first try, in 2 requests and 8,609 tokens. The 15 operating incomes and the conclusion are right. All 15 margins are marked, but **two are 0.1 points too high**: AWS had 27.1% in 2023 and 37.0% in 2024, not 27.2% and 37.1%. The answer also leaves out the net sales it used, although the instructions ask for the figures behind a calculation. The correction was not needed, so it is still untried with Groq.
+- **Amazon (number 2), first try, on 2026-12-24:** passed the check on the first try, in 2 requests and 8,609 tokens. The 15 operating incomes and the conclusion are right. All 15 margins are marked, but **two are 0.1 points too high**: AWS had 27.1% in 2023 and 37.0% in 2024, not 27.2% and 37.1%. The answer also leaves out the net sales it used, although the instructions ask for the figures behind a calculation. The correction was not needed.
+- **Amazon, second try, the same day, with the check of calculations:** no answer. The check found one wrong margin, and Groq refused the request to correct it ([below](#a-correction-that-did-not-fit)). It took 8 responses, 35,589 tokens and about 5 minutes.
 
 #### The check of calculations
 
@@ -133,7 +134,7 @@ Built on 2026-12-24, after the Amazon answer above. The user decided that the mo
 
 A simpler check was considered: looking for any two figures in the passage that give the result. Within the same year's column it would have caught these two margins, but it would accept 17 of 30 margins that are 0.1 points off, because other figures happen to give them.
 
-**Result:** passed, with a stand-in model and no Groq calls.
+**Result:** passed with a stand-in model. With Groq, the model gave all 12 calculations in the right form on its first try.
 
 - In the second Amazon answer, exactly the two wrong margins are reported, with the right values. Once they are corrected, there are no problems.
 - In one-off trials on that answer, all 1,701 ways to change one digit of a calculation were found, and all 30 margins that are 0.1 points off.
@@ -141,6 +142,41 @@ A simpler check was considered: looking for any two figures in the passage that 
 - `ask.py` was run on the live filings with a stand-in model. A wrong growth rate was corrected, and one that stayed wrong gave the message.
 
 **Cost:** about 300 tokens for 15 calculations, and about 170 more for the instructions and the tool in every request.
+
+#### A correction that did not fit
+
+The Amazon question's second try, on 2026-12-24, by our estimate:
+
+| Part of the request for the correction | Tokens |
+| --- | --- |
+| Conversation, as Groq counted it | 6,964 |
+| The answer that failed | 958 |
+| The model's reasoning for it, which is sent back too | 1,089 |
+| The problem | 92 |
+| Total | 9,103 |
+
+- **The check was right.** The model gave International's margin in 2024 as 2.6%. It is 2.7% (3,792 / 142,906 = 2.653%). The other 11 margins were right.
+- **Nothing could be removed,** because the answer cited all nine passages that the model still saw.
+- **Leaving out the reasoning for that answer is not enough:** the request would still be about 8,014 tokens. Earlier reasoning takes about 780 more.
+- **Rounding mistakes are common:** 2 of 15 margins in one answer and 1 of 12 in the next. Each one needs a correction, which costs as much as the longest request.
+- **The answer had other faults, which the check cannot see.** It said that the other segments were profitable in 2023 to 2025, although its own table has a loss for International in 2023. It also found no net sales for 2025, because five passages for that year did not fit.
+- **Groq also rejected two responses.** One was again a search with `Item 8` as the section, so the warning in the tool's description does not prevent it. The other was empty.
+- **Not known:** the numbers in Groq's refusal, because the app does not log them.
+
+#### Next: avoid corrections that do not fit
+
+**Suggested on 2026-12-24, and not confirmed by the user yet.** They want to start this in a new session. It needs no Groq calls: use a stand-in model and the [saved answer](#the-saved-test-cases) whose correction was refused.
+
+1. **Let the program do the arithmetic.** The model writes only `24,631 / 90,757` and where the result goes in the text, and the program fills it in. Rounding mistakes are then impossible, and this answer would not have needed a correction.
+   - `check_calculation` in `calculations.py` already finds the exact result, and `describe_value` writes it. What is missing is a name for each calculation, such as `C1`, and putting its result in the text before the answer is checked and returned.
+   - To settle with the user: how the model says that the result is a percentage, an amount or a ratio, and how many decimals it gets.
+2. **Leave the model's earlier reasoning out of the request for a correction,** for the other mistakes. This request would then have been about 7,240 tokens.
+   - Pydantic AI sends each `ThinkingPart` back as text. `remove_passages` in `context.py` already changes the messages before each request, so it can leave them out there.
+   - Do it only for corrections at first. Between searches, the model may need its earlier reasoning.
+3. **Log what Groq says when it refuses a request.** `answer_question` in `agent.py` turns the error with status 413 into a message for the user, and its `body` is lost. It would show what Groq counts.
+4. **Accept `Item 8` as a section.** Groq compares the call with the list of allowed names, and rejects it before our code runs. If `section` were plain text, the tool could translate it. This cost one request in two of the three Amazon runs.
+
+**Check:** with the saved answer, no correction is needed for the margin. With another mistake planted in it, the request for the correction is under 8,000 tokens, although every passage is cited.
 
 **Done when:** all 10 brief questions are checked by hand, with no invented facts and correct refusals.
 
@@ -154,6 +190,8 @@ The answer was copied from the output of `ask.py`. The passages come from repeat
 
 The `calculations` in both files are not from the model, which was not asked for them yet. They were made from each answer's own figures, and the net sales of the second from the first.
 
+`backend/tests/grounding/amazon_refused_correction.json` holds the third one, whose [correction did not fit](#a-correction-that-did-not-fit), with the nine passages that it cites. Its `calculations` are the model's own. The answer comes from the log line `answer_failed_check`, and the passages from repeating two of its searches. The check reports the same problem as in the live run.
+
 ## Known limits
 
 - **A calculation may use the wrong figures.** If they are in the cited passage and the arithmetic is right, it passes, even for another year or segment.
@@ -162,5 +200,5 @@ The `calculations` in both files are not from the model, which was not asked for
 - **The minus sign depends on a list of words** in `figures.py`, such as "loss", "fell" and "spent". An answer that uses another word is sent back once for nothing. If that happens in step 3, add the word.
 - **A plain number after a capitalised word counts as a name,** like "Windows 11", if it has at most three digits. "AWS 924" in a sentence is therefore not checked, but "$924", "924 million" and table cells are.
 - **The check proves that a figure is in the passage, not that it means what the answer says.** "Wearables grew 4%" passes if iPhone did, in the same table. A table often has several years side by side, so the right number for the wrong year or segment would pass. Checking rows and columns is a possible later step.
-- **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says.
+- **Claims without figures are not checked,** beyond needing a citation. "Sales fell because of lower demand" passes whatever its passage says. An answer can even contradict its own table, which [happened live](#a-correction-that-did-not-fit).
 - For the last two, analysts still need to open the passage, which Phase 8 makes one click.

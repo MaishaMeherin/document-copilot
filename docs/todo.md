@@ -8,19 +8,20 @@ Finish each phase's **Done when** check before starting the next.
 
 **In progress: the [Grounding part of Phase 7](#grounding).** The user decided on 2026-12-24 to stay on Groq's free plan and build in waiting. Waiting and several searches per question are done, and work with Groq.
 
-**Next: try it with Groq.** This is [step 3 of the grounding plan](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission). **Ask the user before sending any live question.**
+**Next: avoid corrections that do not fit in a request to Groq,** and then go on with [step 3 of the grounding plan](plans/grounding.md#step-3-try-it-with-groq-with-the-users-permission), which asks Groq live questions. **Ask the user before sending any of those.**
 
 1. Run the four checks under [To resume](#to-resume).
-2. Ask the Amazon question once more, to see whether the model gives its calculations in the form that the [new check](plans/grounding.md#the-check-of-calculations) can read.
-3. Agree with the user on the questions that must be refused, and on the order of the live questions.
-4. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
+2. Read [why the last Amazon answer failed](plans/grounding.md#a-correction-that-did-not-fit) and the [four suggested changes](plans/grounding.md#next-avoid-corrections-that-do-not-fit). The main one is to let the program do the arithmetic.
+3. Confirm them with the user, and settle how the model says what kind of result it needs. Then build them, without Groq calls.
+4. Agree with the user on the questions that must be refused, and on the order of the live questions.
+5. Ask them with `evals/ask.py`, over about two days, and check every answer by hand with the user.
 
 Where the grounding work stands:
 
 - **Steps 1 and 2 are done** (2026-12-24): the check (`backend/app/grounding/validator.py`) runs on every answer (`check_answer` in `backend/app/assistant/agent.py`). The model may correct a failed answer once. If that fails too, the user gets an `AssistantError` and no answer.
-- **Step 3 has started:** the Amazon question was asked once, and passed the check on the first try in 2 requests. All 15 margins were marked as calculated, but two were 0.1 points too high, which the check could not see then.
-- **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values.
-- **Still only tried with a stand-in model:** the calculations, the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
+- **Step 3 has started:** the Amazon question was asked twice. The first answer passed in 2 requests, but two of its 15 margins were 0.1 points too high, which the check could not see then. The second time, the new check found a wrong margin, but Groq refused the correction as too large (about 9,100 tokens), so there was no answer.
+- **Calculations are now repeated** (2026-12-24, `backend/app/grounding/calculations.py`): the model gives a line for each, such as `24,631 / 90,757 = 27.1% [P5]`. The check finds both wrong margins, and tells the model the right values. The real model gave its 12 calculations in the right form.
+- **Not yet seen to work with Groq:** the correction, and `answered` set to false. The log line `answer_failed_check` has the rejected answer, its calculations and its problems.
 - **Room for a correction** (decided by the user on 2026-12-24): passages that the answer does not cite are removed, oldest first, and only if needed. This leaves 2,000 tokens for the new answer.
 - **All questions about its rules are settled** with the user: what counts as a figure, rounding, minus signs, the mark for calculated figures, answers without citations, and what happens when an answer fails. They are in the [plan](plans/grounding.md#decisions).
 
@@ -28,7 +29,7 @@ What to know about the agent and the search:
 
 - **Live results on 2026-12-24:** Apple's R&D in fiscal 2025 was right, in 2 requests, 4,025 tokens and 9 seconds. The brief's Amazon question (number 2) failed at first, and was right after three fixes, in 7 requests, 28,914 tokens and 2.5 minutes, most of it waiting. All 30 figures are in the passage cited, in the right row and year, and all 15 margins are calculated correctly. The answer is saved as a [test case](plans/grounding.md#the-saved-test-cases). Asked again after step 2 of the grounding plan, it took 2 requests and 8,609 tokens, and 2 of the 15 margins were wrong.
 - **Quotes are not exact.** None of the Amazon answer's 6 quotes is on its page word for word. They leave out table columns, often without a mark, and one changes the order of the rows. So quotes are not compared, and analysts will see the passage itself.
-- **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool's description now warns about (not tested live). The other was empty.
+- **Groq still rejects some responses:** 2 of 7 for the Amazon question. One was a search with `Item 8` as the section, which the tool's description now warns about. The same two kinds came back the next time, so the warning does not help.
 - **The Amazon answer does not say that it calculated the margins**, although the instructions asked for it. They now ask for the mark "(calculated)", with examples, and the second live answer had it on all 15. The mark alone is no longer enough: each needs its calculation.
 - **The agent:** `answer_question` in `backend/app/assistant/agent.py` applies the limits and turns Groq's refusals into messages for the user. Try it with `uv run evals/ask.py "<question>"` from `backend/`, which uses 2 to 9 of Groq's 100 requests a day. It is not connected to the chat.
 - **Searching:** up to 10 filings are searched one by one, so that each gets a share of the 10 passages. In a test without the agent, that found 90 of the brief's 106 pieces of evidence when searching one topic at a time, instead of 46 ([numbers](plans/retrieval.md#searching-each-filing-on-its-own)). The real agent words its own searches, and has only been tried on one of the brief's questions, twice.
@@ -348,11 +349,11 @@ No tuning is needed, because the target is met.
   - Built on 2026-12-24: at most 6 tool calls and 8 requests, waiting for Groq, one search per filing, and removing passages that are no longer needed. The tests pass, and each deliberate mistake made at least one fail.
   - Tried with Groq on 2026-12-24: the brief's Amazon question got a cited answer, and every figure was checked against the filings.
 - [x] Grounding validator: every citation maps to a passage retrieved for this request, otherwise return a controlled failure ([plan](plans/grounding.md))
-  - Runs on every answer since 2026-12-24, with one correction and then an `AssistantError`. Tested with a stand-in model. With Groq, one answer passed on the first try, so the correction is untried there (step 3).
+  - Runs on every answer since 2026-12-24, with one correction and then an `AssistantError`. Tested with a stand-in model. With Groq, one answer passed on the first try, and the correction of another did not fit in a request (step 3).
 - [x] Check that every figure appears in the cited passage or is marked as calculated (a valid citation can still sit beside a wrong number)
   - Decided by the user on 2026-12-24: quotes are not compared. Analysts see the passage's own text instead.
   - Built and tested with the item above. The model marked all 15 margins of its next live answer.
-  - Two of those margins were wrong, so since 2026-12-24 the model also gives each calculation, and the check repeats it. Tested with a stand-in model, and not yet with Groq (step 3).
+  - Two of those margins were wrong, so since 2026-12-24 the model also gives each calculation, and the check repeats it. It found a wrong margin in the next live answer.
 - [x] Unit tests for citation extraction and grounding
 - [ ] Add questions that must be refused: outside the corpus, stock picks, "did AI improve margins?"
 

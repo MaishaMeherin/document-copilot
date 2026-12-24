@@ -106,6 +106,7 @@ Prints each tool call as it happens, then the tokens per Groq request, the answe
 - **"Groq rejected this response"**, in the token list: the model called a tool wrongly. The line shows what it wrote. It usually gets another try.
 - **`answer_failed_check`**: the answer had a figure or citation that its passages do not support, or a wrong calculation. The line lists the problems. The model may correct it once.
 - **`made_room`**: passages that the answer does not cite were removed, so that the correction fits.
+- **"This question needs more text than Groq accepts at once"**: a request was over 8,000 tokens. After an `answer_failed_check` line, it was the request to correct the answer.
 - **"The model's answer did not match the filings, even after a correction"**: the second try failed too, so there is no answer. The `answer_failed_check` lines show both tries.
 
 Every figure in an answer is in the passage cited for it, or is the result of a calculation that was repeated. The [check](app/grounding/README.md) does not prove that a figure is from the right year or segment, so compare that with the filing before relying on an answer. To change how the agent behaves, edit `app/assistant/instructions.md`. The field descriptions in `outputs.py` and the tools' docstrings in `agent.py` are part of the prompt too. How it works is in [architecture.md](../docs/architecture.md#backend-llm-layer).

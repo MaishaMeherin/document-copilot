@@ -10,10 +10,14 @@ from app.assistant.outputs import Citation, GroundedAnswer
 from app.grounding.validator import find_problems
 from app.retrieval.passages import SourcePassage
 
-SAVED = json.loads(Path(__file__).with_name("amazon_answer.json").read_text(encoding="utf-8"))
-WRONG_MARGINS = json.loads(
-    Path(__file__).with_name("amazon_wrong_margins.json").read_text(encoding="utf-8")
-)
+
+def read_saved(name: str) -> dict:
+    return json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
+
+
+SAVED = read_saved("amazon_answer.json")
+WRONG_MARGINS = read_saved("amazon_wrong_margins.json")
+REFUSED_CORRECTION = read_saved("amazon_refused_correction.json")
 MARGINS = ["29.8%", "2.6%", "-0.7%", "28.5%", "-0.9%", "-6.6%", "27.1%", "4.2%", "-2.0%"]
 MARGINS += ["37.0%", "6.4%", "2.7%", "35.4%", "6.9%", "2.9%"]
 
@@ -66,7 +70,9 @@ def check(
 
 
 def check_saved(saved: dict, **changes: object) -> list[str]:
-    """Check a real answer. Its calculations were added by hand, from its own figures."""
+    """Check a real answer. The first two were given before the model was asked for calculations,
+    so those were added by hand, from the answer's own figures.
+    """
     passages = {each: SourcePassage(**passage) for each, passage in saved["passages"].items()}
     return find_problems(GroundedAnswer.model_validate(saved | changes), passages)
 
@@ -96,11 +102,13 @@ def test_the_saved_answer_passes_with_its_margins_marked() -> None:
     assert check_amazon(mark_margins(SAVED["answer"])) == []
 
 
-def test_reports_the_two_wrong_margins_of_the_second_live_answer() -> None:
+def test_reports_the_wrong_margins_of_the_other_live_answers() -> None:
     assert [problem.partition("is wrong: ")[2] for problem in check_saved(WRONG_MARGINS)] == [
         "it is 27.1%, not 27.2%. Correct it there and in the answer.",
         "it is 37.0%, not 37.1%. Correct it there and in the answer.",
     ]
+    (problem,) = check_saved(REFUSED_CORRECTION)
+    assert "it is 2.7%, not 2.6%" in problem
 
 
 def test_a_mark_is_not_enough_without_the_calculation() -> None:
